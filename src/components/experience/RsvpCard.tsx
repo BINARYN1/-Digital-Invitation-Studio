@@ -1,0 +1,233 @@
+import { useState } from 'react';
+import type { Guest, RsvpAnswer } from '../../lib/types';
+import { fill, t, type Language } from '../../lib/i18n';
+import { Icon } from '../Icon';
+
+export interface RsvpInput {
+  guestId: string | null;
+  name: string;
+  answer: RsvpAnswer;
+  seats: number;
+  message: string;
+}
+
+interface RsvpCardProps {
+  guest?: Guest;
+  /** Resolves when the answer is stored; rejects when delivery failed. */
+  onSubmit: (input: RsvpInput) => Promise<void> | void;
+  /**
+   * Session key for this guest's answer. With it, a refresh shows the saved
+   * confirmation instead of an empty form; without it the card is stateless.
+   */
+  storageKey?: string;
+  language?: Language;
+}
+
+interface SavedAnswer {
+  name: string;
+  answer: RsvpAnswer;
+  seats: number;
+}
+
+function readSaved(key?: string): SavedAnswer | null {
+  if (!key) return null;
+  try {
+    const raw = window.sessionStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedAnswer>;
+    if (!parsed.name || !parsed.answer) return null;
+    return {
+      name: parsed.name,
+      answer: parsed.answer,
+      seats: typeof parsed.seats === 'number' ? parsed.seats : 1,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Guest RSVP with a real seat stepper, commit and an edit path. */
+export function RsvpCard({ guest, onSubmit, storageKey, language = 'uz' }: RsvpCardProps) {
+  const tr = (key: Parameters<typeof t>[1]) => t(language, key);
+  const options: { id: RsvpAnswer; label: string; note: string }[] = [
+    { id: 'yes', label: tr('rsvpYes'), note: tr('rsvpYesNote') },
+    { id: 'maybe', label: tr('rsvpMaybe'), note: tr('rsvpMaybeNote') },
+    { id: 'no', label: tr('rsvpNo'), note: tr('rsvpNoNote') },
+  ];
+  const saved = readSaved(storageKey);
+  const [name, setName] = useState(saved?.name ?? guest?.name ?? '');
+  const [answer, setAnswer] = useState<RsvpAnswer>(saved?.answer ?? 'yes');
+  const [seats, setSeats] = useState(saved?.seats ?? guest?.seats ?? 1);
+  const [note, setNote] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(Boolean(saved));
+  const [sending, setSending] = useState(false);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (sending) return;
+    const trimmed = name.trim();
+    if (trimmed.length < 2) {
+      setError(tr('rsvpNameError'));
+      return;
+    }
+    if (answer !== 'no' && (seats < 1 || seats > 12)) {
+      setError(tr('rsvpSeatsError'));
+      return;
+    }
+    setError(null);
+    setSending(true);
+    try {
+      await onSubmit({
+        guestId: guest?.id ?? null,
+        name: trimmed,
+        answer,
+        seats: answer === 'no' ? 0 : seats,
+        message: note.trim(),
+      });
+      setSubmitted(true);
+      if (storageKey) {
+        try {
+          window.sessionStorage.setItem(
+            storageKey,
+            JSON.stringify({ name: trimmed, answer, seats: answer === 'no' ? 0 : seats }),
+          );
+        } catch {
+          /* private mode: the confirmation still shows for this visit */
+        }
+      }
+    } catch (failure) {
+      setError(
+        failure instanceof Error && failure.message ? failure.message : tr('rsvpSendError'),
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+
+  if (submitted) {
+    return (
+      <div className="xp-rsvp xp-rsvp--done">
+        <span className="xp-rsvp__seal" aria-hidden="true">
+          <Icon name="check" size={22} />
+        </span>
+        <span className="xp-eyebrow">{tr('rsvpSaved')}</span>
+        <h3 className="xp-rsvp__done-title">
+          {answer === 'yes'
+            ? fill(tr('rsvpSavedYes'), { name: name.trim() })
+            : answer === 'maybe'
+              ? tr('rsvpSavedMaybe')
+              : tr('rsvpSavedNo')}
+        </h3>
+        <p className="xp-rsvp__done-note">
+          {answer === 'yes'
+            ? fill(tr('rsvpSavedYesNote'), { seats })
+            : answer === 'maybe'
+              ? tr('rsvpSavedMaybeNote')
+              : tr('rsvpSavedNoNote')}
+        </p>
+        <button type="button" className="xp-btn xp-btn--ghost" onClick={() => setSubmitted(false)}>
+          {tr('rsvpEdit')}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="xp-rsvp" onSubmit={submit} noValidate>
+      <div className="xp-rsvp__field">
+        <label className="xp-label" htmlFor="xp-rsvp-name">
+          {tr('rsvpGuestLabel')}
+        </label>
+        <input
+          id="xp-rsvp-name"
+          className={`xp-input${error && name.trim().length < 2 ? ' is-error' : ''}`}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder={tr('rsvpNamePlaceholder')}
+          autoComplete="name"
+          maxLength={80}
+          required
+        />
+      </div>
+
+      <div className="xp-rsvp__field">
+        <span className="xp-label">{tr('rsvpAttendance')}</span>
+        <div className="xp-options" role="radiogroup" aria-label={tr('rsvpAttendance')}>
+          {options.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              role="radio"
+              aria-checked={answer === option.id}
+              className={`xp-option${answer === option.id ? ' is-active' : ''}`}
+              onClick={() => setAnswer(option.id)}
+            >
+              <span className="xp-option__dot" aria-hidden="true" />
+              <span className="xp-option__body">
+                <strong>{option.label}</strong>
+                <span>{option.note}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {answer !== 'no' ? (
+        <div className="xp-rsvp__field">
+          <span className="xp-label">{tr('rsvpSeats')}</span>
+          <div className="xp-stepper">
+            <button
+              type="button"
+              className="xp-stepper__btn"
+              onClick={() => setSeats((value) => Math.max(1, value - 1))}
+              aria-label="Kamaytirish"
+              disabled={seats <= 1}
+            >
+              −
+            </button>
+            <span className="xp-stepper__value" aria-live="polite">
+              {seats} <small>{tr('rsvpPeople')}</small>
+            </span>
+            <button
+              type="button"
+              className="xp-stepper__btn"
+              onClick={() => setSeats((value) => Math.min(12, value + 1))}
+              aria-label="Ko‘paytirish"
+              disabled={seats >= 12}
+            >
+              +
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="xp-rsvp__field">
+        <label className="xp-label" htmlFor="xp-rsvp-note">
+          {tr('rsvpNoteField')} <span>{tr('rsvpNoteOptional')}</span>
+        </label>
+        <textarea
+          id="xp-rsvp-note"
+          className="xp-input xp-input--area"
+          rows={3}
+          maxLength={300}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          placeholder={tr('rsvpNotePlaceholder')}
+        />
+      </div>
+
+      {error ? (
+        <p className="xp-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      <button type="submit" className="xp-btn xp-btn--solid xp-btn--block" disabled={sending}>
+        {sending ? tr('rsvpSending') : tr('rsvpSend')}
+        <Icon name="arrow-right" size={16} />
+      </button>
+      <p className="xp-rsvp__privacy">{tr('rsvpPrivacy')}</p>
+    </form>
+  );
+}

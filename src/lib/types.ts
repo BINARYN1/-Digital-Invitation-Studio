@@ -1,0 +1,371 @@
+/**
+ * Domain model for the invitation studio.
+ * Everything the platform persists is described here so storage adapters can be
+ * swapped (local workspace today, a hosted database later) without touching UI code.
+ */
+
+export type CategoryId =
+  | 'nikoh'
+  | 'fotiha'
+  | 'qiz-uzatish'
+  | 'sunnat'
+  | 'beshik'
+  | 'tugilgan-kun'
+  | 'yubiley'
+  | 'bitiruv'
+  | 'nahor-oshi'
+  | 'korporativ'
+  | 'boshqa';
+
+export interface Category {
+  id: string;
+  name: string;
+  /** Short latin caption used in dense UI. */
+  latin: string;
+  description: string;
+  /** Display order. */
+  order: number;
+}
+
+export type LayoutId =
+  | 'classic-frame'
+  | 'editorial-split'
+  | 'photo-overlay'
+  | 'minimal-type'
+  | 'floral-arch'
+  | 'program-timeline'
+  | 'duotone-band'
+  | 'letterpress'
+  | 'night-gold'
+  | 'grid-poster'
+  | 'card-qr'
+  | 'ribbon'
+  | 'mosaic-collage'
+  | 'vertical-spine'
+  | 'ticket-stub'
+  | 'index-list';
+
+export type DisplayFontId = 'cormorant' | 'jost' | 'inter';
+
+export type DesignStyleId =
+  | 'botanical'
+  | 'vintage'
+  | 'editorial'
+  | 'cinematic'
+  | 'minimal'
+  | 'floral'
+  | 'classical'
+  | 'architectural'
+  | 'romantic'
+  | 'cultural';
+
+export interface Palette {
+  id: string;
+  name: string;
+  /** Page background. */
+  paper: string;
+  /** Primary text. */
+  ink: string;
+  /** Secondary text. */
+  muted: string;
+  /** Hairlines and rules. */
+  line: string;
+  /** Accent for monograms, buttons, ornaments. */
+  accent: string;
+  /** Cards and inset panels. */
+  surface: string;
+  /** True when the palette is intended to be read as a dark composition. */
+  dark: boolean;
+}
+
+export type PhotoKey = 'cover' | 'portrait' | 'secondary';
+
+export interface Template {
+  id: string;
+  name: string;
+  category: CategoryId;
+  layout: LayoutId;
+  palette: Palette;
+  font: DisplayFontId;
+  /** Default imagery shipped with the template. */
+  photo: PhotoKey;
+  /** Short editorial description shown in the catalogue. */
+  description: string;
+  /** Distinctive traits, used for filtering and copy. */
+  traits: string[];
+  /** Templates that use real 3D presentation. */
+  threeD: ThreeDMode;
+  /** Design movement. Missing means "derive it from palette and layout". */
+  style?: DesignStyleId;
+  /** Curated pick: shown in the catalogue's featured rail. */
+  featured?: boolean;
+  createdAt: string;
+  /** Admin can hide a template from the catalogue without deleting it. */
+  archived?: boolean;
+}
+
+export type ThreeDMode = 'envelope' | 'book' | 'none';
+
+export interface QuizQuestion {
+  id: string;
+  text: string;
+  /** Two to four answers; each one is a printable line on the TV screen. */
+  options: string[];
+}
+
+/**
+ * The four-question warm-up of the interactive story templates. It lives on
+ * the invitation content so the host edits it beside the invitation text and
+ * it travels with the published record.
+ */
+export interface QuizConfig {
+  enabled: boolean;
+  intro: string;
+  questions: QuizQuestion[];
+  resultTitle: string;
+  resultNote: string;
+}
+
+export interface ProgramItem {
+  id: string;
+  time: string;
+  title: string;
+  note?: string;
+}
+
+export interface InvitationContent {
+  eventTitle: string;
+  /** Primary name(s). For weddings: the couple. */
+  firstName: string;
+  secondName: string;
+  /** Parents, shown in the smaller typographic block. */
+  firstParents: string;
+  secondParents: string;
+  /** ISO date, `YYYY-MM-DD`. */
+  dateISO: string;
+  timeText: string;
+  venue: string;
+  address: string;
+  message: string;
+  dressCode: string;
+  program: ProgramItem[];
+  contacts: { id: string; name: string; phone: string }[];
+  /** Optional pre-translated messages. Empty means "not provided". */
+  messageRu: string;
+  messageEn: string;
+  /**
+   * Digital gift envelope ("to'yona"). Every field is optional and an empty
+   * card number hides the whole section — a host who does not want gifts is
+   * never shown one.
+   */
+  giftHolder?: string;
+  giftCard?: string;
+  giftNote?: string;
+  /** Ceremony line, shown under the date when filled. */
+  ceremony?: string;
+  /** Reception line, shown under the ceremony. */
+  reception?: string;
+  /** Closing words of the invitation. */
+  closing?: string;
+  /** Extra photos, shown as a gallery. Data URLs or https links. */
+  gallery?: string[];
+  /** Optional interactive questionnaire (Vintage Television template). */
+  quiz?: QuizConfig;
+}
+
+/**
+ * The cinematic scroll hero. Every field falls back to the studio's universal
+ * film, so an invitation needs no configuration to open with the experience,
+ * and a host can still point it at their own footage.
+ */
+export interface CinematicConfig {
+  enabled: boolean;
+  /** 16:9 rendition for laptops and large screens. */
+  desktopSrc: string;
+  /** 9:16 rendition for phones. */
+  mobileSrc: string;
+  /** Frame shown before metadata arrives and whenever playback is unavailable. */
+  poster: string;
+  /** Destination of the "Manzil" button; derived from venue + address when empty. */
+  mapUrl?: string;
+  /** Label of the confirmation button in the hero. */
+  rsvpLabel?: string;
+}
+
+export type OpeningKind = 'book' | 'envelope' | 'curtain' | 'floral' | 'garden' | 'plain';
+
+export type TextScale = 'compact' | 'base' | 'large';
+export type TextAlignChoice = 'template' | 'center' | 'left';
+export type SpacingScale = 'tight' | 'cozy' | 'airy';
+export type BorderStyleChoice = 'template' | 'none' | 'hairline' | 'double';
+export type ImagePosition = 'top' | 'center' | 'bottom';
+export type MotionLevel = 'full' | 'subtle' | 'none';
+
+/**
+ * Bounded art-direction controls. Every value is a named choice from a short
+ * list, never a free number: the host can steer the template inside its own
+ * identity, but cannot break the composition.
+ */
+export interface DesignCustomization {
+  textScale?: TextScale;
+  align?: TextAlignChoice;
+  spacing?: SpacingScale;
+  border?: BorderStyleChoice;
+  imagePosition?: ImagePosition;
+  motion?: MotionLevel;
+  /** Show the countdown; hidden when the date is too far or not fixed yet. */
+  countdown?: boolean;
+  /** Which opening experience the guest sees. */
+  opening?: OpeningKind | 'auto';
+}
+
+export interface InvitationDesign {
+  layout: LayoutId;
+  palette: Palette;
+  font: DisplayFontId;
+  /** Uploaded data URLs, empty string when the template default is used. */
+  photos: Record<PhotoKey, string>;
+  /** Show decorative motif (rings, floral rule) where the layout supports it. */
+  ornament: boolean;
+  /**
+   * Guest-page sections in reading order. Missing means "use the template's
+   * own order" — older invitations keep opening exactly as they did.
+   */
+  sections?: SectionConfig[];
+  /**
+   * Optional scroll-controlled film. Empty `src` hides the whole block, so a
+   * host who has no video never sees an empty frame.
+   */
+  film?: FilmConfig;
+  /**
+   * Partial overrides for the cinematic hero; omitted fields use the universal
+   * film. `enabled: false` keeps the plain editorial cover.
+   */
+  cinematic?: Partial<CinematicConfig>;
+  /** Optional bounded styling choices made in the editor. */
+  custom?: DesignCustomization;
+}
+
+export interface FilmConfig {
+  /** Direct .mp4/.webm URL. Uploaded files are not stored in localStorage. */
+  src: string;
+  /** Free caption shown under the frame. */
+  caption: string;
+}
+
+/** The addressable blocks of the guest-facing page. */
+export type SectionId = 'letter' | 'date' | 'program' | 'venue' | 'gift' | 'film' | 'rsvp';
+
+export interface SectionConfig {
+  id: SectionId;
+  enabled: boolean;
+}
+
+export interface MusicSelection {
+  trackId: string | null;
+  volume: number;
+  enabled: boolean;
+}
+
+export interface Guest {
+  id: string;
+  name: string;
+  token: string;
+  group: string;
+  seats: number;
+  createdAt: string;
+  /** Set when the host marks the guest as arrived at the venue. */
+  checkedInAt?: string | null;
+  /** UUID of the same guest in the hosted database, when synced. */
+  remoteId?: string;
+}
+
+export type RsvpAnswer = 'yes' | 'no' | 'maybe';
+
+export interface Rsvp {
+  id: string;
+  invitationId: string;
+  guestId: string | null;
+  name: string;
+  answer: RsvpAnswer;
+  seats: number;
+  message: string;
+  createdAt: string;
+}
+
+export interface ViewRecord {
+  id: string;
+  at: string;
+  /** Coarse device class only — no IP address, no user agent string. */
+  device: 'mobile' | 'tablet' | 'desktop';
+  /** Set only when the visitor arrived through a personal guest link. */
+  guestId: string | null;
+  /**
+   * Random per-session id (sessionStorage) so repeat views in one visit count
+   * once. Not a fingerprint and not shared across sites.
+   */
+  visitorId?: string;
+}
+
+export type InvitationStatus = 'draft' | 'published';
+
+export interface Invitation {
+  id: string;
+  /** UUID of the same invitation in Supabase, once it has been synced. */
+  remoteId?: string;
+  slug: string;
+  templateId: string;
+  title: string;
+  status: InvitationStatus;
+  content: InvitationContent;
+  design: InvitationDesign;
+  music: MusicSelection;
+  threeD: ThreeDMode;
+  guests: Guest[];
+  rsvps: Rsvp[];
+  views: ViewRecord[];
+  createdAt: string;
+  updatedAt: string;
+  publishedAt: string | null;
+}
+
+export interface WorkspaceProfile {
+  name: string;
+  email: string;
+  phone: string;
+}
+
+/**
+ * Universal 3D quality modes. `auto` measures the device; the other three are
+ * explicit choices a host can make on a known phone.
+ */
+export type QualityMode = 'auto' | 'high' | 'balanced' | 'battery';
+
+export interface PlatformSettings {
+  studioName: string;
+  contactEmail: string;
+  /** Client-side gate for the local-first workspace; see README for server-side auth. */
+  adminAccess: boolean;
+  /** Default playback for newly created invitations. */
+  musicDefaultOn: boolean;
+  /** Reduced-motion preference override; `system` follows the OS setting. */
+  motion: 'system' | 'reduced' | 'full';
+  /** 3D quality: measured automatically, or forced by the host. */
+  quality: QualityMode;
+}
+
+export interface PersistedState {
+  version: number;
+  invitations: Invitation[];
+  favorites: string[];
+  profile: WorkspaceProfile;
+  settings: PlatformSettings;
+  /** Template ids hidden by the admin panel. */
+  archivedTemplates: string[];
+  /** Category overrides created or edited in the admin panel. */
+  customCategories: Category[];
+  /** Renamed / re-described base categories, keyed by id. */
+  categoryOverrides: Record<string, { name?: string; description?: string }>;
+}
+
+export type ValidationErrors = Partial<Record<keyof InvitationContent | 'title', string>>;

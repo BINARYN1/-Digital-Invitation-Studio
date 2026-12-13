@@ -1,0 +1,229 @@
+/* Section rows are draggable; the arrow buttons stay for keyboard users. */
+.section-row {
+  cursor: grab;
+}
+
+.section-row:active {
+  cursor: grabbing;
+}
+
+.section-row.is-dragging {
+  opacity: 0.5;
+  outline: 1px dashed var(--line-strong);
+  outline-offset: -1px;
+}
+
+.section-row__grip {
+  flex: none;
+  padding-right: 2px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1;
+  letter-spacing: -1px;
+  user-select: none;
+}
+
+/* ---- Phase 6: bounded design controls -------------------------------- */
+
+.design-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.design-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.design-controls--compact {
+  gap: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.seg--choice {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.seg--choice button {
+  min-height: 30px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.seg--choice button.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.seg--choice button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.editor__save-btn {
+  margin-right: 4px;
+}
+
+/* ---- Gallery manager -------------------------------------------------- */
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery-card {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.gallery-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-card__tools {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 4px;
+  background: rgba(18, 14, 12, 0.62);
+}
+
+.gallery-card__tools .icon-btn {
+  color: #f6f1e7;
+  width: 26px;
+  height: 26px;
+}
+
+.gallery-card__tools .icon-btn:disabled {
+  opacity: 0.35;
+}
+
+.gallery-card__replace {
+  cursor: pointer;
+}
+
+.gallery-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* ---- Interactive story template: four-question editor --------------- */
+
+.quiz-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line, #e3dacc);
+  border-radius: 10px;
+  background: var(--surface-2, #f6f2ea);
+}
+
+.quiz-editor__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.quiz-editor__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-2, #4a443c);
+  cursor: pointer;
+}
+
+.quiz-editor__q {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line, #e3dacc);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+}
+
+.quiz-editor__num {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted, #7a7166);
+}
+
+/* Music tab: one group per mood, with the template's own recommendation. */
+.tracks__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+}
+
+.tracks__group:first-child {
+  padding-top: 0;
+}
+
+.tracks__group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tracks__group-title {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tracks__group-note {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.track__pick {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--gold-line, var(--line));
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  vertical-align: middle;
+}

@@ -1,0 +1,815 @@
+/* ==========================================================================
+   Marketplace surfaces
+   The invitation studio now leads with the catalogue, so these styles build a
+   calmer, denser browsing layer on top of the existing editorial tokens.
+   ========================================================================== */
+
+/* ---------------- Chips ---------------- */
+
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 18px 0 6px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1;
+  padding: 9px 14px;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.chip:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.chip.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.chip__count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.55;
+}
+
+/* ---------------- Hero ---------------- */
+
+.mk-hero {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 40px 0 34px;
+  position: relative;
+  overflow: hidden;
+}
+
+.mk-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 20%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 20%, transparent 70%);
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mk-hero__inner {
+  position: relative;
+  z-index: 1;
+}
+
+.mk-hero__copy .eyebrow,
+.mk-hero__copy h1,
+.mk-hero__copy .lede,
+.mk-hero__actions,
+.mk-hero__facts {
+  animation: fadeUp 0.7s ease forwards;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+.mk-hero__copy .eyebrow { animation-delay: 0.05s; }
+.mk-hero__copy h1 { animation-delay: 0.15s; }
+.mk-hero__copy .lede { animation-delay: 0.25s; }
+.mk-hero__actions { animation-delay: 0.35s; }
+.mk-hero__facts { animation-delay: 0.45s; }
+
+.mk-hero__copy h1 em {
+  background: linear-gradient(135deg, var(--ink), var(--accent, #6366f1));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% auto;
+  animation: shimmer 5s linear infinite;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.mk-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.mk-hero__copy .lede {
+  margin-top: 18px;
+  max-width: 46ch;
+}
+
+.mk-hero__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+.mk-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin-top: 20px;
+}
+
+.mk-hero__facts li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.mk-hero__facts strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.mk-hero__facts span {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mk-hero__art {
+  position: relative;
+  min-height: 430px;
+}
+
+.mk-hero__card {
+  position: absolute;
+  width: 210px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 24px 48px rgba(20, 18, 15, 0.12);
+}
+
+.mk-hero__card .thumb {
+  width: 100%;
+}
+
+.mk-hero__card--1 {
+  left: 2%;
+  top: 34px;
+  z-index: 3;
+}
+
+.mk-hero__card--2 {
+  left: 34%;
+  top: 96px;
+  z-index: 2;
+  width: 190px;
+}
+
+.mk-hero__card--3 {
+  right: 0;
+  top: 8px;
+  z-index: 1;
+  width: 176px;
+}
+
+.mk-hero__badge {
+  position: absolute;
+  left: 2%;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------------- Marketplace block ---------------- */
+
+.mk-market {
+  padding-top: 56px;
+}
+
+.mk-market__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.mk-market__head h2 {
+  font-size: 42px;
+}
+
+.mk-market__tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mk-search {
+  width: 280px;
+}
+
+.mk-market__foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 44px;
+}
+
+.tgrid--market {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 44px 28px;
+  margin-top: 28px;
+}
+
+/* Card refinements for the marketplace grid */
+.tcard__meta {
+  display: block;
+  margin-top: 14px;
+}
+
+.tcard__cat {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tcard__name {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 4px 0 2px;
+}
+
+.tcard__name a:hover {
+  color: var(--accent);
+}
+
+.tcard__style {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tcard__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.tcard__btn {
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  padding: 0 10px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+  height: auto;
+  min-height: 38px;
+}
+
+.tcard__btn--use {
+  flex: 1.25 1 0;
+}
+
+.tcard__hover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(20, 18, 15, 0.62);
+  color: #f7f2e9;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity var(--base) var(--ease);
+}
+
+.tcard__preview:hover .tcard__hover,
+.tcard__preview:focus-visible .tcard__hover {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .tcard__hover {
+    display: none;
+  }
+}
+
+/* ---------------- Catalogue header & toolbar ---------------- */
+
+.mk-head {
+  padding-top: 40px;
+  padding-bottom: 8px;
+}
+
+.mk-head__crumbs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.mk-head__crumbs a:hover {
+  color: var(--ink);
+}
+
+.mk-head__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.mk-head__row .lede {
+  margin-top: 10px;
+  max-width: 62ch;
+}
+
+.mk-head__count {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 6px;
+}
+
+.mk-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.mk-toolbar__group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checkbox--chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  background: transparent;
+  margin: 0;
+}
+
+.checkbox--chip:hover {
+  border-color: var(--line-strong);
+}
+
+.checkbox--chip input {
+  margin: 0;
+}
+
+.mk-sort {
+  min-width: 168px;
+}
+
+.mk-catalog {
+  padding-bottom: 72px;
+}
+
+/* ---------------- Template detail ---------------- */
+
+.td__head {
+  padding-top: 26px;
+}
+
+.td {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 40px;
+  align-items: start;
+  padding-bottom: 72px;
+}
+
+.td__stage {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.td__stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.td__stage-bar .seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+}
+
+.td__stage-bar .seg button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  padding: 7px 12px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.td__stage-bar .seg button.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.td__stage-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.td__canvas {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 30px;
+  min-height: 480px;
+}
+
+/* The template preview scrolls inside its own 720px stage, so the opening
+   film is sized to that stage instead of to the browser window. */
+.td__canvas .co {
+  height: auto;
+}
+
+.td__canvas .co__stage {
+  position: static;
+  height: auto;
+  min-height: 0;
+  padding: 14px 18px 22px;
+}
+
+.td__canvas .co {
+  --co-h: min(calc(100svh - 250px), 420px);
+}
+
+.td__canvas .co__grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'head' 'mount' 'foot';
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.td__canvas .co__head,
+.td__canvas .co__foot {
+  justify-self: center;
+  align-items: center;
+  text-align: center;
+}
+
+.td__canvas .co__details {
+  text-align: center;
+}
+
+.td__canvas .co__guide {
+  align-items: center;
+}
+
+.td__canvas .co__ghost {
+  display: none;
+}
+
+.td__frame {
+  width: 100%;
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px rgba(20, 18, 15, 0.08);
+  background: var(--surface);
+}
+
+.td__stage--mobile .td__frame {
+  max-width: 380px;
+  border-color: var(--line-strong);
+}
+
+.td__scene {
+  position: relative;
+  width: 100%;
+  height: 540px;
+}
+
+.td__scene-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+}
+
+.td__stage.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 0;
+}
+
+.td__stage.is-full .td__canvas {
+  flex: 1;
+  overflow: auto;
+  align-items: center;
+}
+
+.td__stage.is-full .td__frame {
+  max-width: 620px;
+}
+
+.td__side {
+  position: sticky;
+  top: 88px;
+}
+
+.td__cat {
+  display: inline-block;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.td__side h1 {
+  margin-top: 8px;
+}
+
+.td__desc {
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.td__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 18px;
+  margin: 22px 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.td__facts dt {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.td__facts dd {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.td__palette {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.td__palette .swatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+
+.td__traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+
+.td__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.td__actions-row {
+  display: flex;
+  gap: 8px;
+}
+
+.td__actions-row .btn {
+  flex: 1;
+  justify-content: center;
+}
+
+.td__use {
+  width: 100%;
+  justify-content: center;
+  height: 48px;
+}
+
+.td__hint {
+  margin-top: 18px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 1180px) {
+  .td {
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 1020px) {
+  .mk-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .mk-hero__art {
+    min-height: 360px;
+    max-width: 520px;
+  }
+
+  .tgrid--market {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .td {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .td__side {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .mk-hero {
+    padding: 26px 0 22px;
+  }
+
+  /* Phones see the catalogue first: the decorative collage would push the
+     first template below two screens. */
+  .mk-hero__art {
+    display: none;
+  }
+
+  .mk-hero__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .mk-hero__actions .btn {
+    justify-content: center;
+    text-align: center;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+
+  .mk-market__head h2 {
+    font-size: 34px;
+  }
+
+  /* The catalogue must start on the first screen, so the market section
+     tightens up and the hero sheds its least useful row. */
+  .mk-market {
+    padding-top: 44px;
+  }
+
+  .mk-market__tools,
+  .mk-search {
+    width: 100%;
+  }
+
+  .mk-toolbar {
+    align-items: stretch;
+  }
+
+  .td__canvas {
+    padding: 16px;
+    min-height: 0;
+  }
+
+  .td__scene {
+    height: 380px;
+  }
+
+  .td__stage-bar {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 560px) {
+  .mk-hero__facts {
+    display: none;
+  }
+
+  .mk-hero__copy .lede {
+    margin-top: 12px;
+  }
+
+  .tgrid--market {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .td__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------- Guest check-in ---------------- */
+
+/* Stat rows can now carry five cards (guests, confirmed, arrived, declined, views). */
+.guests-layout ~ .dash-stats,
+.page > .dash-stats {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.checkin-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.checkin-form .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.checkin-msg {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.checkin-msg--ok {
+  color: var(--green);
+}
+
+.checkin-msg--error {
+  color: var(--red);
+}

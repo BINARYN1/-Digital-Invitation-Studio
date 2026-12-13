@@ -1,0 +1,21 @@
+# Taklifnoma Studio
+# Public catalogue and published invitations are indexable.
+# Private workspace, editor and admin screens are not.
+
+User-agent: *
+Allow: /
+Allow: /shablonlar
+Allow: /shablon/
+Allow: /i/
+
+# Owner workspace and management tools
+Disallow: /boshqaruv
+Disallow: /boshqaruv/
+Disallow: /editor
+Disallow: /editor/
+Disallow: /admin
+Disallow: /sozlamalar
+Disallow: /kirish
+Disallow: /api/
+
+Sitemap: https://taklifnoma.studio/sitemap.xml

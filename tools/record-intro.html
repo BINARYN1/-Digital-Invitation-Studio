@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cinematic intro recorder</title>
+    <style>
+      body { margin: 0; background: #111; color: #eee; font-family: system-ui, sans-serif; }
+      #stage { display: block; width: 100%; max-width: 960px; margin: 0 auto; }
+      #log { padding: 12px 16px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <div id="log">ready</div>
+
+    <script>
+      const SCENES = [
+        '/images/cinematic/scene-venue.jpg',
+        '/images/cinematic/scene-couple.jpg',
+        '/images/cinematic/scene-florals.jpg',
+      ];
+      const DURATION = 12000;
+      const FADE = 900;
+
+      const log = (text) => {
+        document.getElementById('log').textContent += `\n${text}`;
+      };
+
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = reject;
+          image.src = src;
+        });
+      }
+
+      function drawCover(ctx, image, width, height, zoom, panX, panY) {
+        const scale = Math.max(width / image.width, height / image.height) * zoom;
+        const drawW = image.width * scale;
+        const drawH = image.height * scale;
+        const x = (width - drawW) / 2 + panX * width;
+        const y = (height - drawH) / 2 + panY * height;
+        ctx.drawImage(image, x, y, drawW, drawH);
+      }
+
+      async function record(width, height, name, bitrate) {
+        const canvas = document.getElementById('stage');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d', { alpha: false });
+        const images = await Promise.all(SCENES.map(loadImage));
+
+        const stream = canvas.captureStream(30);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : 'video/webm';
+        const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate });
+        const chunks = [];
+        recorder.ondataavailable = (event) => {
+          if (event.data.size > 0) chunks.push(event.data);
+        };
+
+        const finished = new Promise((resolve) => {
+          recorder.onstop = () => resolve(new Blob(chunks, { type: mime }));
+        });
+
+        recorder.start(250);
+        const startedAt = performance.now();
+
+        await new Promise((resolve) => {
+          const loop = (now) => {
+            const elapsed = now - startedAt;
+            const progress = Math.min(1, elapsed / DURATION);
+            const segment = 1 / images.length;
+            const index = Math.min(images.length - 1, Math.floor(progress / segment));
+            const local = (progress - index * segment) / segment;
+
+            ctx.fillStyle = '#0d0b09';
+            ctx.fillRect(0, 0, width, height);
+
+            const current = images[index];
+            const zoom = 1.02 + local * 0.08;
+            drawCover(ctx, current, width, height, zoom, (local - 0.5) * 0.04, -local * 0.02);
+
+            // Cross-fade into the next scene during the last part of a segment.
+            const fadeStart = 1 - FADE / (DURATION * segment);
+            if (index < images.length - 1 && local > fadeStart) {
+              const alpha = (local - fadeStart) / (1 - fadeStart);
+              const next = images[index + 1];
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              drawCover(ctx, next, width, height, 1.02, 0, 0);
+              ctx.restore();
+            }
+
+            // A quiet warm vignette, drawn flat (no gradient).
+            ctx.save();
+            ctx.globalAlpha = 0.18;
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, width, Math.round(height * 0.06));
+            ctx.fillRect(0, Math.round(height * 0.94), width, Math.round(height * 0.06));
+            ctx.restore();
+
+            if (progress < 1) requestAnimationFrame(loop);
+            else resolve();
+          };
+          requestAnimationFrame(loop);
+        });
+
+        recorder.stop();
+        const blob = await finished;
+        log(`${name}: ${Math.round(blob.size / 1024)} KB`);
+
+        const response = await fetch(`http://127.0.0.1:4545/?name=${name}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: blob,
+        });
+        log(`${name}: saved ${JSON.stringify(await response.json())}`);
+        return blob.size;
+      }
+
+      window.runRecording = async () => {
+        document.getElementById('log').textContent = 'recording…';
+        await record(1280, 720, 'intro-desktop.webm', 2_400_000);
+        await record(720, 1280, 'intro-mobile.webm', 1_200_000);
+        document.getElementById('log').textContent += '\nDONE';
+        return 'done';
+      };
+    </script>
+  </body>
+</html>

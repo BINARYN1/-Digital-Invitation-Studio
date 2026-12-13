@@ -1,0 +1,258 @@
+/* ==========================================================================
+   Catalogue preview — the invitation itself
+   --------------------------------------------------------------------------
+   Every card shows the real thing: a film family shows its own poster and
+   cover type, every other template renders the actual InvitationCanvas at
+   phone width. The card, the detail page and the published invitation share
+   one component, so they cannot drift apart.
+   ========================================================================== */
+
+.tprev {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 820 / 1180;
+  overflow: hidden;
+  background: var(--tprev-paper, #f7f2e9);
+  color: var(--tprev-ink, #221c17);
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+/* ---- printed page: the real canvas, scaled to the card ------------------ */
+
+.tprev__page {
+  width: 820px;
+  height: 1180px;
+  transform-origin: top left;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tprev--page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(24, 18, 12, 0.06);
+}
+
+/* ---- film family: the poster the guest actually opens ------------------- */
+
+.tprev--film {
+  background: #14100d;
+}
+
+.tprev__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+  transform: scale(1.02);
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tprev__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 70% at 50% 38%, rgba(10, 8, 6, 0.1), transparent 68%),
+    linear-gradient(
+      180deg,
+      rgba(10, 8, 6, 0.34) 0%,
+      rgba(10, 8, 6, 0.06) 34%,
+      rgba(10, 8, 6, 0.42) 68%,
+      rgba(10, 8, 6, 0.86) 100%
+    );
+}
+
+.tprev__cover {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55em;
+  padding: 8cqw 7cqw 7cqw;
+  text-align: center;
+  color: #f8f2e7;
+}
+
+.tprev--left .tprev__cover {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.tprev__kicker {
+  font-size: clamp(7px, 2.1cqw, 10px);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(240, 217, 160, 0.92);
+}
+
+.tprev__names {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--tprev-display, Georgia, serif);
+  font-weight: 300;
+  font-size: clamp(20px, 8.6cqw, 40px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.45);
+}
+
+.tprev--left .tprev__names {
+  align-items: flex-start;
+}
+
+.tprev__names em {
+  font-style: italic;
+  font-size: 0.46em;
+  line-height: 1.6;
+  color: #f0d9a0;
+  align-self: center;
+}
+
+.tprev--left .tprev__names em {
+  align-self: flex-start;
+}
+
+.tprev__date {
+  font-size: clamp(7px, 2.2cqw, 10px);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(248, 242, 231, 0.82);
+}
+
+.tprev__film-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid rgba(248, 242, 231, 0.35);
+  border-radius: 999px;
+  background: rgba(10, 8, 6, 0.42);
+  backdrop-filter: blur(4px);
+  color: #f8f2e7;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ---- card chrome -------------------------------------------------------- */
+
+.tcard__canvas {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 8px;
+  transition: border-color 300ms ease, box-shadow 300ms ease, transform 300ms ease;
+}
+
+.tcard:hover .tcard__canvas {
+  border-color: var(--gold-line, var(--line));
+  box-shadow: 0 18px 44px -28px rgba(24, 18, 12, 0.55);
+}
+
+.tcard__preview {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.tcard__preview .tprev {
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tcard__preview:hover .tprev,
+.tcard__preview:focus-visible .tprev {
+  transform: scale(1.012);
+}
+
+.tcard__preview:hover .tprev__poster {
+  transform: scale(1.06);
+}
+
+.tcard__hover {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px;
+  background: rgba(18, 14, 11, 0.9);
+  color: #f8f2e7;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transform: translateY(100%);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tcard__preview:hover .tcard__hover,
+.tcard__preview:focus-visible .tcard__hover {
+  transform: translateY(0);
+}
+
+.tcard__meta {
+  margin-top: 16px;
+}
+
+.tcard__name {
+  font-size: 22px;
+  margin: 5px 0 3px;
+}
+
+.tcard__actions {
+  margin-top: 16px;
+  gap: 10px;
+}
+
+.tcard__btn {
+  min-height: 40px;
+}
+
+@media (max-width: 640px) {
+  .tcard__canvas {
+    padding: 6px;
+  }
+
+  .tcard__hover {
+    transform: none;
+    position: static;
+    background: transparent;
+    color: var(--ink-2);
+    justify-content: flex-start;
+    padding: 10px 0 0;
+    font-size: 9.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tprev__poster,
+  .tcard__preview .tprev,
+  .tcard__hover {
+    transition: none;
+  }
+}
+
+/* Flags belong under the preview, not on top of the invitation. */
+.tcard__flags {
+  position: static;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  gap: 6px;
+}
+
+.tcard__flags .tcard__fav {
+  margin-left: auto;
+}
+
+.tcard__meta {
+  margin-top: 10px;
+}

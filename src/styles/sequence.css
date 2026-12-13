@@ -1,0 +1,79 @@
+/* ==========================================================================
+   The arrival sequence — one clock from the cover to the readable page
+   --------------------------------------------------------------------------
+   The 3D scene, the handoff and the staged reveals all read the timeline in
+   `src/lib/cinematic-sequence.ts`. This file only paints what that clock says:
+   a card-shaped window that opens into the film, and the page lock that keeps
+   the guest at the film until the venue has arrived.
+   ========================================================================== */
+
+/* One page, no scroll until the invitation is readable. Scoped to the public
+   invitation so no other route is affected. */
+html[data-seq-phase]:not([data-seq-phase='read']) body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* While the card opens, the invitation is pinned to the viewport, so the clip
+   is a window on the scene rather than a percentage of a very tall page. */
+html[data-seq-phase='handoff'] .public__enter,
+html[data-seq-phase='reveal'] .public__enter {
+  position: fixed;
+  inset: 0;
+  height: 100svh;
+  overflow: hidden;
+  z-index: calc(var(--z-overlay, 60) + 5);
+  clip-path: inset(var(--seq-inset-y, 0%) var(--seq-inset-x, 0%) round 3px);
+  will-change: clip-path;
+}
+
+html[data-seq-phase='read'] .public__enter {
+  position: relative;
+  z-index: 1;
+}
+
+/* The film is the first thing inside the window; keep it above the 3D scene at
+   the instant the handoff begins, with no flash of the page underneath. */
+html[data-seq-phase='handoff'] .public__enter,
+html[data-seq-phase='reveal'] .public__enter {
+  background: var(--seq-paper, #f8f2e7);
+}
+
+/* The film takes over: the opener's own controls step out of the picture. */
+html[data-seq-phase='handoff'] .opener__ui,
+html[data-seq-phase='handoff'] .opener__foot,
+html[data-seq-phase='handoff'] .opener__skip {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+
+.opener__ui,
+.opener__foot {
+  transition: opacity 420ms ease;
+}
+
+/* Pause control during the opening. */
+.opener__pause {
+  border: 0;
+  background: transparent;
+  color: rgba(244, 239, 230, 0.6);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 8px 0;
+  border-bottom: 1px solid transparent;
+}
+
+.opener__pause:hover,
+.opener__pause[aria-pressed='true'] {
+  color: #f4efe6;
+  border-bottom-color: rgba(244, 239, 230, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-seq-phase] .public__enter {
+    clip-path: none !important;
+  }
+}

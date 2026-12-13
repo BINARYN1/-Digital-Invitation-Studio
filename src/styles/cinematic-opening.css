@@ -1,0 +1,596 @@
+/* ==========================================================================
+   Opening scene — a printed invitation on a quiet ivory stage
+   --------------------------------------------------------------------------
+   One connected composition: the names, the mounted film and the date stand on
+   a single vertical axis. No far-left / far-right copy, no blurred wallpaper,
+   no stretched video. Depth comes from paper, a thin botanical arch, two drawn
+   sprigs, a real shadow and one soft light.
+   ========================================================================== */
+
+.co {
+  /* Room taken by the top bar (and the preview banner, when one is shown). */
+  --co-inset: 56px;
+  --co-h: min(54svh, 540px);
+
+  --co-paper: #f8f2e7;
+  --co-ink: #2a231c;
+  --co-muted: #6b6055;
+  --co-accent: #a8834e;
+  --co-sage: #7c8a6e;
+  --co-line: #e2d3bc;
+  --co-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --co-sans: 'Jost', 'Inter', system-ui, sans-serif;
+  --co-p: 0;
+
+  position: relative;
+  height: 260svh;
+  background: transparent;
+}
+
+.co__stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: calc(100svh - var(--co-inset));
+  padding: clamp(10px, 2vh, 24px) var(--xp-pad);
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* One soft light behind the invitation. No blur filter is used anywhere. */
+.co__light {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 54% 46% at 50% 46%,
+    rgba(255, 250, 238, 0.9) 0%,
+    rgba(255, 250, 238, 0.35) 46%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+/* The couple's monogram, pressed far into the paper. */
+.co__ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--co-display);
+  font-size: clamp(16rem, 40vw, 30rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--co-accent);
+  opacity: 0.05;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* A garden arch, drawn thin. It frames the invitation without a card. */
+.co__arch {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: min(78vw, 660px);
+  height: min(76svh, 780px);
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--co-line);
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Botanical sprigs, drawn beside the mount. */
+.co__sprig {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 84px;
+  height: 200px;
+  transform: translateY(-38%);
+  fill: rgba(124, 138, 110, 0.16);
+  stroke: var(--co-sage);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.co__sprig--left {
+  left: max(-96px, calc(50% - 420px));
+}
+
+.co__sprig--right {
+  right: max(-96px, calc(50% - 420px));
+  transform: translateY(-38%) scaleX(-1);
+}
+
+/* ---------- the composition ---------- */
+.co__composition {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 1.6vh, 18px);
+  width: min(100%, 620px);
+}
+
+.co__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+}
+
+.co__mark {
+  display: none;
+}
+
+.co__kicker {
+  font-family: var(--co-sans);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--co-accent);
+}
+
+.co__names {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.34em;
+  font-family: var(--co-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.4vw, 3.1rem);
+  line-height: 1.04;
+  letter-spacing: 0.005em;
+  color: var(--co-ink);
+}
+
+.co__names em {
+  font-style: italic;
+  font-size: 0.6em;
+  color: var(--co-accent);
+}
+
+.co__intro {
+  margin: 0;
+  max-width: 34ch;
+  font-family: var(--co-display);
+  font-size: clamp(0.92rem, 1.2vw, 1.04rem);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--co-muted);
+}
+
+/* ---------- the mount: a film print on paper ---------- */
+.co__mount {
+  position: relative;
+  isolation: isolate;
+  height: var(--co-h);
+  aspect-ratio: 9 / 16;
+}
+
+/* The paper the print rests on, offset like a real mat. */
+.co__sheet {
+  position: absolute;
+  inset: -9px;
+  z-index: 0;
+  transform: translate(11px, 11px);
+  background: var(--co-paper);
+  border: 1px solid var(--co-line);
+}
+
+.co__frame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: #14110e;
+  box-shadow: 0 34px 70px rgba(46, 34, 22, 0.24), 0 3px 10px rgba(46, 34, 22, 0.14);
+  outline: 1px solid rgba(168, 131, 78, 0.5);
+  outline-offset: -1px;
+  will-change: clip-path;
+}
+
+.co__edge {
+  position: absolute;
+  inset: -16px;
+  z-index: 2;
+  border: 1px solid rgba(168, 131, 78, 0.3);
+  pointer-events: none;
+}
+
+.co__poster,
+.co__film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.co__poster {
+  z-index: 0;
+}
+
+/* A paused film with no decoded frame paints black. The poster stays visible
+   until the first frame (or the first landed seek) arrives. */
+.co__film {
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.co__film.is-ready {
+  opacity: 1;
+}
+
+/* The paper card that holds the print until the guest starts to scroll. */
+.co__shutter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 50.5%;
+  background: var(--co-paper);
+}
+
+.co__shutter--top {
+  top: 0;
+  border-bottom: 1px solid var(--co-line);
+}
+
+.co__shutter--bottom {
+  bottom: 0;
+  border-top: 1px solid var(--co-line);
+}
+
+.co__seal {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  width: clamp(54px, 19%, 74px);
+  height: clamp(54px, 19%, 74px);
+  border-radius: 50%;
+  background: var(--co-paper);
+  border: 1px solid var(--co-accent);
+  color: var(--co-accent);
+  font-family: var(--co-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  box-shadow: 0 10px 22px rgba(46, 34, 22, 0.16);
+}
+
+/* ---------- date, place, guide ---------- */
+.co__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.co__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.co__date {
+  font-family: var(--co-display);
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  color: var(--co-ink);
+}
+
+.co__time {
+  font-family: var(--co-sans);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--co-muted);
+}
+
+.co__venue {
+  flex-basis: 100%;
+  font-family: var(--co-sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--co-muted);
+}
+
+.co__sep {
+  color: var(--co-accent);
+}
+
+.co__guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  max-width: 190px;
+}
+
+.co__progress {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--co-line);
+  overflow: hidden;
+}
+
+.co__progress i {
+  position: absolute;
+  inset: 0;
+  background: var(--co-accent);
+  transform-origin: left center;
+  transform: scaleX(var(--co-p));
+}
+
+.co__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--co-sans);
+  font-size: 0.52rem;
+  line-height: 1.6;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--co-muted);
+}
+
+/* ---------- staged reveals, driven by the invitation timeline ---------- */
+.co__kicker,
+.co__names,
+.co__intro,
+.co__date,
+.co__time,
+.co__sep,
+.co__venue,
+.co__guide {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.co__date,
+.co__time,
+.co__sep {
+  transition-duration: 760ms;
+}
+
+.co__venue,
+.co__guide {
+  transition-duration: 700ms;
+}
+
+.co--r1 .co__kicker,
+.co--r1 .co__names,
+.co--r1 .co__intro,
+.co--r2 .co__kicker,
+.co--r2 .co__names,
+.co--r2 .co__intro,
+.co--r3 .co__kicker,
+.co--r3 .co__names,
+.co--r3 .co__intro {
+  opacity: 1;
+  transform: none;
+}
+
+.co--r2 .co__date,
+.co--r2 .co__time,
+.co--r2 .co__sep,
+.co--r3 .co__date,
+.co--r3 .co__time,
+.co--r3 .co__sep {
+  opacity: 1;
+  transform: none;
+}
+
+.co--r3 .co__venue,
+.co--r3 .co__guide {
+  opacity: 1;
+  transform: none;
+}
+
+/* Reduced motion, panel previews and the first paint: everything readable. */
+.co--still .co__kicker,
+.co--still .co__names,
+.co--still .co__intro,
+.co--still .co__date,
+.co--still .co__time,
+.co--still .co__sep,
+.co--still .co__venue,
+.co--still .co__guide {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .co__kicker,
+  .co__names,
+  .co__intro,
+  .co__date,
+  .co__time,
+  .co__sep,
+  .co__venue,
+  .co__guide {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- tablet ---------- */
+@media (max-width: 1100px) {
+  .co__sprig {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .co {
+    --co-h: min(50svh, 480px);
+  }
+
+  .co__names {
+    font-size: clamp(1.9rem, 4.2vw, 2.6rem);
+  }
+}
+
+/* ---------- phone and portrait tablet ---------- */
+@media (max-width: 900px) {
+  .co {
+    --co-h: min(54svh, 480px);
+    height: 235svh;
+  }
+
+  .co__stage {
+    padding: 10px 20px 16px;
+  }
+
+  .co__arch {
+    width: 96vw;
+    height: 88svh;
+    opacity: 0.55;
+  }
+
+  .co__ghost {
+    font-size: 70vw;
+  }
+
+  .co__composition {
+    gap: 9px;
+  }
+
+  .co__kicker {
+    font-size: 0.54rem;
+    letter-spacing: 0.2em;
+  }
+
+  .co__names {
+    font-size: clamp(1.7rem, 7.4vw, 2.1rem);
+    gap: 0 0.28em;
+  }
+
+  .co__intro {
+    max-width: 28ch;
+    font-size: 0.9rem;
+  }
+
+  .co__sheet {
+    inset: -6px;
+    transform: translate(7px, 7px);
+  }
+
+  .co__edge {
+    inset: -10px;
+  }
+
+  .co__venue {
+    font-size: 0.76rem;
+  }
+
+  .co__hint {
+    font-size: 0.48rem;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* Short landscape screens: fit by height, never by width. */
+@media (max-height: 620px) and (orientation: landscape) {
+  .co {
+    --co-h: min(62svh, 380px);
+  }
+
+  .co__arch,
+  .co__ghost,
+  .co__intro {
+    display: none;
+  }
+
+  .co__names {
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  }
+
+  .co__foot {
+    gap: 6px;
+  }
+
+  .co__guide {
+    display: none;
+  }
+}
+
+/* A draft preview carries its own banner above the bar. */
+.public-page--draft .co {
+  --co-inset: 112px;
+}
+
+/* ---------- still: reduced motion and the fixed-height preview ---------- */
+.co--still {
+  height: auto;
+}
+
+.co--still .co__stage {
+  position: static;
+  height: auto;
+  min-height: calc(100svh - 55px);
+  padding-block: clamp(22px, 4vh, 46px);
+}
+
+.co--still .co__shutter,
+.co--still .co__seal {
+  display: none;
+}
+
+.co--still .co__guide {
+  margin-top: 4px;
+}
+
+.public-page--draft .co--still .co__stage {
+  min-height: calc(100svh - 110px);
+}
+
+/* Lenis: the library switches native smooth scrolling off while it runs. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}

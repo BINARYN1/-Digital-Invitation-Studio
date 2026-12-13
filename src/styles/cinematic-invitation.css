@@ -1,0 +1,469 @@
+/* ==========================================================================
+   Cinematic invitation hero
+   The universal film on a pinned stage with an ivory curtain over it and the
+   invitation itself as real HTML on top. Flat colour only — depth comes from
+   the film, hairlines and the curtain's edge; no gradients, no glass.
+   ========================================================================== */
+
+.cine {
+  /* The film is dark, so the shared blocks inside the hero (countdown, rules)
+     are re-coloured locally instead of being restyled one by one. */
+  --xp-paper: transparent;
+  --xp-ink: #f7f2e7;
+  --xp-muted: rgba(247, 242, 231, 0.72);
+  --xp-line: rgba(247, 242, 231, 0.22);
+  --cine-ivory: #f4ede0;
+  --cine-ivory-line: #d9cdb8;
+  --cine-emerald: #6f8468;
+
+  position: relative;
+  background: #14120f;
+  color: #f7f2e7;
+  font-family: var(--xp-sans);
+  overflow: hidden;
+}
+
+.cine__stage {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cine__film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  background: #14120f;
+  display: block;
+}
+
+.cine__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 6, 5, 0.55) 0%,
+    rgba(8, 6, 5, 0.22) 28%,
+    rgba(8, 6, 5, 0.32) 62%,
+    rgba(8, 6, 5, 0.78) 100%
+  );
+  z-index: 1;
+}
+
+/* ---------- curtains ---------- */
+.cine__curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.25%;
+  z-index: 3;
+  background: var(--cine-ivory);
+  will-change: transform;
+}
+
+.cine__curtain--left {
+  left: 0;
+  border-right: 1px solid var(--cine-ivory-line);
+  box-shadow: inset -18px 0 0 -17px rgba(154, 140, 116, 0.45);
+}
+
+.cine__curtain--right {
+  right: 0;
+  border-left: 1px solid var(--cine-ivory-line);
+  box-shadow: inset 18px 0 0 -17px rgba(154, 140, 116, 0.45);
+}
+
+/* A single fold reads as fabric without drawing a pattern. */
+.cine__curtain-fold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(154, 140, 116, 0.5);
+}
+
+.cine__curtain--left .cine__curtain-fold {
+  right: 22%;
+}
+
+.cine__curtain--right .cine__curtain-fold {
+  left: 22%;
+}
+
+.cine__seal {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: var(--cine-ivory);
+  border: 1px solid var(--cine-ivory-line);
+  color: #2b261f;
+  font-family: var(--xp-display);
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32), 0 0 0 6px rgba(212, 175, 106, 0.08);
+}
+
+/* ---------- decorative stems and dust ---------- */
+.cine__sprigs {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  color: rgba(233, 238, 226, 0.55);
+}
+
+.cine__sprig {
+  position: absolute;
+  bottom: -12px;
+  height: clamp(140px, 26vh, 240px);
+  width: auto;
+  opacity: 0.66;
+}
+
+.cine__sprig--one {
+  left: clamp(8px, 2.4vw, 40px);
+}
+
+.cine__sprig--two {
+  right: clamp(8px, 2.4vw, 40px);
+  transform: scaleX(-1);
+}
+
+.cine__dust {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cine__dust-dot {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(247, 242, 231, 0.75);
+  opacity: 0.4;
+}
+
+/* ---------- content ---------- */
+.cine__content {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: clamp(40px, 8vh, 96px);
+  transform: translateX(-50%);
+  width: min(680px, calc(100% - 2 * var(--xp-pad)));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  text-shadow: 0 2px 8px rgba(10, 9, 7, 0.7);
+}
+
+.cine__kicker {
+  margin: 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(240, 217, 160, 0.9);
+}
+
+.cine__names {
+  margin: 0;
+  font-family: var(--xp-display);
+  font-weight: 300;
+  font-size: clamp(2.4rem, 7.2vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: 0.012em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.26em;
+  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.5);
+  text-wrap: balance;
+}
+
+.cine__names em {
+  font-family: var(--xp-display);
+  font-style: italic;
+  font-size: 0.48em;
+  color: rgba(240, 217, 160, 0.85);
+}
+
+.cine__rule {
+  display: block;
+  width: 72px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 217, 160, 0.85), transparent);
+  transform-origin: 50% 50%;
+  margin: 8px 0 6px;
+}
+
+.cine__date {
+  margin: 0;
+  font-size: 0.84rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #f9f5ec;
+}
+
+.cine__date span {
+  color: rgba(247, 242, 231, 0.8);
+}
+
+.cine__venue {
+  margin: 0;
+  font-size: 0.86rem;
+  letter-spacing: 0.05em;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cine__venue span {
+  font-size: 0.76rem;
+  color: rgba(247, 242, 231, 0.72);
+}
+
+.cine__message {
+  margin: 0;
+  font-family: var(--xp-display);
+  font-size: clamp(1.02rem, 1.5vw, 1.14rem);
+  line-height: 1.55;
+  color: #fbf7ef;
+  max-width: 42ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cine__count {
+  margin-top: 2px;
+  width: min(300px, 100%);
+}
+
+.cine__count .xp-count {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+
+.cine__count .xp-count__label,
+.cine__count .xp-count__unit {
+  color: rgba(247, 242, 231, 0.72);
+}
+
+.cine__count .xp-count__cell + .xp-count__cell {
+  border-left-color: rgba(247, 242, 231, 0.22);
+}
+
+.cine__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.cine__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid rgba(247, 242, 231, 0.42);
+  border-radius: 999px;
+  background: rgba(8, 6, 5, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #f7f2e7;
+  font-family: var(--xp-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 260ms ease, color 260ms ease, border-color 260ms ease, transform 260ms ease;
+}
+
+.cine__btn:hover,
+.cine__btn:focus-visible {
+  background: rgba(240, 217, 160, 0.16);
+  border-color: rgba(240, 217, 160, 0.7);
+  transform: translateY(-1px);
+}
+
+.cine__btn--solid {
+  background: linear-gradient(180deg, #f4ede0 0%, #e8ddc6 100%);
+  border-color: rgba(212, 175, 106, 0.6);
+  color: #2b261f;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.cine__btn--solid:hover,
+.cine__btn--solid:focus-visible {
+  background: linear-gradient(180deg, #fffaf0 0%, #f0e6cc 100%);
+  color: #1f1b16;
+  transform: translateY(-1px);
+}
+
+.cine__btn--icon {
+  padding: 10px;
+  width: 42px;
+  height: 42px;
+  justify-content: center;
+}
+
+.cine__btn--icon.is-on {
+  background: rgba(247, 242, 231, 0.16);
+  border-color: rgba(247, 242, 231, 0.85);
+}
+
+/* ---------- progress and cue ---------- */
+.cine__cue {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(240, 217, 160, 0.85);
+  white-space: nowrap;
+}
+
+.cine__progress {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(220px, 52vw);
+  height: 2px;
+  background: rgba(247, 242, 231, 0.18);
+  border-radius: 2px;
+}
+
+.cine__progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(240, 217, 160, 0.6), rgba(240, 217, 160, 1));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  border-radius: 2px;
+}
+
+/* The page's floating RSVP pill gives way to the hero's own actions. */
+.xp .xp-cta {
+  transition: opacity 240ms ease, visibility 240ms ease;
+}
+
+.xp.is-cinema .xp-cta {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Staged copy starts hidden; GSAP reveals it along the scrub. The scroll hint
+   is the exception — it is visible until the first scroll hides it. */
+.cine:not(.is-static) [data-anim] {
+  opacity: 0;
+}
+
+.cine:not(.is-static) .cine__cue {
+  opacity: 1;
+}
+
+/* ---------- still hero (reduced motion, no film, cinematic disabled) ---------- */
+.cine.is-static .cine__stage {
+  height: auto;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(96px, 14vh, 150px) 0 clamp(44px, 8vh, 84px);
+}
+
+.cine.is-static .cine__content {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  margin: 0 auto;
+}
+
+.cine.is-static .cine__sprigs {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cine__dust,
+  .cine__sprigs {
+    display: none;
+  }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 720px) {
+  .cine__film {
+    object-position: 50% 50%;
+  }
+
+  .cine__content {
+    width: calc(100% - 2 * var(--xp-pad));
+    gap: 8px;
+    bottom: clamp(52px, 9vh, 96px);
+  }
+
+  .cine__names {
+    font-size: clamp(1.9rem, 9vw, 2.7rem);
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .cine__names em {
+    font-size: 0.44em;
+    margin: -2px 0;
+  }
+
+  .cine__message {
+    font-size: 0.98rem;
+    max-width: 34ch;
+  }
+
+  .cine__btn {
+    padding: 10px 16px;
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+  }
+
+  .cine__sprig {
+    height: 140px;
+    opacity: 0.4;
+  }
+}
+
+@media (min-width: 1440px) {
+  .cine__content {
+    width: min(720px, 62ch);
+  }
+}

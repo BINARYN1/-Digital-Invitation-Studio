@@ -1,0 +1,173 @@
+/* ==========================================================================
+   Phase 5 — template library
+   --------------------------------------------------------------------------
+   Rails for featured / new / popular / recently viewed templates, and the
+   device switch on every preview card. The miniature itself is the real
+   template render (palette, layout, type), so the card never lies.
+   ========================================================================== */
+
+.tpl-rails {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  padding-top: 8px;
+  padding-bottom: 26px;
+}
+
+.tpl-rail__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.tpl-rail__head .display--sm {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+}
+
+.tpl-rail__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 186px);
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.rail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  scroll-snap-align: start;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.rail-card__art {
+  display: block;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.rail-card__art .thumb {
+  transition: transform 320ms ease;
+}
+
+.rail-card:hover .thumb,
+.rail-card:focus-visible .thumb {
+  transform: scale(1.03);
+}
+
+.rail-card__name {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+
+.rail-card__meta {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---- preview card: device switch ---------------------------------------- */
+
+.tcard__frame {
+  display: block;
+  transition: max-width 260ms ease, margin 260ms ease;
+}
+
+.tcard--p5 .tcard__canvas {
+  position: relative;
+}
+
+.tcard__device {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 4;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(18, 14, 12, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.tcard__device button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+}
+
+.tcard__device button.is-active {
+  background: rgba(255, 255, 255, 0.9);
+  color: #1d1712;
+}
+
+/* Phone view: a real 9:19.5 screen holding the template's own miniature. */
+.tcard.is-mobile .tcard__frame {
+  display: grid;
+  place-items: start center;
+  padding: 26px 12px;
+  background: var(--surface-2);
+}
+
+.tcard.is-mobile .tcard__frame .thumb {
+  width: min(100%, 186px);
+  aspect-ratio: 3 / 4;
+  border: 0;
+  border-radius: 18px;
+  outline: 6px solid #14100d;
+  outline-offset: -1px;
+  box-shadow: 0 18px 40px rgba(20, 16, 13, 0.22);
+}
+
+.tcard__dot {
+  margin: 0 5px;
+  color: var(--muted);
+}
+
+.tcard__style-chip {
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-size: 0.78rem;
+  color: var(--ink);
+  opacity: 0.75;
+}
+
+.tcard__flag--gold {
+  background: rgba(201, 162, 39, 0.16);
+  border-color: rgba(201, 162, 39, 0.45);
+  color: #6d5410;
+}
+
+.tcard__flag--new {
+  background: rgba(79, 107, 87, 0.14);
+  border-color: rgba(79, 107, 87, 0.4);
+  color: #33513f;
+}
+
+@media (max-width: 640px) {
+  .tpl-rail__track {
+    grid-auto-columns: minmax(128px, 44vw);
+  }
+  .tcard__device {
+    right: 8px;
+    bottom: 8px;
+  }
+}

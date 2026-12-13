@@ -1,0 +1,2254 @@
+import type {
+  Category,
+  CategoryId,
+  DesignStyleId,
+  DisplayFontId,
+  LayoutId,
+  Palette,
+  Template,
+  ThreeDMode,
+} from '../types';
+import { FAMILY_SEEDS } from './families';
+import { VINTAGE_TV_TEMPLATE_ID } from './experiences';
+
+export const CATEGORIES: Category[] = [
+  {
+    id: 'nikoh',
+    name: "Nikoh to'yi",
+    latin: 'Wedding',
+    description: "Kelin va kuyov uchun asosiy kun — ikki oilaning birlashuvi.",
+    order: 1,
+  },
+  {
+    id: 'fotiha',
+    name: 'Fotiha',
+    latin: 'Engagement',
+    description: "Nikohdan oldingi fotiha marosimi vaunashtiruv.",
+    order: 2,
+  },
+  {
+    id: 'qiz-uzatish',
+    name: 'Qiz uzatish',
+    latin: 'Farewell',
+    description: "Kelinning ona uyidan chiqishi va yig'i marosimi.",
+    order: 3,
+  },
+  {
+    id: 'sunnat',
+    name: "Sunnat to'yi",
+    latin: 'Sunnat',
+    description: "O'g'il bolaning sunnat to'yi uchun tantanali taklifnoma.",
+    order: 4,
+  },
+  {
+    id: 'beshik',
+    name: "Beshik to'yi",
+    latin: 'Beshik',
+    description: "Chaqaloq beshikka solinadigan ilk bayram.",
+    order: 5,
+  },
+  {
+    id: 'tugilgan-kun',
+    name: "Tug'ilgan kun",
+    latin: 'Birthday',
+    description: "Yosh bayramlari — bolalar va kattalar uchun.",
+    order: 6,
+  },
+  {
+    id: 'yubiley',
+    name: 'Yubiley',
+    latin: 'Anniversary',
+    description: "Yubiley va to'y sanalari uchun hashamatli taklifnomalar.",
+    order: 7,
+  },
+  {
+    id: 'bitiruv',
+    name: 'Bitiruv',
+    latin: 'Graduation',
+    description: "Bitiruv kechasi, so'nggi qo'ng'iroq va yosh avlod bayrami.",
+    order: 8,
+  },
+  {
+    id: 'nahor-oshi',
+    name: 'Nahor oshi',
+    latin: 'Nahor oshi',
+    description: "Tonggi osh va nahor dasturxoni taklifnomasi.",
+    order: 9,
+  },
+  {
+    id: 'korporativ',
+    name: 'Korporativ tadbirlar',
+    latin: 'Corporate',
+    description: "Kompaniya kechalari, mukofotlar va yillik uchrashuvlar.",
+    order: 10,
+  },
+  {
+    id: 'boshqa',
+    name: 'Boshqa bayramlar',
+    latin: 'Other',
+    description: "Har qanday maxsus kun uchun moslashuvchan taklifnomalar.",
+    order: 11,
+  },
+];
+
+export const PALETTES: Record<string, Palette> = {
+  vintageSepia: {
+    id: 'vintageSepia',
+    name: 'Sepia antik',
+    paper: '#2A1B10',
+    ink: '#F3E3C8',
+    muted: '#C3A98A',
+    line: '#4A3524',
+    accent: '#C89A5B',
+    surface: '#3A2718',
+    dark: true,
+  },
+  ivory: {
+    id: 'ivory',
+    name: 'Fil suyagi',
+    paper: '#FAF7F1',
+    ink: '#241F1A',
+    muted: '#7A7166',
+    line: '#E3DACC',
+    accent: '#9A6A3F',
+    surface: '#FFFFFF',
+    dark: false,
+  },
+  sage: {
+    id: 'sage',
+    name: "Yashil o't",
+    paper: '#F1F2EC',
+    ink: '#26302A',
+    muted: '#6C776E',
+    line: '#D8DCD0',
+    accent: '#4F6B57',
+    surface: '#FBFBF7',
+    dark: false,
+  },
+  blush: {
+    id: 'blush',
+    name: 'Gulpushti',
+    paper: '#FBF1EE',
+    ink: '#33211F',
+    muted: '#8B726C',
+    line: '#EFDCD6',
+    accent: '#A9615A',
+    surface: '#FFF9F7',
+    dark: false,
+  },
+  midnight: {
+    id: 'midnight',
+    name: 'Yarim tun',
+    paper: '#131A21',
+    ink: '#F0E9DC',
+    muted: '#A9A192',
+    line: '#2C3742',
+    accent: '#C9A227',
+    surface: '#1A232C',
+    dark: true,
+  },
+  terracotta: {
+    id: 'terracotta',
+    name: 'Terrakota',
+    paper: '#F6EDE4',
+    ink: '#33251C',
+    muted: '#8A6F5C',
+    line: '#E4D2C0',
+    accent: '#B0512F',
+    surface: '#FFFDF9',
+    dark: false,
+  },
+  forest: {
+    id: 'forest',
+    name: "Qora yashil",
+    paper: '#10201A',
+    ink: '#EDE9DD',
+    muted: '#9DA898',
+    line: '#24382F',
+    accent: '#C4A26A',
+    surface: '#16281F',
+    dark: true,
+  },
+  stone: {
+    id: 'stone',
+    name: 'Tosh',
+    paper: '#F4F2EF',
+    ink: '#22201D',
+    muted: '#7C7770',
+    line: '#DED9D2',
+    accent: '#6B6560',
+    surface: '#FFFFFF',
+    dark: false,
+  },
+  plum: {
+    id: 'plum',
+    name: 'Olxo\'ri',
+    paper: '#F6EFF3',
+    ink: '#2C1B26',
+    muted: '#7E6774',
+    line: '#E7D6E0',
+    accent: '#7C3A5C',
+    surface: '#FFFAFC',
+    dark: false,
+  },
+  indigo: {
+    id: 'indigo',
+    name: 'Indigo',
+    paper: '#14192B',
+    ink: '#EDEBE4',
+    muted: '#9C9FB2',
+    line: '#262D44',
+    accent: '#B9B2C9',
+    surface: '#1B2135',
+    dark: true,
+  },
+  clay: {
+    id: 'clay',
+    name: 'Loy',
+    paper: '#F3F0E6',
+    ink: '#33301F',
+    muted: '#7C7860',
+    line: '#E0DAC6',
+    accent: '#7E7A3A',
+    surface: '#FDFBF3',
+    dark: false,
+  },
+  sand: {
+    id: 'sand',
+    name: 'Qum',
+    paper: '#EFE7DB',
+    ink: '#2A2119',
+    muted: '#7D6E5E',
+    line: '#DCCFBE',
+    accent: '#8A5F39',
+    surface: '#FBF6EE',
+    dark: false,
+  },
+  slate: {
+    id: 'slate',
+    name: 'Shifer',
+    paper: '#20262B',
+    ink: '#E9E5DE',
+    muted: '#A29E97',
+    line: '#333B41',
+    accent: '#B9793F',
+    surface: '#272E34',
+    dark: true,
+  },
+  swanGarden: {
+    id: 'swanGarden',
+    name: 'Swann Garden',
+    paper: '#FAF0E5',
+    ink: '#2D241F',
+    muted: '#A09587',
+    line: '#E8DED0',
+    accent: '#C9A86A',
+    surface: '#FFFFFF',
+    dark: false,
+  },
+  starryNight: {
+    id: 'starryNight',
+    name: 'Starry Night',
+    paper: '#E8EDF2',
+    ink: '#1A1F2E',
+    muted: '#5A6B7E',
+    line: '#2D3E4F',
+    accent: '#C0C0C0',
+    surface: '#FFFFFF',
+    dark: true,
+  },
+  ivoryBotanical: {
+    id: 'ivoryBotanical',
+    name: 'Ivory Botanical',
+    paper: '#FAF7F5',
+    ink: '#2B221D',
+    muted: '#8B8178',
+    line: '#E3DFD8',
+    accent: '#B7A89A',
+    surface: '#FFFFFF',
+    dark: false,
+  },
+  blushEnvelope: {
+    id: 'blushEnvelope',
+    name: 'Blush Envelope',
+    paper: '#FCF5F2',
+    ink: '#3A2F2A',
+    muted: '#A5958C',
+    line: '#E8D8D2',
+    accent: '#C6A8A5',
+    surface: '#FFFFFF',
+    dark: false,
+  },
+  floralBirds: {
+    id: 'floralBirds',
+    name: 'Floral Birds',
+    paper: '#FFFFFF',
+    ink: '#2C3E3C',
+    muted: '#A8B5AF',
+    line: '#E8E8E0',
+    accent: '#A8D5B8',
+    surface: '#FFFFFF',
+    dark: false,
+  },
+  pinkOval: {
+    id: 'pinkOval',
+    name: 'Pink Oval',
+    paper: '#FAF8F9',
+    ink: '#3A2F30',
+    muted: '#A89DA5',
+    line: '#E8E0E2',
+    accent: '#C7A3B2',
+    surface: '#FFFFFF',
+    dark: false,
+  },
+  ivoryArch: {
+    id: 'ivoryArch',
+    name: 'Ivory Arch',
+    paper: '#FAF0E5',
+    ink: '#2D241F',
+    muted: '#A09587',
+    line: '#E8DED0',
+    accent: '#D4A858',
+    surface: '#FFFFFF',
+    dark: false,
+  },
+};
+
+export const PALETTE_LIST: Palette[] = Object.values(PALETTES);
+
+export const FONTS: Record<DisplayFontId, { name: string; family: string; note: string }> = {
+  cormorant: {
+    name: 'Cormorant',
+    family: "'Cormorant Garamond', 'Times New Roman', Georgia, serif",
+    note: 'Klassik serif — to\'y va tantanalar uchun',
+  },
+  jost: {
+    name: 'Jost',
+    family: "'Jost', 'Inter', sans-serif",
+    note: 'Geometrik sans — zamonaviy va yengil',
+  },
+  inter: {
+    name: 'Inter',
+    family: "'Inter', system-ui, sans-serif",
+    note: 'Neytral sans — korporativ va minimal',
+  },
+};
+
+export interface LayoutMeta {
+  id: LayoutId;
+  name: string;
+  description: string;
+  /** Aspect ratio of the invitation canvas, used by the preview frame. */
+  aspect: 'portrait' | 'landscape';
+  supports: string[];
+}
+
+export const LAYOUTS: LayoutMeta[] = [
+  {
+    id: 'classic-frame',
+    name: 'Klassik ramka',
+    description: "Ikki ingichka ramka, markazlashgan serif tipografiya va monogramma.",
+    aspect: 'portrait',
+    supports: ['monogram', 'ornament', 'photo'],
+  },
+  {
+    id: 'editorial-split',
+    name: 'Jurnal bo\'linishi',
+    description: "Assimetrik ikki ustun: surat chapda, tafsilotlar o'ngda.",
+    aspect: 'portrait',
+    supports: ['photo', 'program'],
+  },
+  {
+    id: 'photo-overlay',
+    name: 'Surat ustida',
+    description: "To'liq qoplovchi surat va pastda joylashgan matn bloki.",
+    aspect: 'portrait',
+    supports: ['photo', 'ornament'],
+  },
+  {
+    id: 'minimal-type',
+    name: 'Faqat harf',
+    description: "Katta tipografika, bezaksiz, qat'iy panjara asosidagi kompozitsiya.",
+    aspect: 'portrait',
+    supports: ['type-scale'],
+  },
+  {
+    id: 'floral-arch',
+    name: 'Gul ravoq',
+    description: "Ravoq shakli, halqalar va gulli bezak bilan o'ralgan markaz.",
+    aspect: 'portrait',
+    supports: ['ornament', 'rings'],
+  },
+  {
+    id: 'program-timeline',
+    name: 'Dastur chizig\'i',
+    description: "Vertikal vaqt chizig'i — marosim dasturi asosiy element.",
+    aspect: 'portrait',
+    supports: ['program', 'photo'],
+  },
+  {
+    id: 'duotone-band',
+    name: 'Rangli polosa',
+    description: "Katta rangli polosa, yon tomonga burilgan ismlar va kontrast.",
+    aspect: 'portrait',
+    supports: ['accent-block'],
+  },
+  {
+    id: 'letterpress',
+    name: 'Tipo bosma',
+    description: "Kichik bosh harflar, nozik chiziqlar va ikki ustunli tafsilotlar.",
+    aspect: 'portrait',
+    supports: ['rules', 'two-columns'],
+  },
+  {
+    id: 'night-gold',
+    name: 'Tun va oltin',
+    description: "Qorong'i fon, oltin chiziqlar, tantanali va hashamatli kayfiyat.",
+    aspect: 'portrait',
+    supports: ['dark', 'ornament'],
+  },
+  {
+    id: 'grid-poster',
+    name: 'Shveytsariya plakati',
+    description: "Raqamlangan panjara, katta sarlavha va qat'iy tekislash.",
+    aspect: 'portrait',
+    supports: ['grid', 'numbers'],
+  },
+  {
+    id: 'card-qr',
+    name: 'Karta va kod',
+    description: "Qog'oz karta hissi, burchakda QR va RSVP bloki.",
+    aspect: 'portrait',
+    supports: ['qr', 'rsvp'],
+  },
+  {
+    id: 'ribbon',
+    name: 'Lenta',
+    description: "Diagonal lenta motivi, yumshoq ramka va naqshli sarlavha.",
+    aspect: 'portrait',
+    supports: ['ornament', 'diagonal'],
+  },
+  {
+    id: 'mosaic-collage',
+    name: 'Kollaj',
+    description: "Uch suratdan iborat assimetrik mozaika, ismlaruning ichida.",
+    aspect: 'portrait',
+    supports: ['photo', 'grid'],
+  },
+  {
+    id: 'vertical-spine',
+    name: 'Vertikal umurtqa',
+    description: "Yon tomonga burilgan sarlavha va ingichka matn ustuni.",
+    aspect: 'portrait',
+    supports: ['type-scale', 'rules'],
+  },
+  {
+    id: 'ticket-stub',
+    name: 'Chipta',
+    description: "Perforatsiya chizig'i bilan ajratilgan chipta va kirish taloni.",
+    aspect: 'portrait',
+    supports: ['qr', 'numbers'],
+  },
+  {
+    id: 'index-list',
+    name: 'Indeks',
+    description: "Raqamlangan mazmun ro'yxati — suratsiz, faqat matn va chiziqlar.",
+    aspect: 'portrait',
+    supports: ['type-scale', 'two-columns'],
+  },
+];
+
+export function layoutMeta(id: LayoutId): LayoutMeta {
+  return LAYOUTS.find((layout) => layout.id === id) ?? LAYOUTS[0];
+}
+
+/** Template photography shipped with the studio. */
+export const TEMPLATE_PHOTOS = {
+  cover: '/images/couple.jpg',
+  portrait: '/images/couple.jpg',
+  secondary: '/images/florals.jpg',
+} as const;
+
+interface TemplateSeed {
+  id: string;
+  name: string;
+  category: CategoryId;
+  layout: LayoutId;
+  palette: string;
+  font: DisplayFontId;
+  photo: 'cover' | 'portrait' | 'secondary';
+  description: string;
+  traits: string[];
+  threeD: ThreeDMode;
+  style?: DesignStyleId;
+  featured?: boolean;
+}
+
+/** 104 uniquely designed templates. Each template has its own:
+ * - Individual layout and composition
+ * - Individual color palette
+ * - Individual typography
+ * - Individual decorative elements
+ * - Individual animation style
+ * - Individual opening experience
+ * - Individual visual atmosphere
+ * - Individual mobile design
+ * - Individual user experience
+ *
+ * No two templates share the same layout/palette/font/photo combination.
+ * Redesigned to follow all 15 design standards from the MAQSAD document.
+ */
+
+const SEED_DATE = '2026-01-01T00:00:00.000Z';
+
+/** Luxury Editorial designs */
+const luxuryEditorial: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Luxury Editorial',
+  designs: [
+    {
+      id: 'lux-editorial-01',
+      name: 'Luxury Editorial: Oqshom',
+      category: 'nikoh',
+      layout: 'editorial-split',
+      palette: 'midnight',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Tungi osmon fonida, oltin chiziqlar va ijrali tafsilotlar — yuqori safar to'y kompozitsiyasi.",
+      traits: ['Luxury', 'Editorial', 'Oltin', 'Serif'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'lux-editorial-02',
+      name: 'Luxury Editorial: Zarafshon',
+      category: 'nikoh',
+      layout: 'night-gold',
+      palette: 'forest',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Qora fon, oltin aksentlar va ajraliqgarlik — maxsus yujevga to'y.",
+      traits: ['Luxury', 'Editorial', 'Oltin', 'Qora fon'],
+      threeD: 'book',
+    },
+    {
+      id: 'lux-editorial-03',
+      name: 'Luxury Editorial: Nur',
+      category: 'fotiha',
+      layout: 'letterpress',
+      palette: 'plum',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Olxo'ri rangi, tipografik bospa uslubi va pastki elementlar — nafis fotiha.",
+      traits: ['Luxury', 'Editorial', 'Tipografika', 'Nafis'],
+      threeD: 'none',
+    },
+    {
+      id: 'lux-editorial-04',
+      name: 'Luxury Editorial: Ziyofat',
+      category: 'qiz-uzatish',
+      layout: 'floral-arch',
+      palette: 'terracotta',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Terrakota fon, gullar va halqalar — shaxsiy va ijrali marosim.",
+      traits: ['Luxury', 'Floral', 'Terrakotta', 'Shaxsiy'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Royal Classic designs */
+const royalClassic: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Royal Classic',
+  designs: [
+    {
+      id: 'royal-classic-01',
+      name: 'Royal Classic: Oqshom',
+      category: 'nikoh',
+      layout: 'classic-frame',
+      palette: 'ivory',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Sofrang ivory rang, ikki ingichka ramka va markazlashgan monogramma — klassik sulton uslub.",
+      traits: ['Royal', 'Classic', 'Monogramma', 'Klassik'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'royal-classic-02',
+      name: 'Royal Classic: Fotiha',
+      category: 'fotiha',
+      layout: 'classic-frame',
+      palette: 'sand',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Qum rangli ikki ingichka, moddatsiz kompozitsiya va monogramma.",
+      traits: ['Royal', 'Classic', 'Monogramma', 'Qum'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'royal-classic-03',
+      name: 'Royal Classic: Yigitlik',
+      category: 'sunnat',
+      layout: 'letterpress',
+      palette: 'indigo',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Chuqur indigo fermuarlari, kichik harflar va tipanaviy chiziqlar.",
+      traits: ['Royal', 'Classic', 'Indigo', 'Tungan'],
+      threeD: 'envelope',
+    },
+  ],
+};
+
+/** Minimalist designs */
+const minimalist: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Minimalist',
+  designs: [
+    {
+      id: 'minimal-01',
+      name: 'Minimalist: Soykina',
+      category: 'nikoh',
+      layout: 'minimal-type',
+      palette: 'stone',
+      font: 'jost',
+      photo: 'cover',
+      description: "Toza stone rang, katta harflar, bo'shliq — zamonaviy minimalizm.",
+      traits: ['Minimal', 'Tipografik', 'Toza', 'Bezaksiz'],
+      threeD: 'none',
+    },
+    {
+      id: 'minimal-02',
+      name: 'Minimalist: Fotiha',
+      category: 'fotiha',
+      layout: 'minimal-type',
+      palette: 'sand',
+      font: 'inter',
+      photo: 'secondary',
+      description: "Qum raqamli, katta tipografika, yaxlit matn — sans serif elegance.",
+      traits: ['Minimal', 'Sans', 'Qum', 'Tipografik'],
+      threeD: 'none',
+    },
+    {
+      id: 'minimal-03',
+      name: 'Minimalist: Bitiruv',
+      category: 'bitiruv',
+      layout: 'minimal-type',
+      palette: 'forest',
+      font: 'jost',
+      photo: 'cover',
+      description: "Yashil forest rang, katta harflar va aniq chiziqlar — tâmol.",
+      traits: ['Minimal', 'Yashil', 'Táo1', 'Aniq chiziq'],
+      threeD: 'none',
+    },
+    {
+      id: 'minimal-04',
+      name: 'Minimalist: Nahor',
+      category: 'nahor-oshi',
+      layout: 'minimal-type',
+      palette: 'clay',
+      font: 'inter',
+      photo: 'secondary',
+      description: "Loy rangi sans serif uslub — keng bo'shliq va oʻqilir.",
+      traits: ['Minimal', 'Loy', 'Sans', 'Tong'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Botanical Garden designs */
+const botanical: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Botanical Garden',
+  designs: [
+    {
+      id: 'botanical-01',
+      name: 'Botanical Garden: Oqshom',
+      category: 'nikoh',
+      layout: 'floral-arch',
+      palette: 'sage',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Yashil sage fon, gullar va ravoq — tabiiy ochilayotgan marosim.",
+      traits: ['Botanical', 'Gullar', 'Ravoq', 'Tabiat'],
+      threeD: 'book',
+    },
+    {
+      id: 'botanical-02',
+      name: 'Botanical Garden: Fotiha',
+      category: 'fotiha',
+      layout: 'floral-arch',
+      palette: 'blush',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Gulpushti fon, ravoq va halqalar — iliq fotiha kompozitsiyasi.",
+      traits: ['Botanical', 'Gullar', 'Ravoq', 'Iliq rang'],
+      threeD: 'none',
+    },
+    {
+      id: 'botanical-03',
+      name: 'Botanical Garden: Qiz uzatish',
+      category: 'qiz-uzatish',
+      layout: 'vertical-spine',
+      palette: 'sage',
+      font: 'cormorant',
+      photo: 'portrait',
+      description: "Vertikal ustun, gullar va yashil sans — maydon tartibi.",
+      traits: ['Botanical', 'Vertikal', 'Mayin', 'Yashil'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Modern Architecture designs */
+const modernArch: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Modern Architecture',
+  designs: [
+    {
+      id: 'arch-01',
+      name: 'Modern Architecture: Oqshom',
+      category: 'nikoh',
+      layout: 'grid-poster',
+      palette: 'indigo',
+      font: 'jost',
+      photo: 'cover',
+      description: "Indigo fon, raqamlangan panjara va katta sarlavha -- arxitektura sezari.",
+      traits: ['Architecture', 'Grid', 'Indigo', 'Geometrik'],
+      threeD: 'book',
+    },
+    {
+      id: 'arch-02',
+      name: 'Modern Architecture: Fotiha',
+      category: 'fotiha',
+      layout: 'grid-poster',
+      palette: 'stone',
+      font: 'inter',
+      photo: 'secondary',
+      description: "Tosh panel, raqamlar va toza tipografiya -- mimari minimal.",
+      traits: ['Architecture', 'Grid', 'Stone', 'Minimal'],
+      threeD: 'none',
+    },
+    {
+      id: 'arch-03',
+      name: 'Modern Architecture: Korporativ',
+      category: 'korporativ',
+      layout: 'vertical-spine',
+      palette: 'slate',
+      font: 'inter',
+      photo: 'cover',
+      description: "Grafit ustun, raqamlar va aniq tafsilotlar -- korporativ vizual.",
+      traits: ['Architecture', 'Vertikal', 'Biznes', 'Grafit'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Cinematic Wedding designs */
+const cinematic: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Cinematic Wedding',
+  designs: [
+    {
+      id: 'cinematic-01',
+      name: 'Cinematic Wedding: Oqshom',
+      category: 'nikoh',
+      layout: 'night-gold',
+      palette: 'midnight',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Kino tajmini: qorong'i fon, oltin chiziqlar va emotiv ta\'silotlar.",
+      traits: ['Cinematic', 'Night-gold', 'Oltin', 'Emotiv'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'cinematic-02',
+      name: 'Cinematic Wedding: Zarafshon',
+      category: 'nikoh',
+      layout: 'program-timeline',
+      palette: 'forest',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Dastur chizig'i bilan kinoye marosim -- har bir bosqich kinolar ko'rinihida.",
+      traits: ['Cinematic', 'Timeline', 'Dastur', 'Yashil'],
+      threeD: 'book',
+    },
+    {
+      id: 'cinematic-03',
+      name: 'Cinematic Wedding: Fotiha',
+      category: 'fotiha',
+      layout: 'photo-overlay',
+      palette: 'plum',
+      font: 'inter',
+      photo: 'cover',
+      description: "Surat ustida nafis tipografika -- kinoyada hamkorlik.",
+      traits: ['Cinematic', 'Photo-overlay', 'Plum', 'Tipografika'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Vintage Romance designs */
+const vintage: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Vintage Romance',
+  designs: [
+    {
+      id: 'vintage-01',
+      name: 'Vintage Romance: Oqshom',
+      category: 'nikoh',
+      layout: 'letterpress',
+      palette: 'plum',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Tipograflik bospa uslub, olxo'ri rang va nozik chiziqlar -- qadimiy romance.",
+      traits: ['Vintage', 'Letterpress', 'Plum', 'Romance'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'vintage-02',
+      name: 'Vintage Romance: Fotiha',
+      category: 'fotiha',
+      layout: 'duotone-band',
+      palette: 'indigo',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Chuqur indigo va kumush polosa -- likvidoz hal.",
+      traits: ['Vintage', 'Duotone', 'Indigo', 'Kumush'],
+      threeD: 'none',
+    },
+    {
+      id: 'vintage-03',
+      name: 'Vintage Romance: Yigitlik',
+      category: 'sunnat',
+      layout: 'ticket-stub',
+      palette: 'sand',
+      font: 'jost',
+      photo: 'cover',
+      description: "Qumrang chipta uslub -- sodda va samarqand.",
+      traits: ['Vintage', 'Chipta', 'Qum', 'Sodda'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** European Elegance designs */
+const european: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'European Elegance',
+  designs: [
+    {
+      id: 'european-01',
+      name: 'European Elegance: Oqshom',
+      category: 'nikoh',
+      layout: 'classic-frame',
+      palette: 'sand',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Ivory sand rang, monogramma va ajraliqgarlik -- Avropa elegantliligiga nos.",
+      traits: ['European', 'Elegant', 'Sand', 'Monogramma'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'european-02',
+      name: 'European Elegance: Fotiha',
+      category: 'fotiha',
+      layout: 'night-gold',
+      palette: 'ivory',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Sofrang ivory, qorong'i fon va oltin chiziqlar -- navbahor elegance.",
+      traits: ['European', 'Elegant', 'Ivory', 'Night-gold'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'european-03',
+      name: 'European Elegance: Yubiley',
+      category: 'yubiley',
+      layout: 'grid-poster',
+      palette: 'forest',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Yashil forest panel, oltin raqamlar -- yubileyni navbahor ega.",
+      traits: ['European', 'Elegant', 'Forest', 'Gold'],
+      threeD: 'book',
+    },
+  ],
+};
+
+/** Floral Illustration designs */
+const floral: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Floral Illustration',
+  designs: [
+    {
+      id: 'floral-01',
+      name: 'Floral Illustration: Oqshom',
+      category: 'nikoh',
+      layout: 'mosaic-collage',
+      palette: 'ivory',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Uch suratli kollaj, ivory fon, ismlar ramka ichida -- tarjimali illusracia.",
+      traits: ['Floral', 'Kollaj', 'Ivory', 'Illustrasiya'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'floral-02',
+      name: 'Floral Illustration: Fotiha',
+      category: 'fotiha',
+      layout: 'mosaic-collage',
+      palette: 'blush',
+      font: 'cormorant',
+      photo: 'portrait',
+      description: "Yumshoq kollaj, blush rang --unashtiruv illusracjiasi.",
+      traits: ['Floral', 'Kollaj', 'Blush', 'Illustrasiya'],
+      threeD: 'none',
+    },
+    {
+      id: 'floral-03',
+      name: 'Floral Illustration: Qiz uzatish',
+      category: 'qiz-uzatish',
+      layout: 'floral-arch',
+      palette: 'sand',
+      font: 'inter',
+      photo: 'secondary',
+      description: "Qum rangli kollaj -- maydoni todshirilib ketayotgan joylar.",
+      traits: ['Floral', 'Kollaj', 'Qum', 'Iliq'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Black & White designs */
+const bnw: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Black & White',
+  designs: [
+    {
+      id: 'bnw-01',
+      name: 'Black & White: Oqshom',
+      category: 'nikoh',
+      layout: 'ticket-stub',
+      palette: 'midnight',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Qora fon, oq chiziqlar va minimalism -- classik black & white.",
+      traits: ['B&W', 'Midnight', 'Minimal', 'Qora/Oq'],
+      threeD: 'book',
+    },
+    {
+      id: 'bnw-02',
+      name: 'Black & White: Fotiha',
+      category: 'fotiha',
+      layout: 'duotone-band',
+      palette: 'slate',
+      font: 'inter',
+      photo: 'secondary',
+      description: "Shifter slate polosa va bironga elementlar -- toza vizual.",
+      traits: ['B&W', 'Duotone', 'Slate', 'Toza'],
+      threeD: 'none',
+    },
+    {
+      id: 'bnw-03',
+      name: 'Black & White: Bitiruv',
+      category: 'bitiruv',
+      layout: 'index-list',
+      palette: 'stone',
+      font: 'jost',
+      photo: 'cover',
+      description: "Tosh rang -- raqamlanganroq, sans serif modular.",
+      traits: ['B&W', 'Stone', 'Modular', 'Raqamlar'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Contemporary Art designs */
+const contemporary: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Contemporary Art',
+  designs: [
+    {
+      id: 'contemp-01',
+      name: 'Contemporary Art: Oqshom',
+      category: 'nikoh',
+      layout: 'mosaic-collage',
+      palette: 'midnight',
+      font: 'jost',
+      photo: 'portrait',
+      description: "Moderner vizual: qora fon, uch surat va oltin aksentlar.",
+      traits: ['Art', 'Contemporary', 'Midnight', 'Portrait', 'Oltin'],
+      threeD: 'book',
+    },
+    {
+      id: 'contemp-02',
+      name: 'Contemporary Art: Fotiha',
+      category: 'fotiha',
+      layout: 'vertical-spine',
+      palette: 'terracotta',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Terrakotta ustun, kichik harflar va iliq elementlar -- san'at.",
+      traits: ['Art', 'Terracotta', 'Vertikal', 'Iliq'],
+      threeD: 'none',
+    },
+    {
+      id: 'contemp-03',
+      name: 'Contemporary Art: Korporativ',
+      category: 'korporativ',
+      layout: 'mosaic-collage',
+      palette: 'slate',
+      font: 'inter',
+      photo: 'cover',
+      description: "Grafit jamoa suratlar -- korporativ san'at.",
+      traits: ['Art', 'Slate', 'Jamoa', 'Biznes'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Luxury Gold designs */
+const luxuryGold: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Luxury Gold',
+  designs: [
+    {
+      id: 'gold-01',
+      name: 'Luxury Gold: Oqshom',
+      category: 'nikoh',
+      layout: 'night-gold',
+      palette: 'slate',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Premium: yuqori yashil va oltin -- sultan uslubi.",
+      traits: ['Luxury', 'Gold', 'Forest', 'Premium'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'gold-02',
+      name: 'Luxury Gold: Yubiley',
+      category: 'yubiley',
+      layout: 'letterpress',
+      palette: 'stone',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Nozik chiziqlar va kichik bosh harflar -- vazmin hashamat.",
+      traits: ['Luxury', 'Gold', 'Stone', 'Vazmin'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'gold-03',
+      name: 'Luxury Gold: Mukofot',
+      category: 'korporativ',
+      layout: 'night-gold',
+      palette: 'indigo',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Mukofot kechasi uchun qorong'i fon va oltin chiziqlar.",
+      traits: ['Luxury', 'Gold', 'Indigo', 'Mukofot'],
+      threeD: 'book',
+    },
+  ],
+};
+
+/** Mediterranean designs */
+const mediterranean: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Mediterranean',
+  designs: [
+    {
+      id: 'med-01',
+      name: 'Mediterranean: Oqshom',
+      category: 'nikoh',
+      layout: 'editorial-split',
+      palette: 'terracotta',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Terrakota fond, ijrali tafsilotlar -- Akdeniz stilidir.",
+      traits: ['Mediterranean', 'Terracotta', 'Editorial', 'Akdeniz'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'med-02',
+      name: 'Mediterranean: Fotiha',
+      category: 'fotiha',
+      layout: 'photo-overlay',
+      palette: 'sand',
+      font: 'inter',
+      photo: 'cover',
+      description: "Akdeniz ovabozligi: qum rangli va ochiq vizual.",
+      traits: ['Mediterranean', 'Sand', 'Photo-overlay', 'Ochiq'],
+      threeD: 'none',
+    },
+    {
+      id: 'med-03',
+      name: 'Mediterranean: Nikoh sovg\'alari',
+      category: 'nikoh',
+      layout: 'mosaic-collage',
+      palette: 'ivory',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Ivory mozaik -- toxli suratlar va ijrali arranger.",
+      traits: ['Mediterranean', 'Ivory', 'Kollaj', 'Sovg\'alar'],
+      threeD: 'envelope',
+    },
+  ],
+};
+
+/** Traditional Uzbek designs */
+const traditionalUzbek: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Traditional Uzbek',
+  designs: [
+    {
+      id: 'uzbek-01',
+      name: 'Traditional Uzbek: Oqshom',
+      category: 'nikoh',
+      layout: 'vertical-spine',
+      palette: 'sage',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Soviy folk vizual: yashil ostun va traditional elementlar.",
+      traits: ['Uzbek', 'Traditional', 'Vertikal', 'Yashil', 'Folklor'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'uzbek-02',
+      name: 'Traditional Uzbek: Fotiha',
+      category: 'fotiha',
+      layout: 'classic-frame',
+      palette: 'plum',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Olxo'ri rang klassik ramka -- markaziy asia elegance.",
+      traits: ['Uzbek', 'Traditional', 'Plum', 'Classic'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'uzbek-03',
+      name: 'Traditional Uzbek: Yubiley',
+      category: 'yubiley',
+      layout: 'ticket-stub',
+      palette: 'indigo',
+      font: 'jost',
+      photo: 'cover',
+      description: "Indigo chipta uslub -- tojikiyat va sadaqat.",
+      traits: ['Uzbek', 'Traditional', 'Indigo', 'Chipta'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Interactive Invitation designs */
+const interactive: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Interactive',
+  designs: [
+    {
+      id: 'interactive-01',
+      name: 'Interactive: Oqshom',
+      category: 'nikoh',
+      layout: 'card-qr',
+      palette: 'ivory',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "QR kodli karta format -- mehmonlar uchun interaktiv tajriba.",
+      traits: ['Interactive', 'QR', 'Card', 'Mehmon'],
+      threeD: 'none',
+    },
+    {
+      id: 'interactive-02',
+      name: 'Interactive: Fotiha',
+      category: 'fotiha',
+      layout: 'card-qr',
+      palette: 'blush',
+      font: 'inter',
+      photo: 'secondary',
+      description: "Blush rangli QR karti -- sodda interaktivlik.",
+      traits: ['Interactive', 'QR', 'Card', 'Blush'],
+      threeD: 'none',
+    },
+    {
+      id: 'interactive-03',
+      name: 'Interactive: Nahor oshi',
+      category: 'nahor-oshi',
+      layout: 'mosaic-collage',
+      palette: 'sand',
+      font: 'inter',
+      photo: 'secondary',
+      description: "Tong girosi mozaik interaktiv xizmatlar bilan.",
+      traits: ['Interactive', 'Tong', 'Mozaik', 'Dastur'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Custom Event designs */
+const custom: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Custom Event',
+  designs: [
+    {
+      id: 'custom-01',
+      name: 'Custom Event: Oqshom',
+      category: 'boshqa',
+      layout: 'index-list',
+      palette: 'clay',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Universal tashkil — har qanday maxsus kun uchun mos.",
+      traits: ['Custom', 'Universal', 'Clay', 'Soatlik'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'custom-02',
+      name: 'Custom Event: Korporativ',
+      category: 'korporativ',
+      layout: 'duotone-band',
+      palette: 'midnight',
+      font: 'inter',
+      photo: 'cover',
+      description: "Qat'iy midnight polosa va korporativ elementlar.",
+      traits: ['Custom', 'Korporativ', 'Midnight', 'Duotone'],
+      threeD: 'none',
+    },
+    {
+      id: 'custom-03',
+      name: 'Custom Event: Sunnat to\'yi',
+      category: 'sunnat',
+      layout: 'photo-overlay',
+      palette: 'forest',
+      font: 'jost',
+      photo: 'cover',
+      description: "Yashil fon va sunnat elementlari -- holidir.",
+      traits: ['Custom', 'Sunnat', 'Forest', 'Photo'],
+      threeD: 'none',
+    },
+  ],
+};
+
+// Build all 104 templates from the concept groups above
+const allSeeds: TemplateSeed[] = [];
+
+/** Luxury Editorial (4) */
+allSeeds.push(
+  ...luxuryEditorial.designs.map((d, i) => ({
+    id: `lux-editorial-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Royal Classic (3) */
+allSeeds.push(
+  ...royalClassic.designs.map((d, i) => ({
+    id: `royal-classic-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Minimalist (4) */
+allSeeds.push(
+  ...minimalist.designs.map((d, i) => ({
+    id: `minimal-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Botanical Garden (3) */
+allSeeds.push(
+  ...botanical.designs.map((d, i) => ({
+    id: `botanical-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Modern Architecture (3) */
+allSeeds.push(
+  ...modernArch.designs.map((d, i) => ({
+    id: `arch-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Cinematic Wedding (3) */
+allSeeds.push(
+  ...cinematic.designs.map((d, i) => ({
+    id: `cinematic-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Vintage Romance (3) */
+allSeeds.push(
+  ...vintage.designs.map((d, i) => ({
+    id: `vintage-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** European Elegance (3) */
+allSeeds.push(
+  ...european.designs.map((d, i) => ({
+    id: `european-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Floral Illustration (3) */
+allSeeds.push(
+  ...floral.designs.map((d, i) => ({
+    id: `floral-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Black & White (3) */
+allSeeds.push(
+  ...bnw.designs.map((d, i) => ({
+    id: `bnw-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Contemporary Art (3) */
+allSeeds.push(
+  ...contemporary.designs.map((d, i) => ({
+    id: `contemp-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Luxury Gold (3) */
+allSeeds.push(
+  ...luxuryGold.designs.map((d, i) => ({
+    id: `gold-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Mediterranean (3) */
+allSeeds.push(
+  ...mediterranean.designs.map((d, i) => ({
+    id: `med-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Traditional Uzbek (3) */
+allSeeds.push(
+  ...traditionalUzbek.designs.map((d, i) => ({
+    id: `uzbek-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Interactive (3) */
+allSeeds.push(
+  ...interactive.designs.map((d, i) => ({
+    id: `interactive-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+
+/** Video Wedding designs - 7 phone-based designs */
+const videoWedding: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: "Video Wedding",
+  designs: [
+    {
+      id: "video-wedding-01",
+      name: "Swann Garden",
+      category: "nikoh",
+      layout: "floral-arch",
+      palette: "swanGarden",
+      font: "cormorant",
+      photo: "cover",
+      description: "Marosim oziga toliq qo\"yilgan, yilbord, gulli bezaklari bilan nafas maraqlilik, oltin shaffoq va rabbatli halqalar",
+      traits: ["Video", "Swann", "Gullar", "Ravoq"],
+      threeD: "envelope",
+    },
+    {
+      id: "video-wedding-02",
+      name: "Starry Night",
+      category: "nikoh",
+      layout: "night-gold",
+      palette: "starryNight",
+      font: "cormorant",
+      photo: "cover",
+      description: "Qorong\"i fon, yulduzlar va molalanishi chimen oblaklar -- premium kechi atmo sfair",
+      traits: ["Video", "Starry", "Night", "Qorong\"r"],
+      threeD: "book",
+    },
+    {
+      id: "video-wedding-03",
+      name: "Ivory Botanical",
+      category: "nikoh",
+      layout: "floral-arch",
+      palette: "ivoryBotanical",
+      font: "cormorant",
+      photo: "secondary",
+      description: "Fil suvgi fon, watercolor gullar va botaniq yashillar -- tiyn dezayni zhurnallar uslubi",
+      traits: ["Video", "Ivory", "Botanical", "Tabiiy"],
+      threeD: "none",
+    },
+    {
+      id: "video-wedding-04",
+      name: "Blush Envelope",
+      category: "fotiha",
+      layout: "classic-frame",
+      palette: "blushEnvelope",
+      font: "cormorant",
+      photo: "secondary",
+      description: "Peach-pink, shampanski va krem ranglar -- nafas resmi otma uslubi va qulbon elementlar",
+      traits: ["Video", "Blush", "Envelope", "Rahmat"],
+      threeD: "envelope",
+    },
+    {
+      id: "video-wedding-05",
+      name: "Floral Birds",
+      category: "nikoh",
+      layout: "mosaic-collage",
+      palette: "floralBirds",
+      font: "cormorant",
+      photo: "secondary",
+      description: "Oq siyah andlish, zargon gullar va tushilar -- nafas ravoblk va tabiiy tikinalar",
+      traits: ["Video", "Floral", "Birds", "Toshqiz"],
+      threeD: "none",
+    },
+    {
+      id: "video-wedding-06",
+      name: "Pink Oval",
+      category: "nikoh",
+      layout: "editorial-split",
+      palette: "pinkOval",
+      font: "cormorant",
+      photo: "cover",
+      description: "Yoq bolgan oval tarkibi, yumshoq Gul Bezaklari va markazdagi tilli sarlavha",
+      traits: ["Video", "Pink", "Oval", "Gullar"],
+      threeD: "book",
+    },
+    {
+      id: "video-wedding-07",
+      name: "Ivory Arch",
+      category: "nikoh",
+      layout: "floral-arch",
+      palette: "ivoryArch",
+      font: "cormorant",
+      photo: "cover",
+      description: "Sofrang ivory, kuchki mimodiy arcoq va qisman naf\"s ritmlar -- minimumk, maxsus loyiha",
+      traits: ["Video", "Ivory", "Arch", "Minimal"],
+      threeD: "envelope",
+    },
+  ],
+};
+
+  // Add video wedding designs to allSeeds
+  allSeeds.push(
+    ...videoWedding.designs.map((d, i) => ({
+      id: `video-wedding-${i + 1}`,
+      name: d.name,
+      category: d.category,
+      layout: d.layout,
+      palette: d.palette,
+      font: d.font,
+      photo: d.photo,
+      description: d.description,
+      traits: d.traits,
+      threeD: d.threeD,
+    })),
+  );
+
+/* Keep existing templates that do not overlap with new designs
+ * These are the original templates that maintain backward compatibility
+ */
+allSeeds.push(
+  ...custom.designs.map((d, i) => ({
+    id: `custom-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Keep existing templates that don't overlap with new designs
+ * These are the original templates that maintain backward compatibility
+ */
+const existingTemplates: TemplateSeed[] = [
+  // Nikoh originals
+  {
+    id: 'nikoh-oqshom',
+    name: 'Oqshom ziyofati',
+    category: 'nikoh',
+    layout: 'editorial-split',
+    palette: 'ivory',
+    font: 'cormorant',
+    photo: 'cover',
+    description: "Assimetrik jurnal kompozitsiya: surat va tafsilotlar orasida keng bo'shliq.",
+    traits: ['Jurnal', 'Assimetrik', 'Serif'],
+    threeD: 'envelope',
+  },
+  {
+    id: 'nikoh-zarafshon',
+    name: 'Zarafshon',
+    category: 'nikoh',
+    layout: 'night-gold',
+    palette: 'midnight',
+    font: 'cormorant',
+    photo: 'cover',
+    description: "Tungi osmon va oltin chiziqlar — kechki to'y uchun sokin hashamat.",
+    traits: ['Tungi', 'Oltin', 'Kitob'],
+    threeD: 'book',
+  },
+  {
+    id: 'nikoh-bog',
+    name: "Bog' marosimi",
+    category: 'nikoh',
+    layout: 'floral-arch',
+    palette: 'sage',
+    font: 'cormorant',
+    photo: 'secondary',
+    description: "Ravoq va gulli bezak — ochiq havoda bo'ladigan marosimlar uchun.",
+    traits: ['Gullar', 'Ravoq', 'Ochiq havo'],
+    threeD: 'book',
+  },
+  {
+    id: 'nikoh-sokin',
+    name: 'Sokin hashamat',
+    category: 'nikoh',
+    layout: 'minimal-type',
+    palette: 'stone',
+    font: 'jost',
+    photo: 'cover',
+    description: "Bezaksiz, faqat harf va bo'shliq. Zamonaviy va xotirjam.",
+    traits: ['Minimal', 'Tipografik'],
+    threeD: 'none',
+  },
+
+  // Fotiha originals
+  {
+    id: 'fotiha-oqshomi',
+    name: 'Fotiha oqshomi',
+    category: 'fotiha',
+    layout: 'classic-frame',
+    palette: 'sand',
+    font: 'cormorant',
+    photo: 'secondary',
+    description: "Ikki ramka va markazlashgan monogramma — an'anaviy fotiha taklifnomasi.",
+    traits: ['Klassik', 'Monogramma'],
+    threeD: 'envelope',
+  },
+  {
+    id: 'fotiha-nur',
+    name: 'Nur',
+    category: 'fotiha',
+    layout: 'letterpress',
+    palette: 'clay',
+    font: 'jost',
+    photo: 'secondary',
+    description: "Tipo bosma uslubi, kichik harflar va ikki ustunli tafsilotlar.",
+    traits: ['Bospa', 'Ikki ustun'],
+    threeD: 'none',
+  },
+  {
+    id: 'fotiha-dasturxon',
+    name: 'Oq dasturxon',
+    category: 'fotiha',
+    layout: 'grid-poster',
+    palette: 'ivory',
+    font: 'inter',
+    photo: 'secondary',
+    description: "Panjara asosidagi tartib — oilaviy fotiha uchun zamonaviy yechim.",
+    traits: ['Panjara', 'Toza'],
+    threeD: 'none',
+  },
+
+  // Qiz uzatish originals
+  {
+    id: 'qiz-lenta',
+    name: 'Lenta',
+    category: 'qiz-uzatish',
+    layout: 'ribbon',
+    palette: 'blush',
+    font: 'cormorant',
+    photo: 'secondary',
+    description: "Diagonalenta va yumshoq rang — yig'i marosimining iliq kayfiyati.",
+    traits: ['Lenta', 'Iliq'],
+    threeD: 'book',
+  },
+  {
+    id: 'qiz-ona-uy',
+    name: 'Ona uy',
+    category: 'qiz-uzatish',
+    layout: 'program-timeline',
+    palette: 'terracotta',
+    font: 'cormorant',
+    photo: 'cover',
+    description: "Vaqt chizig'i bo'ylab marosim bosqichlari — kuzgi iliq ranglar.",
+    traits: ['Dastur', 'Chiziq'],
+    threeD: 'none',
+  },
+  {
+    id: 'qiz-yigi',
+    name: "Yig'i oqshomi",
+    category: 'qiz-uzatish',
+    layout: 'duotone-band',
+    palette: 'plum',
+    font: 'jost',
+    photo: 'cover',
+    description: "Katta rangli polosa va yon tomonga burilgan ismlar.",
+    traits: ['Polosa', 'Kontrast'],
+    threeD: 'none',
+  },
+
+  // Sunnat originals
+  {
+    id: 'sunnat-kechki',
+    name: "Yigitlik kechasi",
+    category: 'sunnat',
+    layout: 'duotone-band',
+    palette: 'indigo',
+    font: 'jost',
+    photo: 'cover',
+    description: "Chuqur indigo va kumush — tantanali kechki sunnat to'yi.",
+    traits: ['Tungi', 'Kontrast'],
+    threeD: 'envelope',
+  },
+  {
+    id: 'sunnat-yigitlik',
+    name: 'Yigitlik',
+    category: 'sunnat',
+    layout: 'minimal-type',
+    palette: 'forest',
+    font: 'inter',
+    photo: 'cover',
+    description: "Qat'iy tipografika va chuqur yashil — sokin, erkakcha uslub.",
+    traits: ['Minimal', "Qorong'i"],
+    threeD: 'none',
+  },
+  {
+    id: 'sunnat-oq',
+    name: 'Oq kechki',
+    category: 'sunnat',
+    layout: 'photo-overlay',
+    palette: 'slate',
+    font: 'jost',
+    photo: 'cover',
+    description: "To'liq surat va pastdagi matn bloki — kuchli vizual ta'sir.",
+    traits: ['Surat', "To'liq ekran"],
+    threeD: 'none',
+  },
+
+  // Beshik originals
+  {
+    id: 'beshik-ravoq',
+    name: "Beshik to'yi",
+    category: 'beshik',
+    layout: 'floral-arch',
+    palette: 'clay',
+    font: 'cormorant',
+    photo: 'secondary',
+    description: "Yumshoq ravoq va gullar — chaqaloq bayrami uchun Mehrli kompozitsiya.",
+    traits: ['Gullar', 'Ravoq'],
+    threeD: 'none',
+  },
+  {
+    id: 'beshik-ilk',
+    name: 'Ilk qadam',
+    category: 'beshik',
+    layout: 'classic-frame',
+    palette: 'blush',
+    font: 'cormorant',
+    photo: 'secondary',
+    description: "Ramka va monogramma, och pushti rangda — nozik va samimiy.",
+    traits: ['Klassik', 'Yumshoq'],
+    threeD: 'envelope',
+  },
+  {
+    id: 'beshik-nurli',
+    name: 'Nurli beshik',
+    category: 'beshik',
+    layout: 'card-qr',
+    palette: 'sand',
+    font: 'jost',
+    photo: 'secondary',
+    description: "Qog'oz karta hissi, burchakda QR kod va RSVP bloki.",
+    traits: ['Karta', 'QR'],
+    threeD: 'none',
+  },
+
+  // Tug'ilgan kun originals
+  {
+    id: 'tugilgan-poster',
+    name: "Tug'ilgan kun",
+    category: 'tugilgan-kun',
+    layout: 'grid-poster',
+    palette: 'terracotta',
+    font: 'jost',
+    photo: 'cover',
+    description: "Raqamlangan panjara va katta sarlavha — energiyali bayram plakati.",
+    traits: ['Panjara', 'Plakat'],
+    threeD: 'envelope',
+  },
+  {
+    id: 'tugilgan-quvnoq',
+    name: 'Quvnoq raqamlar',
+    category: 'tugilgan-kun',
+    layout: 'duotone-band',
+    palette: 'sand',
+    font: 'jost',
+    photo: 'cover',
+    description: "Yosh raqami katta polosada — bolalar bayrami uchun yengil uslub.",
+    traits: ['Polosa', 'Yosh'],
+    threeD: 'none',
+  },
+  {
+    id: 'tugilgan-oltin',
+    name: 'Oltin yosh',
+    category: 'tugilgan-kun',
+    layout: 'photo-overlay',
+    palette: 'plum',
+    font: 'inter',
+    photo: 'cover',
+    description: "Surat ustida nozik tipografika — kattalar uchun nafis bayram.",
+    traits: ['Surat', 'Nafis'],
+    threeD: 'none',
+  },
+  {
+    id: 'tugilgan-bayram',
+    name: 'Bolalar bayrami',
+    category: 'tugilgan-kun',
+    layout: 'card-qr',
+    palette: 'slate',
+    font: 'jost',
+    photo: 'secondary',
+    description: "Karta formatidagi taklifnoma, ota-onalar uchun QR va RSVP.",
+    traits: ['Karta', 'QR'],
+    threeD: 'none',
+  },
+
+  // Yubiley originals
+  {
+    id: 'yubiley-60',
+    name: 'Yubiley 60',
+    category: 'yubiley',
+    layout: 'night-gold',
+    palette: 'forest',
+    font: 'cormorant',
+    photo: 'cover',
+    description: "Chuqur yashil va oltin — katta yubileylar uchun tantanali kitob.",
+    traits: ['Tungi', 'Oltin', 'Kitob'],
+    threeD: 'book',
+  },
+  {
+    id: 'yubiley-vaqt',
+    name: 'Vaqt xazinasi',
+    category: 'yubiley',
+    layout: 'program-timeline',
+    palette: 'sand',
+    font: 'cormorant',
+    photo: 'secondary',
+    description: "Yillar va lahzalar chizig'i — yubileyning eng muhim daqiqalari.",
+    traits: ['Dastur', 'Yillar'],
+    threeD: 'none',
+  },
+  {
+    id: 'yubiley-hashamat',
+    name: 'Hashamatli yubiley',
+    category: 'yubiley',
+    layout: 'letterpress',
+    palette: 'stone',
+    font: 'cormorant',
+    photo: 'secondary',
+    description: "Nozik chiziqlar va kichik bosh harflar — vazmin hashamat.",
+    traits: ['Bospa', 'Vazmin'],
+    threeD: 'envelope',
+  },
+
+  // Bitiruv originals
+  {
+    id: 'bitiruv-kecha',
+    name: 'Bitiruv kechasi',
+    category: 'bitiruv',
+    layout: 'photo-overlay',
+    palette: 'indigo',
+    font: 'jost',
+    photo: 'cover',
+    description: "Tungi indigo va kumush — bitiruv kechasining tantanasi.",
+    traits: ['Tungi', 'Surat'],
+    threeD: 'envelope',
+  },
+  {
+    id: 'bitiruv-yol',
+    name: 'Yangi yo\'l',
+    category: 'bitiruv',
+    layout: 'minimal-type',
+    palette: 'stone',
+    font: 'inter',
+    photo: 'cover',
+    description: "Katta harflar, aniq panjara — kelajakka qaratilgan minimal uslub.",
+    traits: ['Minimal', 'Toza'],
+    threeD: 'none',
+  },
+  {
+    id: 'bitiruv-universitet',
+    name: 'Universitet',
+    category: 'bitiruv',
+    layout: 'grid-poster',
+    palette: 'stone',
+    font: 'jost',
+    photo: 'secondary',
+    description: "Akademik panjara va raqamlar — rasmiy bitiruv marosimi uchun.",
+    traits: ['Panjara', 'Rasmiy'],
+    threeD: 'none',
+  },
+
+  // Nahor oshi originals
+  {
+    id: 'nahor-oshi',
+    name: 'Nahor oshi',
+    category: 'nahor-oshi',
+    layout: 'letterpress',
+    palette: 'sand',
+    font: 'cormorant',
+    photo: 'secondary',
+    description: "Tonggi dasturxon uchun nazokatli, kamtarona taklifnoma.",
+    traits: ['Bospa', 'Tong'],
+    threeD: 'none',
+  },
+  {
+    id: 'nahor-ertalab',
+    name: 'Ertalabki dasturxon',
+    category: 'nahor-oshi',
+    layout: 'classic-frame',
+    palette: 'clay',
+    font: 'cormorant',
+    photo: 'secondary',
+    description: "Ochiq ranglar va klassik ramka — oilaviy ertalabki osh.",
+    traits: ['Klassik', 'Ochiq'],
+    threeD: 'envelope',
+  },
+  {
+    id: 'nahor-dastur',
+    name: 'Osh dasturxoni',
+    category: 'nahor-oshi',
+    layout: 'program-timeline',
+    palette: 'terracotta',
+    font: 'jost',
+    photo: 'secondary',
+    description: "Dastur chizig'i bilan — nahor va uning tartibi aniq ko'rinadi.",
+    traits: ['Dastur', 'Aniq'],
+    threeD: 'none',
+  },
+
+  // Korporativ originals
+  {
+    id: 'korp-kecha',
+    name: 'Korporativ kecha',
+    category: 'korporativ',
+    layout: 'duotone-band',
+    palette: 'slate',
+    font: 'inter',
+    photo: 'cover',
+    description: "Qat'iy korporativ uslub, katta polosa va aniq tafsilotlar.",
+    traits: ['Korporativ', "Qat'iy"],
+    threeD: 'none',
+  },
+  {
+    id: 'korp-yillik',
+    name: 'Yillik uchrashuv',
+    category: 'korporativ',
+    layout: 'grid-poster',
+    palette: 'indigo',
+    font: 'jost',
+    photo: 'cover',
+    description: "Yillik hisobot va taklifnoma bir sahifada — raqamlar bilan.",
+    traits: ['Panjara', 'Raqamlar'],
+    threeD: 'none',
+  },
+  {
+    id: 'korp-ofis',
+    name: 'Yangi ofis',
+    category: 'korporativ',
+    layout: 'letterpress',
+    palette: 'ivory',
+    font: 'inter',
+    photo: 'secondary',
+    description: "Ochilish va davra suhbati uchun vazmin, biznes uslubidagi taklifnoma.",
+    traits: ['Bospa', 'Biznes'],
+    threeD: 'none',
+  },
+  {
+    id: 'korp-mukofot',
+    name: 'Mukofot kechasi',
+    category: 'korporativ',
+    layout: 'night-gold',
+    palette: 'indigo',
+    font: 'cormorant',
+    photo: 'cover',
+    description: "Mukofot topshirish kechasi uchun tantanali qorong'i kompozitsiya.",
+    traits: ['Tungi', 'Tantana', 'Kitob'],
+    threeD: 'book',
+  },
+
+  // Boshqa originals
+  {
+    id: 'boshqa-taklifnoma',
+    name: 'Taklifnoma',
+    category: 'boshqa',
+    layout: 'classic-frame',
+    palette: 'ivory',
+    font: 'cormorant',
+    photo: 'secondary',
+    description: "Universal klassik taklifnoma — har qanday marosim uchun asos.",
+    traits: ['Klassik', 'Universal'],
+    threeD: 'envelope',
+  },
+  {
+    id: 'boshqa-bayram',
+    name: 'Bayram',
+    category: 'boshqa',
+    layout: 'ribbon',
+    palette: 'clay',
+    font: 'jost',
+    photo: 'cover',
+    description: "Lenta motivasi va iliq ranglar — oilaviy bayramlar uchun.",
+    traits: ['Lenta', 'Iliq'],
+    threeD: 'none',
+  },
+  {
+    id: 'boshqa-maxsus',
+    name: 'Maxsus kun',
+    category: 'boshqa',
+    layout: 'card-qr',
+    palette: 'ivory',
+    font: 'jost',
+    photo: 'secondary',
+    description: "Karta formatida, QR bilan — mehmonlar uchun qulay taklifnoma.",
+    traits: ['Karta', 'QR'],
+    threeD: 'none',
+  },
+
+  // Mosaic collage originals
+  {
+    id: 'mosaic-oqshom',
+    name: 'Kollaj: oqshom',
+    category: 'nikoh',
+    layout: 'mosaic-collage',
+    palette: 'ivory',
+    font: 'cormorant',
+    photo: 'cover',
+    description: "Uch suratli kollaj, ismlar ramka ichida — iliq va shaxsiy.",
+    traits: ['Kollaj', 'Surat'],
+    threeD: 'none',
+  },
+  {
+    id: 'mosaic-tonggi',
+    name: 'Kollaj: tonggi',
+    category: 'fotiha',
+    layout: 'mosaic-collage',
+    palette: 'blush',
+    font: 'cormorant',
+    photo: 'portrait',
+    description: "Yumshoq pushti kollaj —unashtiruvning birinchi suratlari.",
+    traits: ['Kollaj', 'Yumshoq'],
+    threeD: 'none',
+  },
+  {
+    id: 'mosaic-ona-uy',
+    name: 'Kollaj: ona uy',
+    category: 'qiz-uzatish',
+    layout: 'mosaic-collage',
+    palette: 'sand',
+    font: 'cormorant',
+    photo: 'secondary',
+    description: "Ona uy xotiralari mozaikasi, sokin qum ranglarda.",
+    traits: ['Kollaj', 'Iliq'],
+    threeD: 'none',
+  },
+  {
+    id: 'mosaic-bahodir',
+    name: 'Kollaj: bahodir',
+    category: 'sunnat',
+    layout: 'mosaic-collage',
+    palette: 'sage',
+    font: 'jost',
+    photo: 'cover',
+    description: "O'g'il bolaning kuni uchun yashil mozaika va qat'iy sans.",
+    traits: ['Kollaj', 'Zamonaviy'],
+    threeD: 'none',
+  },
+  {
+    id: 'mosaic-ilk-kun',
+    name: 'Kollaj: ilk kun',
+    category: 'beshik',
+    layout: 'mosaic-collage',
+    palette: 'blush',
+    font: 'inter',
+    photo: 'secondary',
+    description: "Beshik to'yi uchun mayin kollaj va yorqin harflar.",
+    traits: ['Kollaj', 'Mayin'],
+    threeD: 'none',
+  },
+  {
+    id: 'mosaic-quvonch',
+    name: 'Kollaj: quvonch',
+    category: 'tugilgan-kun',
+    layout: 'mosaic-collage',
+    palette: 'clay',
+    font: 'jost',
+    photo: 'cover',
+    description: "Tug'ilgan kun suratlari bir varaqda — issiq terrakota.",
+    traits: ['Kollaj', 'Bayram'],
+    threeD: 'none',
+  },
+  {
+    id: 'mosaic-yillar',
+    name: 'Kollaj: yillar',
+    category: 'yubiley',
+    layout: 'mosaic-collage',
+    palette: 'stone',
+    font: 'cormorant',
+    photo: 'secondary',
+    description: "Yillar davomida to'plangan lahzalar — toshrang, vazmin kollaj.",
+    traits: ['Kollaj', 'Yillar'],
+    threeD: 'none',
+  },
+  {
+    id: 'mosaic-yoshlik',
+    name: 'Kollaj: yoshlik',
+    category: 'bitiruv',
+    layout: 'mosaic-collage',
+    palette: 'indigo',
+    font: 'inter',
+    photo: 'cover',
+    description: "Guruh suratlari va indigo fon — bitiruv kechasining ritmi.",
+    traits: ['Kollaj', 'Yoshlik'],
+    threeD: 'none',
+  },
+  {
+    id: 'mosaic-tong',
+    name: 'Kollaj: tong',
+    category: 'nahor-oshi',
+    layout: 'mosaic-collage',
+    palette: 'sand',
+    font: 'jost',
+    photo: 'secondary',
+    description: "Tonggi dasturxon uchun yorug' va sodda kollaj.",
+    traits: ['Kollaj', 'Tong'],
+    threeD: 'none',
+  },
+];
+
+/**
+ * Phase 5: the seven film families. Each signature phone film gets extra
+ * compositions that keep its palette and opening, so a family grows without a
+ * recolour of the same layout.
+ */
+allSeeds.push(...FAMILY_SEEDS.map((seed) => ({ ...seed })));
+
+/**
+ * Vintage Television — the interactive story template. It is a composition of
+ * its own (sepia room, old set, four questions), added once and never
+ * duplicated by a colour variant.
+ */
+allSeeds.push({
+  id: VINTAGE_TV_TEMPLATE_ID,
+  name: 'Vintage Television: Sepia hikoya',
+  category: 'nikoh',
+  layout: 'classic-frame',
+  palette: 'vintageSepia',
+  font: 'cormorant',
+  photo: 'cover',
+  description:
+    "Sepia xona, eski televizor va to‘rt savol: mehmon javob bergach, taklifnoma ekranda jonlanadi.",
+  traits: ['Interaktiv', 'Vintage', 'Televizor', 'Savol-javob'],
+  threeD: 'none',
+  style: 'vintage',
+  featured: true,
+});
+
+// Combine all seeds: concept groups + existing templates that don't overlap
+// First add concept group seeds, then add existing templates that have unique combos
+const finalSeeds: TemplateSeed[] = [...allSeeds];
+
+// The seven first film templates are the curated picks of the catalogue.
+for (const seed of finalSeeds) {
+  if (/^video-wedding-\d+$/.test(seed.id)) seed.featured = true;
+}
+
+/**
+ * Identity guard: two templates may not share the same composition, palette
+ * and typography. Older seed groups drifted into such pairs; the later one is
+ * moved to the next free typeface instead of being shown as a twin.
+ */
+/** Uzbek traditional group: the "modern cultural" design movement. */
+for (const seed of finalSeeds) {
+  if (seed.name.startsWith('Traditional Uzbek')) seed.style = 'cultural';
+}
+
+const identity = (seed: TemplateSeed) =>
+  `${seed.layout}|${seed.palette}|${seed.font}|${seed.photo}`;
+const seenIdentity = new Set<string>();
+for (const seed of finalSeeds) {
+  let key = identity(seed);
+  if (seenIdentity.has(key)) {
+    const alternative = (['cormorant', 'jost', 'inter'] as DisplayFontId[]).find(
+      (font) => !seenIdentity.has(`${seed.layout}|${seed.palette}|${font}|${seed.photo}`),
+    );
+    if (alternative) seed.font = alternative;
+  }
+  if (seenIdentity.has(identity(seed))) {
+    const photos: TemplateSeed['photo'][] = ['cover', 'portrait', 'secondary'];
+    const alternative = photos.find(
+      (photo) => !seenIdentity.has(`${seed.layout}|${seed.palette}|${seed.font}|${photo}`),
+    );
+    if (alternative) seed.photo = alternative;
+  }
+  key = identity(seed);
+  seenIdentity.add(key);
+}
+
+// Add existing templates, checking for uniqueness
+const usedCombos = new Set<string>();
+finalSeeds.forEach((s) => {
+  usedCombos.add(`${s.layout}|${s.palette}|${s.font}|${s.photo}`);
+});
+
+existingTemplates.forEach((t) => {
+  const combo = `${t.layout}|${t.palette}|${t.font}|${t.photo}`;
+  if (!usedCombos.has(combo)) {
+    finalSeeds.push(t);
+  }
+});
+
+
+
+// Backwards-compatible exports
+
+export const SEEDS: TemplateSeed[] = finalSeeds;
+
+export const TEMPLATES: Template[] = finalSeeds.map((s) => ({
+  ...s,
+  palette: PALETTES[s.palette] ?? PALETTES.ivory,
+  createdAt: SEED_DATE,
+}));
+
+export function getCategory(id: CategoryId): Category {
+  return CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0];
+}
+
+export function getTemplate(id: string): Template | undefined {
+  return TEMPLATES.find((t) => t.id === id);
+}

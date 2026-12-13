@@ -1,0 +1,127 @@
+import type { PersistedState } from './types';
+
+const STORAGE_KEY = 'taklifnoma-studio.v1';
+
+export class StorageError extends Error {
+  readonly kind: 'quota' | 'corrupt' | 'unavailable';
+  constructor(kind: StorageError['kind'], message: string) {
+    super(message);
+    this.name = 'StorageError';
+    this.kind = kind;
+  }
+}
+
+export function emptyState(): PersistedState {
+  return {
+    version: 1,
+    invitations: [],
+    favorites: [],
+    profile: { name: '', email: '', phone: '' },
+    settings: {
+      studioName: 'Taklifnoma Studio',
+      contactEmail: '',
+      adminAccess: false,
+      musicDefaultOn: true,
+      motion: 'system',
+      quality: 'auto',
+    },
+    archivedTemplates: [],
+    customCategories: [],
+    categoryOverrides: {},
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+/**
+ * Reads the workspace from local storage. Any unexpected shape falls back to a
+ * clean state instead of crashing the app, and a corrupt payload is reported so
+ * the UI can warn the user before overwriting it.
+ */
+export function loadState(): { state: PersistedState; error: StorageError | null } {
+  if (typeof window === 'undefined') return { state: emptyState(), error: null };
+  let raw: string | null = null;
+  try {
+    raw = window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return {
+      state: emptyState(),
+      error: new StorageError('unavailable', 'Brauzer xotirasiga kirish yopilgan.'),
+    };
+  }
+  if (!raw) return { state: emptyState(), error: null };
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed) || !Array.isArray(parsed.invitations)) throw new Error('shape');
+    const base = emptyState();
+    return {
+      state: {
+        version: base.version,
+        invitations: parsed.invitations as PersistedState['invitations'],
+        favorites: Array.isArray(parsed.favorites) ? (parsed.favorites as string[]) : [],
+        profile: { ...base.profile, ...(isRecord(parsed.profile) ? parsed.profile : {}) },
+        settings: { ...base.settings, ...(isRecord(parsed.settings) ? parsed.settings : {}) },
+        archivedTemplates: Array.isArray(parsed.archivedTemplates)
+          ? (parsed.archivedTemplates as string[])
+          : [],
+        customCategories: Array.isArray(parsed.customCategories)
+          ? (parsed.customCategories as PersistedState['customCategories'])
+          : [],
+        categoryOverrides: isRecord(parsed.categoryOverrides)
+          ? (parsed.categoryOverrides as PersistedState['categoryOverrides'])
+          : {},
+      },
+      error: null,
+    };
+  } catch {
+    return {
+      state: emptyState(),
+      error: new StorageError(
+        'corrupt',
+        "Saqlangan ma'lumot o'qilmadi. Yangi ish maydoni ochildi — eski nusxa brauzer xotirasida qolgan.",
+      ),
+    };
+  }
+}
+
+export function saveState(state: PersistedState): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    const isQuota =
+      error instanceof DOMException &&
+      (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED');
+    throw new StorageError(
+      'quota',
+      isQuota
+        ? "Brauzer xotirasi to'ldi. Kamroq rasm yuklang yoki eski loyihalarni o'chiring."
+        : "Ma'lumotni saqlab bo'lmadi.",
+    );
+  }
+}
+
+/** Rough usage estimate shown in settings, so users understand the limit. */
+export function storageUsage(): { bytes: number; readable: string } {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? '';
+    const bytes = new Blob([raw]).size;
+    const readable =
+      bytes > 1024 * 1024
+        ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return { bytes, readable };
+  } catch {
+    return { bytes: 0, readable: '0 KB' };
+  }
+}
+
+export function clearState(): void {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* nothing else we can do */
+  }
+}

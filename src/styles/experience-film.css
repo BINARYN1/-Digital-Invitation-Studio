@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Film hero for the guest invitation
+   --------------------------------------------------------------------------
+   Phones: the portrait film fills the screen and the copy sits over it.
+   Wide screens: the film keeps its 9:16 frame in a right-hand column and the
+   copy sits on paper beside it, so the film is never cropped into a band.
+   ========================================================================== */
+
+.xp--film .cine,
+.xp--film .cine__media {
+  background: var(--xp-paper);
+}
+
+/*
+ * `overflow-x: hidden` turns the page into a scroll container, and a sticky
+ * film stage then sticks to that container instead of the window. `clip`
+ * hides the same overflow without creating one, so the film can pin.
+ */
+@supports (overflow: clip) {
+  .xp--film {
+    overflow-x: clip;
+  }
+}
+
+/* Phones: the film is light in places, so the copy sits on a flat dark band.
+   No gradient — one solid tint keeps the text readable on every frame. */
+@media (max-width: 899px) {
+  .xp--film .cine__copy {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: none;
+    padding: 20px 20px 104px;
+    background: rgba(18, 14, 12, 0.46);
+  }
+
+  .xp--film .cine__title {
+    font-size: clamp(2rem, 9vw, 2.8rem);
+  }
+
+  /* The fixed RSVP button sits in the same corner as the hint. */
+  .xp--film .cine__hint {
+    max-width: calc(100% - 96px);
+  }
+}
+
+.xp-film-copy__date {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 231, 0.9);
+}
+
+.xp-film-copy__venue {
+  margin: 0;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  color: rgba(246, 241, 231, 0.75);
+}
+
+@media (min-width: 900px) {
+  .cine--split .cine__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* The column is exactly 9:16 of the screen height, so the portrait film is
+     never cropped top or bottom. */
+  .cine--split .cine__media {
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
+    width: min(max(320px, calc(100svh * 9 / 16)), 42vw);
+  }
+
+  .cine--split .cine__video,
+  .cine--split .cine__poster {
+    object-fit: cover;
+  }
+
+  .cine--split .cine__veil {
+    display: none;
+  }
+
+  .cine--split .cine__copy {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    max-width: 640px;
+    padding: 0 clamp(28px, 6vw, 96px);
+    color: var(--xp-ink);
+  }
+
+  .cine--split .cine__kicker {
+    color: var(--xp-accent);
+  }
+
+  .cine--split .cine__title {
+    color: var(--xp-ink);
+    text-shadow: none;
+  }
+
+  .cine--split .cine__rule {
+    background: var(--xp-accent);
+    opacity: 0.45;
+  }
+
+  .cine--split .cine__hint {
+    color: var(--xp-muted);
+  }
+
+  .cine--split .xp-film-copy__date {
+    color: var(--xp-ink);
+  }
+
+  .cine--split .xp-film-copy__venue {
+    color: var(--xp-muted);
+  }
+}
+
+/* The film column keeps a hairline edge on wide screens. */
+@media (min-width: 900px) {
+  .cine--split .cine__media {
+    border-left: 1px solid var(--xp-line);
+  }
+}

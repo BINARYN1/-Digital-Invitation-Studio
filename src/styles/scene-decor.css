@@ -1,0 +1,253 @@
+/* ==========================================================================
+   Scene decoration — one motif per film family
+   --------------------------------------------------------------------------
+   A fixed layer behind the invitation. Everything is CSS or inline SVG, takes
+   no pointer events, and stops moving for reduced motion.
+   ========================================================================== */
+
+.xp-decor {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.55;
+}
+
+.xp-decor > * {
+  position: absolute;
+}
+
+/* ---- petals: slow fall, wide drift ------------------------------------- */
+
+.xp-petal {
+  top: -6%;
+  left: calc(4% + var(--i) * 10.5%);
+  width: 14px;
+  height: 20px;
+  border-radius: 60% 40% 55% 45%;
+  background: linear-gradient(160deg, rgba(240, 217, 160, 0.9), rgba(212, 175, 106, 0.35));
+  animation: xp-fall calc(22s + var(--i) * 2.4s) linear infinite;
+  animation-delay: calc(var(--i) * -3.1s);
+}
+
+@keyframes xp-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(6vw, 112vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+/* ---- stars: still points that breathe ---------------------------------- */
+
+.xp-star {
+  top: calc(6% + (var(--i) * 37 % 88) * 1%);
+  left: calc(3% + (var(--i) * 53 % 94) * 1%);
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #f0d9a0;
+  box-shadow: 0 0 6px rgba(240, 217, 160, 0.8);
+  animation: xp-twinkle calc(3.4s + var(--i) * 0.21s) ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.37s);
+}
+
+@keyframes xp-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
+
+/* ---- leaves: two quiet columns ----------------------------------------- */
+
+.xp-leaf {
+  width: 34px;
+  height: 68px;
+  fill: none;
+  stroke: rgba(212, 175, 106, 0.5);
+  stroke-width: 1;
+  opacity: 0.5;
+  animation: xp-sway calc(9s + var(--i) * 1.3s) ease-in-out infinite alternate;
+}
+
+.xp-leaf:nth-child(odd) {
+  left: 3%;
+  top: calc(8% + var(--i) * 13%);
+}
+
+.xp-leaf:nth-child(even) {
+  right: 3%;
+  top: calc(14% + var(--i) * 12%);
+  transform: scaleX(-1);
+}
+
+@keyframes xp-sway {
+  from {
+    transform: rotate(-4deg) translateY(0);
+  }
+  to {
+    transform: rotate(5deg) translateY(-10px);
+  }
+}
+
+/* ---- ribbon: one diagonal band ----------------------------------------- */
+
+.xp-ribbon {
+  left: -20%;
+  right: -20%;
+  top: 46%;
+  height: 90px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(212, 175, 106, 0.16) 18%,
+    rgba(212, 175, 106, 0.28) 50%,
+    rgba(212, 175, 106, 0.16) 82%,
+    transparent
+  );
+  transform: rotate(-7deg);
+}
+
+/* ---- birds: three strokes crossing the sky ----------------------------- */
+
+.xp-bird {
+  width: 42px;
+  height: 21px;
+  fill: none;
+  stroke: rgba(240, 217, 160, 0.55);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  animation: xp-glide calc(16s + var(--i) * 3s) linear infinite;
+  animation-delay: calc(var(--i) * -4s);
+}
+
+.xp-bird:nth-child(1) {
+  top: 18%;
+}
+.xp-bird:nth-child(2) {
+  top: 26%;
+}
+.xp-bird:nth-child(3) {
+  top: 12%;
+}
+.xp-bird:nth-child(4) {
+  top: 32%;
+}
+
+@keyframes xp-glide {
+  0% {
+    transform: translate3d(-12vw, 0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(112vw, -4vh, 0);
+    opacity: 0;
+  }
+}
+
+/* ---- oval and arch: one drawn frame ------------------------------------ */
+
+.xp-oval {
+  left: 50%;
+  top: 50%;
+  width: min(78vw, 520px);
+  height: min(112vh, 900px);
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(212, 175, 106, 0.28);
+  border-radius: 50%;
+}
+
+.xp-arch {
+  left: 50%;
+  bottom: -10%;
+  width: min(86vw, 620px);
+  height: min(96vh, 820px);
+  transform: translateX(-50%);
+  border: 1px solid rgba(212, 175, 106, 0.26);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 42% 42% 0 0;
+}
+
+/* ---- closing scene ------------------------------------------------------ */
+
+.xp-closing {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: clamp(72px, 14vh, 140px) var(--xp-pad);
+  text-align: center;
+}
+
+.xp-closing__line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.28em;
+  max-width: 22ch;
+  font-family: var(--xp-display, Georgia, serif);
+  font-size: clamp(1.6rem, 5.2vw, 2.6rem);
+  line-height: 1.25;
+  color: var(--xp-ink);
+}
+
+.xp-closing__word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.xp-closing__meta {
+  font-size: 0.68rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--xp-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-petal,
+  .xp-star,
+  .xp-leaf,
+  .xp-bird {
+    animation: none;
+  }
+}
+
+/* The decoration sits behind the page, never above it. */
+.xp .xp-bar,
+.xp main,
+.xp .xp-foot {
+  position: relative;
+  z-index: 1;
+}
+
+/* The family's one line under the cover. */
+.cine__intro {
+  max-width: 26ch;
+  font-family: var(--xp-display, Georgia, serif);
+  font-style: italic;
+  font-size: clamp(0.95rem, 2.6vw, 1.15rem);
+  line-height: 1.5;
+  color: rgba(248, 242, 231, 0.86);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}

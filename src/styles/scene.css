@@ -1,0 +1,165 @@
+/* ==========================================================================
+   Background environment
+   --------------------------------------------------------------------------
+   One fixed scene behind the whole invitation. It sits above the page fill but
+   below the content, so text and cards keep their own solid surfaces while the
+   room continues behind them. No gradients anywhere: every tint is a flat fill.
+   ========================================================================== */
+
+/* The stage itself. Fixed, so the room stays still while the story scrolls. */
+.xp-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--scene-paper);
+  contain: strict;
+}
+
+.xp-scene__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.xp-scene__art--tall {
+  display: none;
+}
+
+/* Phones and portrait tablets get a composition drawn for their shape, so a
+   corner motif is never cropped away. */
+@media (max-aspect-ratio: 4 / 5) {
+  .xp-scene__art--wide {
+    display: none;
+  }
+
+  .xp-scene__art--tall {
+    display: block;
+  }
+}
+
+/* ---------- wash: one soft light, no shapes ----------
+   The old scene painted large rotated tint blocks. They read as translucent
+   diagonal bands over the whole page, which made the paper look washed out.
+   The wash is now a single light behind the top of the page. */
+.xp-scene__wash {
+  position: absolute;
+  inset: 0;
+}
+
+.xp-scene__wash::before {
+  content: '';
+  position: absolute;
+  inset: -12% -10% auto;
+  height: 78%;
+  background: radial-gradient(
+    ellipse 62% 56% at 50% 42%,
+    var(--scene-accent) 0%,
+    transparent 68%
+  );
+  opacity: 0.085;
+}
+
+/* Botanical sprigs, drawn once at two opposite corners. */
+.xp-scene__botanical {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0.5;
+}
+
+/* ---------- texture ---------- */
+.xp-scene__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+}
+
+.xp-scene[data-tone='dark'] .xp-scene__grain {
+  mix-blend-mode: screen;
+  opacity: 0.35;
+}
+
+.xp-scene__grain[data-texture='paper'] {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0 0.16  0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
+}
+
+.xp-scene__grain[data-texture='linen'] {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.28' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.24  0 0 0 0 0.18  0 0 0 0.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 220px 220px;
+}
+
+.xp-scene__grain[data-texture='grain'] {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.2  0 0 0 0 0.18  0 0 0 0 0.2  0 0 0 0.32 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 140px 140px;
+}
+
+/* ---------- frame ---------- */
+.xp-scene__frame {
+  position: absolute;
+  inset: clamp(10px, 1.6vw, 22px);
+  border: 1px solid var(--scene-accent);
+  opacity: 0.16;
+}
+
+@media (max-width: 640px) {
+  .xp-scene__frame {
+    inset: 8px;
+  }
+}
+
+/* ---------- content above the room ---------- */
+.xp.has-scene main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sections that used to paint a full-width fill now let the room show through.
+   Cards and form panels keep their solid surfaces for readability. */
+.xp.has-scene .xp-date,
+.xp.has-scene .xp-rsvp-section {
+  background: transparent;
+}
+
+.xp.has-scene .xp-bar {
+  background: var(--xp-paper);
+}
+
+/* A shaded band under the letter sharpens body text without hiding the motif. */
+.xp.has-scene .xp-letter__inner,
+.xp.has-scene .xp-date__inner,
+.xp.has-scene .xp-program__inner,
+.xp.has-scene .xp-place__inner,
+.xp.has-scene .xp-rsvp-inner {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xp-scene__art {
+    animation: scene-settle 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes scene-settle {
+    from {
+      opacity: 0;
+      transform: scale(1.015);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-scene__art {
+    animation: none;
+  }
+}

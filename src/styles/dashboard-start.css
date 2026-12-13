@@ -1,0 +1,215 @@
+/* Dashboard: the work flow comes before the statistics. */
+.start {
+  margin: 0 0 28px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.start__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.start__head h2 {
+  margin: 6px 0 6px;
+}
+
+.start__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.start__type {
+  padding: 8px 14px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.start__type:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.start__type.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.start__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.start__tpl {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--fast) var(--ease);
+}
+
+.start__tpl:hover,
+.start__tpl:focus-visible {
+  border-color: var(--ink);
+}
+
+.start__thumb {
+  display: block;
+  width: 64px;
+  height: 88px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.start__thumb .thumb {
+  width: 100%;
+  height: 100%;
+  transform-origin: top left;
+}
+
+/* The miniature is drawn for a ~300px card; at 64px only the names matter. */
+.start__thumb .thumb__content {
+  padding: 6px;
+  gap: 2px;
+}
+
+.start__thumb .thumb .thumb__names {
+  font-size: 9px;
+  line-height: 1.1;
+}
+
+.start__thumb .thumb__eyebrow,
+.start__thumb .thumb__date,
+.start__thumb .thumb__monogram,
+.start__thumb .thumb__qr {
+  display: none;
+}
+
+/* Numerals in the serif read as letters at a glance; the UI face is honest. */
+.dash-stat .dash-stat__value {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.start__tpl-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.start__tpl-body strong {
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.start__tpl-body .small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.start__empty {
+  padding: 10px 0;
+}
+
+.resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 0 0 24px;
+  padding: 20px 24px;
+  background: var(--surface-2);
+  border-left: 2px solid var(--ink);
+}
+
+.resume__title {
+  margin: 4px 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+
+.resume__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ready {
+  margin: 0 0 24px;
+  padding: 18px 24px;
+  border: 1px solid var(--line);
+}
+
+.ready__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ready__title {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.ready__list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ready__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.84rem;
+}
+
+@media (max-width: 620px) {
+  .start {
+    padding: 18px 16px;
+  }
+
+  .start__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .resume {
+    padding: 16px 18px;
+  }
+}
