@@ -434,6 +434,54 @@ export interface NotificationPreferences {
 }
 
 /**
+ * A single support ticket or feedback entry.
+ */
+export interface SupportTicket {
+  id: string;
+  /** Email of the sender (optional for anonymous users). */
+  email?: string;
+  /** Category of the issue or feedback. */
+  category: 'bug' | 'question' | 'feature' | 'other';
+  /** Short subject/title. */
+  subject: string;
+  /** Detailed description. */
+  message: string;
+  /** Optional screenshot data URL (base64). */
+  screenshot?: string;
+  /** When the ticket was created. */
+  createdAt: string;
+  /** When the ticket was last updated. */
+  updatedAt: string;
+  /** Current status of the ticket. */
+  status: 'open' | 'in-progress' | 'resolved' | 'closed';
+  /** Priority level. */
+  priority: 'low' | 'medium' | 'high';
+  /** Replies attached to the ticket. */
+  replies?: SupportReply[];
+}
+
+/**
+ * A reply within a support ticket.
+ */
+export interface SupportReply {
+  id: string;
+  /** Author: `user` or `admin`. */
+  author: 'user' | 'admin';
+  /** Reply content. */
+  message: string;
+  /** When the reply was sent. */
+  createdAt: string;
+}
+
+/**
+ * Cached collection of all support tickets.
+ */
+export interface SupportData {
+  /** Unique ticket id as key. */
+  [ticketId: string]: SupportTicket;
+}
+
+/**
  * Universal 3D quality modes. `auto` measures the device; the other three are
  * explicit choices a host can make on a known phone.
  */
@@ -472,6 +520,8 @@ export interface PersistedState {
   categoryOverrides: Record<string, { name?: string; description?: string }>;
   /** Designs saved by the host as reusable templates. */
   customTemplates?: Template[];
+  /** User support tickets and feedback. */
+  support?: SupportData;
 }
 
 export type ValidationErrors = Partial<Record<keyof InvitationContent | 'title', string>>;

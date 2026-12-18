@@ -59,6 +59,7 @@ import { getErrorMessage, reportError, withRetry } from '../lib/errors';
 import { migrateLegacyDataUrl } from '../lib/media';
 import { DesignControls } from '../components/editor/DesignControls';
 import { PersonalizationPanel } from '../components/editor/PersonalizationPanel';
+import { SupportPanel } from '../components/editor/SupportPanel';
 import { uploadMedia } from '../lib/remote';
 import {
   copyText,
@@ -698,7 +699,11 @@ export function EditorPage() {
       <Seo title={`${draft.title} — Taklifnoma Studio`} noindex />
 
       <header className="editor__bar">
-        <div className="editor__bar-left">
+        <SupportPanel
+          onTicketUpdate={() => {}}
+        />
+
+      <div className="editor__bar-left">
           <Link to="/boshqaruv" className="icon-btn" aria-label={tr('edBackProjects')}>
             <Icon name="arrow-left" size={17} />
           </Link>

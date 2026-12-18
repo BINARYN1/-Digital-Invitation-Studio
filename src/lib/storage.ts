@@ -1,4 +1,4 @@
-import type { PersistedState } from './types';
+import type { PersistedState, SupportData } from './types';
 
 const STORAGE_KEY = 'taklifnoma-studio.v1';
 
@@ -37,6 +37,7 @@ export function emptyState(): PersistedState {
     customCategories: [],
     categoryOverrides: {},
     customTemplates: [],
+    support: { },
   };
 }
 
@@ -93,6 +94,7 @@ export function loadState(): { state: PersistedState; error: StorageError | null
         customTemplates: Array.isArray(parsed.customTemplates)
           ? (parsed.customTemplates as PersistedState['customTemplates'])
           : [],
+        support: isRecord(parsed.support) ? (parsed.support as SupportData) : {},
       },
       error: null,
     };

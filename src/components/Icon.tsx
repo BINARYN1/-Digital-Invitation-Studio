@@ -8,6 +8,8 @@ export type IconName =
   | 'search'
   | 'heart'
   | 'plus'
+  | 'send'
+  | 'help'
   | 'edit'
   | 'trash'
   | 'copy'
@@ -62,7 +64,9 @@ const PATHS: Record<IconName, string[]> = {
   trash: ['M5 7h14', 'M9 7V5h6v2', 'M7 7l1 13h8l1-13'],
   copy: ['M9 9h11v11H9z', 'M4 20V4h11'],
   share: ['M12 16V4', 'M8 8l4-4 4 4', 'M4 14v5h16v-5'],
+  send: ['M8 20l4-5 4 5-4-5Z', 'M16 20l-4-5-4 5Z'],
   eye: ['M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
+  help: ['M3 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2', 'M10 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z'], 
   calendar: ['M4 5h16v16H4z', 'M4 10h16', 'M8 3v4', 'M16 3v4'],
   users: [
     'M3 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2',
