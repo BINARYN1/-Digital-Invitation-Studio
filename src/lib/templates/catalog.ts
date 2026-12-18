@@ -1213,6 +1213,254 @@ const custom: { namePrefix: string; designs: TemplateSeed[] } = {
   ],
 };
 
+/** Floral Luxury designs */
+const floralLuxury: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Floral Luxury',
+  designs: [
+    {
+      id: 'floral-luxury-01',
+      name: 'Floral Luxury: Oqshom',
+      category: 'nikoh',
+      layout: 'floral-arch',
+      palette: 'ivory',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Ivory fon, nafis gullar, oltin dekorlar, premium serif tipografika — yuqori miqyos to'y kompozitsiyasi.",
+      traits: ['Floral', 'Luxury', 'Gullar', 'Serif'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'floral-luxury-02',
+      name: 'Floral Luxury: Fotiha',
+      category: 'fotiha',
+      layout: 'classic-frame',
+      palette: 'blush',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Atlas bantlar, katta dekorativ ribbon, nafis ramkalar, nozik ranglar — iliq fotiha taklifnoması.",
+      traits: ['Floral', 'Luxury', 'Ribbon', 'Atlas'],
+      threeD: 'envelope',
+    },
+  ],
+};
+
+/** Embossed Wedding designs */
+const embossedWedding: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Embossed Wedding',
+  designs: [
+    {
+      id: 'embossed-wedding-01',
+      name: 'Embossed Wedding: Oqshom',
+      category: 'nikoh',
+      layout: 'letterpress',
+      palette: 'plum',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Qog'ozga bo'rtilgan gullar, minimal kompozitsiya, realistik qog'oz teksturasi — samarqand sultonnama uslubi.",
+      traits: ['Embossed', 'Qogoz', 'Gullar', 'Minimal'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'embossed-wedding-02',
+      name: 'Embossed Wedding: Fotiha',
+      category: 'fotiha',
+      layout: 'duotone-band',
+      palette: 'indigo',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Chuqur indigo va kumush polosa — likvidoz hal, qog'oz tekstura bilan.",
+      traits: ['Embossed', 'Indigo', 'Kumush', 'Duotone'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Coquette Romance designs */
+const coquetteRomance: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Coquette Romance',
+  designs: [
+    {
+      id: 'coquette-01',
+      name: 'Coquette Romance: Oqshom',
+      category: 'nikoh',
+      layout: 'mosaic-collage',
+      palette: 'sand',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Atlas bantlar, katta dekorativ ribbon, nafis ramkalar, nozik ranglar — coquette stil.",
+      traits: ['Coquette', 'Ribbon', 'Atlas', 'Gullar'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'coquette-02',
+      name: 'Coquette Romance: Fotiha',
+      category: 'fotiha',
+      layout: 'vertical-spine',
+      palette: 'blush',
+      font: 'inter',
+      photo: 'secondary',
+      description: "Diagonal sarlavha, yumshoq ranglar, nafis elementlar — romanç uslubi.",
+      traits: ['Coquette', 'Diagonal', 'Blush', 'Iliq'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Botanical Garden designs (new variants) */
+const botanicalGardenNew: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Botanical Garden',
+  designs: [
+    {
+      id: 'botanical-new-01',
+      name: 'Botanical Garden: Oqshom',
+      category: 'nikoh',
+      layout: 'floral-arch',
+      palette: 'forest',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Yashil forest rang, gullar va ravoq — tabiiy ochilayotgan marosim, yangi tartib.",
+      traits: ['Botanical', 'Gullar', 'Ravoq', 'Yashil', 'Yangi'],
+      threeD: 'book',
+    },
+    {
+      id: 'botanical-new-02',
+      name: 'Botanical Garden: Fotiha',
+      category: 'fotiha',
+      layout: 'editorial-split',
+      palette: 'sage',
+      font: 'cormorant',
+      photo: 'secondary',
+      description: "Jurnal bo'linishi, yashil fon, tabiiy elementlar — professional bog' marosimi.",
+      traits: ['Botanical', 'Editorial', 'Yashil', 'Professional'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Modern Editorial designs */
+const modernEditorial: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Modern Editorial',
+  designs: [
+    {
+      id: 'modern-editorial-01',
+      name: 'Modern Editorial: Oqshom',
+      category: 'nikoh',
+      layout: 'editorial-split',
+      palette: 'indigo',
+      font: 'jost',
+      photo: 'cover',
+      description: "Jurnal muqovasiga o'xshash dizayn, katta tipografika, professional joylashuv — zamonaviy uslub.",
+      traits: ['Editorial', 'Tipografika', 'Professional', 'Jamon'],
+      threeD: 'book',
+    },
+    {
+      id: 'modern-editorial-02',
+      name: 'Modern Editorial: Fotiha',
+      category: 'fotiha',
+      layout: 'grid-poster',
+      palette: 'clay',
+      font: 'inter',
+      photo: 'secondary',
+      description: "Professional joylashuv, raqamlangan panjara, katta sarlavha — zamonaviy marosim.",
+      traits: ['Editorial', 'Grid', 'Clay', 'Professional'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Cinematic Wedding designs (new variants) */
+const cinematicWeddingNew: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Cinematic Wedding',
+  designs: [
+    {
+      id: 'cinematic-new-01',
+      name: 'Cinematic Wedding: Oqshom',
+      category: 'nikoh',
+      layout: 'night-gold',
+      palette: 'starryNight',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Kino uslobi ochilish, harakatlanuvchi fon, sekin kamera animatsiyalari — sinematik tajmin.",
+      traits: ['Cinematic', 'Night-gold', 'Animatsiya', 'Emotiv'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'cinematic-new-02',
+      name: 'Cinematic Wedding: Fotiha',
+      category: 'fotiha',
+      layout: 'photo-overlay',
+      palette: 'plum',
+      font: 'inter',
+      photo: 'cover',
+      description: "Surat ustida nafis tipografika, kinoyada hamkorlik -- kinoyega ham mos.",
+      traits: ['Cinematic', 'Photo-overlay', 'Plum', 'Tipografika'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Vintage Romance designs */
+const vintageRomance: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Vintage Romance',
+  designs: [
+    {
+      id: 'vintage-romance-01',
+      name: 'Vintage Romance: Oqshom',
+      category: 'nikoh',
+      layout: 'letterpress',
+      palette: 'plum',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Vintage qog'oz, klassik ornamentlar, eski fotografiya estetikasi -- qadimiy romance.",
+      traits: ['Vintage', 'Letterpress', 'Qogoz', 'Romance'],
+      threeD: 'envelope',
+    },
+    {
+      id: 'vintage-romance-02',
+      name: 'Vintage Romance: Yigitlik',
+      category: 'sunnat',
+      layout: 'ticket-stub',
+      palette: 'sand',
+      font: 'jost',
+      photo: 'cover',
+      description: "Vintage chipta uslub -- sodda va samarqand, klassik elementoqsiz.",
+      traits: ['Vintage', 'Chipta', 'Qum', 'Sodda'],
+      threeD: 'none',
+    },
+  ],
+};
+
+/** Architectural Minimal designs */
+const architecturalMinimal: { namePrefix: string; designs: TemplateSeed[] } = {
+  namePrefix: 'Architectural Minimal',
+  designs: [
+    {
+      id: 'arch-minimal-01',
+      name: 'Architectural Minimal: Oqshom',
+      category: 'nikoh',
+      layout: 'grid-poster',
+      palette: 'slate',
+      font: 'cormorant',
+      photo: 'cover',
+      description: "Arxitektura shakllari, geometrik kompozitsiya va premium tipografika -- mimari minimalizm.",
+      traits: ['Architecture', 'Geometric', 'Slate', 'Premium'],
+      threeD: 'book',
+    },
+    {
+      id: 'arch-minimal-02',
+      name: 'Architectural Minimal: Fotiha',
+      category: 'fotiha',
+      layout: 'minimal-type',
+      palette: 'clay',
+      font: 'inter',
+      photo: 'secondary',
+      description: "Geometrik panjara, kichik harflar, bo'shliq -- arxitektura sezari uslubi.",
+      traits: ['Architecture', 'Geometric', 'Loy', 'Minimal'],
+      threeD: 'none',
+    },
+  ],
+};
+
 // Build all 104 templates from the concept groups above
 const allSeeds: TemplateSeed[] = [];
 
@@ -1563,6 +1811,134 @@ const videoWedding: { namePrefix: string; designs: TemplateSeed[] } = {
       threeD: d.threeD,
     })),
   );
+
+/** Add Floral Luxury designs to allSeeds */
+allSeeds.push(
+  ...floralLuxury.designs.map((d, i) => ({
+    id: `floral-luxury-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Add Embossed Wedding designs to allSeeds */
+allSeeds.push(
+  ...embossedWedding.designs.map((d, i) => ({
+    id: `embossed-wedding-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Add Coquette Romance designs to allSeeds */
+allSeeds.push(
+  ...coquetteRomance.designs.map((d, i) => ({
+    id: `coquette-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Add Botanical Garden new variants to allSeeds */
+allSeeds.push(
+  ...botanicalGardenNew.designs.map((d, i) => ({
+    id: `botanical-new-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Add Modern Editorial designs to allSeeds */
+allSeeds.push(
+  ...modernEditorial.designs.map((d, i) => ({
+    id: `modern-editorial-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Add Cinematic Wedding new variants to allSeeds */
+allSeeds.push(
+  ...cinematicWeddingNew.designs.map((d, i) => ({
+    id: `cinematic-new-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Add Vintage Romance designs to allSeeds */
+allSeeds.push(
+  ...vintageRomance.designs.map((d, i) => ({
+    id: `vintage-romance-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
+
+/** Add Architectural Minimal designs to allSeeds */
+allSeeds.push(
+  ...architecturalMinimal.designs.map((d, i) => ({
+    id: `arch-minimal-${i + 1}`,
+    name: d.name,
+    category: d.category,
+    layout: d.layout,
+    palette: d.palette,
+    font: d.font,
+    photo: d.photo,
+    description: d.description,
+    traits: d.traits,
+    threeD: d.threeD,
+  }))
+);
 
 /* Keep existing templates that do not overlap with new designs
  * These are the original templates that maintain backward compatibility
