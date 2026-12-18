@@ -409,6 +409,58 @@ noto'g'ri olinayotgani uchun piksel darajasida tasdiqlanmagan — brauzerda o'zi
 4. Email/SMS eslatmalar va `.ics` kalendar taklifi.
 5. To'lov + buyurtma oqimi.
 
+## 19. GitHub workflow va CI/CD
+
+Bu loyihada professional GitHub workflow va avtomatlashtirilgan CI/CD tizim ishlatiladi.
+
+### Branch strategy
+
+- `main` — production ready kod, her push avtomatli publish bo'ladi
+- `develop` — integratsiya branch, oddiy feature branch'lar birlashtiriladi
+- `feature/*` — yangi funktsiyalar uchun maxsus branch
+
+### Commit standartlari
+
+Foydalanalat: Conventional Commit format:
+```
+<type>(<scope>): <subject>
+masalan: feat: add support ticket creation
+fix: resolve ticket status update bug
+docs: update README workflow
+ci: add GitHub Actions pipeline
+refactor: simplify component
+```
+
+Qabul qilinayotganlar: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`.
+
+### GitHub Actions CI/CD pipeline
+
+Avtomatik tekshiruvlar `.github/workflows/ci.yml` da konfiguratsiyalangan:
+
+1. **Lint** — kodi stilini checked qiladi
+2. **Typecheck** — TypeScript xatolarni aniqlaydi
+3. **Build** — loyihani der qiladi
+4. **Test** — mavjud barcha testlarni oshiradi
+5. **Audit** — dependency xavfsizligini tekshiradi
+6. **Release** — main branch'iga push bo'lganda avtomatik tag yaratadi
+
+### Development va Production ajralishi
+
+- `npm run build` — production build (main branch)
+- `VITE_ENV=development npm run build` — development build
+- `.env.foydalanishilmaydi` — ma'lumotlar localStorage'da saqlanadi
+- `.env.example` — qo'llaniladigan o'zgaruvchilar haqqinda ma'lumot beradi
+
+### Commit tartibi
+
+1. `git status` - holatni tekshirish
+2. Faqat o'zgartirilgan fayllarni saqlash
+3. `npm run typecheck` va `npm run build` bajarish
+4. Commit yaratish (conventional format)
+5. `git push origin main` - GitHub'ga yuborish
+
+Har bir keyingi vazifada `git status` bilan boshlanadi vafaqat bajarilgan vazifaga tegishli fayllar commit qilinadi.
+
 ## 15. Benchmark: Webild tahlili va bizning qarorlar
 
 Webild — promptdan 3D, scroll-storytelling va muharrir bilan sayt yasaydigan builder.
