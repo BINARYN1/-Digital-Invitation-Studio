@@ -1,0 +1,17 @@
+# Conventional Commit Message Template
+# Format: <type>(<scope>): <subject>
+# Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore
+#
+# Examples:
+# feat: add support ticket creation feature
+# fix: resolve ticket status update bug
+# docs: update README with new workflow
+# ci: add GitHub Actions CI pipeline
+# refactor: simplify support panel component
+
+<type>(<scope>): <description>
+
+# More detailed description (optional, omit if not needed)
+# - Why this change was made
+# - What problem it solves
+# - Any relevant context
