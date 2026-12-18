@@ -19,6 +19,7 @@ import {
 } from '../../lib/i18n';
 import { safeList, safePhone, safeUrl } from '../../lib/safeUrl';
 import { eventTimestamp, experienceVariant, parseIsoDate } from '../../lib/experience';
+import { allVenues } from '../../lib/event-timeline';
 import { sectionPlan } from '../../lib/templates/blueprint';
 import { resolveTemplatePhoto } from '../../lib/invitation';
 import { FONTS } from '../../lib/templates/catalog';
@@ -381,20 +382,43 @@ export function InvitationExperience({
               <span className="xp-eyebrow">{tr('dayProgram')}</span>
               <h2 className="xp-title">{tr('schedule')}</h2>
             </div>
-            <ol className="xp-program__list">
-              {content.program.map((item, index) => (
-                <li key={item.id} className="xp-program__item">
-                  <span className="xp-program__time">{item.time || '—'}</span>
-                  <span className="xp-program__dot" aria-hidden="true" />
-                  <div className="xp-program__body">
-                    <span className="xp-program__title">
-                      {item.title || `${tr('step')} ${index + 1}`}
-                    </span>
-                    {item.note ? <span className="xp-program__note">{item.note}</span> : null}
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <div className="xp-program__days">
+              {(() => {
+                const venues = allVenues(invitation);
+                const venueName = (id?: string) => venues.find((entry) => entry.id === id)?.name;
+                const days = Array.from(new Set(content.program.map((item) => (item.day ?? '').trim()).filter(Boolean)));
+                const groups = days.length > 0 ? days : [''];
+                return groups.map((day) => {
+                  const items = content.program.filter((item) => (item.day ?? '').trim() === day);
+                  return (
+                    <div key={day || 'all'} className="xp-program__day">
+                      {day ? <h3 className="xp-program__day-title">{day}</h3> : null}
+                      <ol className="xp-program__list">
+                        {items.map((item, index) => (
+                          <li key={item.id} className="xp-program__item">
+                            <span className="xp-program__time">
+                              {item.time || '—'}
+                              {item.endTime ? ` – ${item.endTime}` : ''}
+                            </span>
+                            <span className="xp-program__dot" aria-hidden="true" />
+                            <div className="xp-program__body">
+                              <span className="xp-program__title">
+                                {item.icon ? `${item.icon} ` : ''}
+                                {item.title || `${tr('step')} ${index + 1}`}
+                              </span>
+                              {item.note ? <span className="xp-program__note">{item.note}</span> : null}
+                              {venueName(item.venueId) ? (
+                                <span className="xp-program__note">{venueName(item.venueId)}</span>
+                              ) : null}
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  );
+                });
+              })()}
+            </div>
           </Reveal>
         </section>
       ) : null,
@@ -406,12 +430,21 @@ export function InvitationExperience({
             <span className="xp-eyebrow">{tr('place')}</span>
             <h2 className="xp-title">{tr('venue')}</h2>
           </div>
-          <VenueCard
-            venue={content.venue}
-            address={content.address}
-            image="/images/venue.jpg"
-            language={language}
-          />
+          {(content.venues && content.venues.length > 0
+            ? content.venues
+            : [{ id: 'primary', name: content.venue, address: content.address }]
+          ).map((venue) => (
+            <VenueCard
+              key={venue.id}
+              venue={venue.name}
+              address={venue.address}
+              lat={venue.lat}
+              lng={venue.lng}
+              mapUrl={venue.mapUrl}
+              image="/images/venue.jpg"
+              language={language}
+            />
+          ))}
         </Reveal>
       </section>
     ),

@@ -106,6 +106,14 @@ export function defaultContent(template: Template): InvitationContent {
     timeText: '18:00',
     venue: weddingLike ? "«Navro'z» to'yxonasi" : "«Bog'» restorani",
     address: 'Toshkent shahri, Amir Temur shoh ko\'chasi 12',
+    venues: [
+      {
+        id: uid('v_'),
+        name: weddingLike ? "«Navro'z» to'yxonasi" : "«Bog'» restorani",
+        address: 'Toshkent shahri, Amir Temur shoh ko\'chasi 12',
+      },
+    ],
+    timeZone: 'Asia/Tashkent',
     message: copy.message,
     dressCode: copy.dress,
     program: [

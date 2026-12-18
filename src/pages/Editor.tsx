@@ -36,6 +36,7 @@ import {
   validateInvitation,
   defaultDesign,
 } from '../lib/invitation';
+import { googleCalendarUrl, downloadIcs } from '../lib/event-timeline';
 import { PALETTE_LIST, FONTS, getCategory, getTemplate } from '../lib/templates/catalog';
 import {
   moveSection,
@@ -1589,24 +1590,43 @@ export function EditorPage() {
 
               <div className="program-list">
                 {draft.content.program.map((item, index) => (
-                  <div key={item.id} className="program-row">
-                    <input
-                      className="input program-row__time"
-                      value={item.time}
-                      placeholder="18:00"
-                      aria-label={fill(tr('edStepTimeAria'), { n: index + 1 })}
-                      onChange={(event) =>
-                        update((invitation) => ({
-                          ...invitation,
-                          content: {
-                            ...invitation.content,
-                            program: invitation.content.program.map((entry) =>
-                              entry.id === item.id ? { ...entry, time: event.target.value } : entry,
-                            ),
-                          },
-                        }))
-                      }
-                    />
+                  <div key={item.id} className="program-row program-row--detailed">
+                    <div className="grid-2">
+                      <input
+                        className="input program-row__time"
+                        value={item.time}
+                        placeholder="18:00"
+                        aria-label={fill(tr('edStepTimeAria'), { n: index + 1 })}
+                        onChange={(event) =>
+                          update((invitation) => ({
+                            ...invitation,
+                            content: {
+                              ...invitation.content,
+                              program: invitation.content.program.map((entry) =>
+                                entry.id === item.id ? { ...entry, time: event.target.value } : entry,
+                              ),
+                            },
+                          }))
+                        }
+                      />
+                      <input
+                        className="input"
+                        value={item.endTime ?? ''}
+                        placeholder="19:00"
+                        aria-label="Tugash vaqti"
+                        onChange={(event) =>
+                          update((invitation) => ({
+                            ...invitation,
+                            content: {
+                              ...invitation.content,
+                              program: invitation.content.program.map((entry) =>
+                                entry.id === item.id ? { ...entry, endTime: event.target.value } : entry,
+                              ),
+                            },
+                          }))
+                        }
+                      />
+                    </div>
                     <input
                       className="input"
                       value={item.title}
@@ -1619,6 +1639,83 @@ export function EditorPage() {
                             ...invitation.content,
                             program: invitation.content.program.map((entry) =>
                               entry.id === item.id ? { ...entry, title: event.target.value } : entry,
+                            ),
+                          },
+                        }))
+                      }
+                    />
+                    <div className="grid-2">
+                      <input
+                        className="input"
+                        value={item.day ?? ''}
+                        placeholder="1-kun"
+                        aria-label="Tadbir kuni"
+                        onChange={(event) =>
+                          update((invitation) => ({
+                            ...invitation,
+                            content: {
+                              ...invitation.content,
+                              program: invitation.content.program.map((entry) =>
+                                entry.id === item.id ? { ...entry, day: event.target.value } : entry,
+                              ),
+                            },
+                          }))
+                        }
+                      />
+                      <input
+                        className="input"
+                        value={item.icon ?? ''}
+                        placeholder="ikonka (masalan: ring)"
+                        aria-label="Bosqich ikonasi"
+                        onChange={(event) =>
+                          update((invitation) => ({
+                            ...invitation,
+                            content: {
+                              ...invitation.content,
+                              program: invitation.content.program.map((entry) =>
+                                entry.id === item.id ? { ...entry, icon: event.target.value } : entry,
+                              ),
+                            },
+                          }))
+                        }
+                      />
+                    </div>
+                    <select
+                      className="select"
+                      value={item.venueId ?? ''}
+                      aria-label="Bosqich manzili"
+                      onChange={(event) =>
+                        update((invitation) => ({
+                          ...invitation,
+                          content: {
+                            ...invitation.content,
+                            program: invitation.content.program.map((entry) =>
+                              entry.id === item.id ? { ...entry, venueId: event.target.value } : entry,
+                            ),
+                          },
+                        }))
+                      }
+                    >
+                      <option value="">Asosiy manzil</option>
+                      {(draft.content.venues ?? []).map((venue) => (
+                        <option key={venue.id} value={venue.id}>
+                          {venue.name}
+                        </option>
+                      ))}
+                    </select>
+                    <textarea
+                      className="textarea"
+                      rows={2}
+                      value={item.note ?? ''}
+                      placeholder="Izoh"
+                      aria-label="Izoh"
+                      onChange={(event) =>
+                        update((invitation) => ({
+                          ...invitation,
+                          content: {
+                            ...invitation.content,
+                            program: invitation.content.program.map((entry) =>
+                              entry.id === item.id ? { ...entry, note: event.target.value } : entry,
                             ),
                           },
                         }))
@@ -1645,6 +1742,163 @@ export function EditorPage() {
                   </div>
                 ))}
               </div>
+              </Panel>
+
+              <Panel title="Manzillar" icon="map-pin" hint="Tadbir manzillari va xarita havolalari">
+              <div className="editor__section-head">
+                <span className="field__label">Manzillar</span>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() =>
+                    update((invitation) => ({
+                      ...invitation,
+                      content: {
+                        ...invitation.content,
+                        venues: [
+                          ...(invitation.content.venues ?? []),
+                          {
+                            id: `v_${Math.random().toString(36).slice(2, 8)}`,
+                            name: '',
+                            address: '',
+                          },
+                        ],
+                      },
+                    }))
+                  }
+                >
+                  <Icon name="plus" size={13} /> Qo‘shish
+                </button>
+              </div>
+              {(draft.content.venues ?? []).map((venue) => (
+                <div key={venue.id} className="program-row program-row--detailed">
+                  <input
+                    className="input"
+                    value={venue.name}
+                    placeholder="Joy nomi"
+                    onChange={(event) =>
+                      update((invitation) => ({
+                        ...invitation,
+                        content: {
+                          ...invitation.content,
+                          venues: (invitation.content.venues ?? []).map((entry) =>
+                            entry.id === venue.id ? { ...entry, name: event.target.value } : entry,
+                          ),
+                        },
+                      }))
+                    }
+                  />
+                  <input
+                    className="input"
+                    value={venue.address}
+                    placeholder="Manzil"
+                    onChange={(event) =>
+                      update((invitation) => ({
+                        ...invitation,
+                        content: {
+                          ...invitation.content,
+                          venues: (invitation.content.venues ?? []).map((entry) =>
+                            entry.id === venue.id ? { ...entry, address: event.target.value } : entry,
+                          ),
+                        },
+                      }))
+                    }
+                  />
+                  <div className="grid-2">
+                    <input
+                      className="input"
+                      type="number"
+                      step="any"
+                      value={venue.lat ?? ''}
+                      placeholder="Kenglik (lat)"
+                      onChange={(event) =>
+                        update((invitation) => ({
+                          ...invitation,
+                          content: {
+                            ...invitation.content,
+                            venues: (invitation.content.venues ?? []).map((entry) =>
+                              entry.id === venue.id
+                                ? { ...entry, lat: event.target.value ? Number(event.target.value) : undefined }
+                                : entry,
+                            ),
+                          },
+                        }))
+                      }
+                    />
+                    <input
+                      className="input"
+                      type="number"
+                      step="any"
+                      value={venue.lng ?? ''}
+                      placeholder="Uzunlik (lng)"
+                      onChange={(event) =>
+                        update((invitation) => ({
+                          ...invitation,
+                          content: {
+                            ...invitation.content,
+                            venues: (invitation.content.venues ?? []).map((entry) =>
+                              entry.id === venue.id
+                                ? { ...entry, lng: event.target.value ? Number(event.target.value) : undefined }
+                                : entry,
+                            ),
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                  <input
+                    className="input"
+                    value={venue.mapUrl ?? ''}
+                    placeholder="Xarita havolasi (https://...)"
+                    onChange={(event) =>
+                      update((invitation) => ({
+                        ...invitation,
+                        content: {
+                          ...invitation.content,
+                          venues: (invitation.content.venues ?? []).map((entry) =>
+                            entry.id === venue.id ? { ...entry, mapUrl: event.target.value } : entry,
+                          ),
+                        },
+                      }))
+                    }
+                  />
+                  <textarea
+                    className="textarea"
+                    rows={2}
+                    value={venue.notes ?? ''}
+                    placeholder="Izoh"
+                    onChange={(event) =>
+                      update((invitation) => ({
+                        ...invitation,
+                        content: {
+                          ...invitation.content,
+                          venues: (invitation.content.venues ?? []).map((entry) =>
+                            entry.id === venue.id ? { ...entry, notes: event.target.value } : entry,
+                          ),
+                        },
+                      }))
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label="Manzilni o‘chirish"
+                    onClick={() =>
+                      update((invitation) => ({
+                        ...invitation,
+                        content: {
+                          ...invitation.content,
+                          venues: (invitation.content.venues ?? []).filter(
+                            (entry) => entry.id !== venue.id,
+                          ),
+                        },
+                      }))
+                    }
+                  >
+                    <Icon name="close" size={15} />
+                  </button>
+                </div>
+              ))}
               </Panel>
 
               <Panel title={tr('edPanelContact')} icon="users" hint={tr('edPanelContactHint')}>
@@ -2159,6 +2413,31 @@ export function EditorPage() {
                   <Icon name="users" size={14} />
                   {tr('edShareGuests')}
                 </Link>
+              </div>
+
+              <div className="button-row">
+                {googleCalendarUrl(draft) ? (
+                  <a
+                    className="btn btn--secondary btn--sm"
+                    href={googleCalendarUrl(draft) as string}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Icon name="calendar" size={14} />
+                    Google Calendar
+                  </a>
+                ) : null}
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => {
+                    if (!downloadIcs(draft)) flash('Tadbir vaqti noto‘g‘ri.');
+                    else flash('ICS fayl yuklab olindi.');
+                  }}
+                >
+                  <Icon name="download" size={14} />
+                  ICS eksport
+                </button>
               </div>
 
               <div className="note-box">

@@ -128,9 +128,30 @@ export interface QuizConfig {
 
 export interface ProgramItem {
   id: string;
+  /** Free-form day label, e.g. "1-kun" or an ISO date. */
+  day?: string;
+  /** Optional icon key shown beside the step. */
+  icon?: string;
   time: string;
+  /** End time, optional. */
+  endTime?: string;
   title: string;
   note?: string;
+  /** Links this step to one of `content.venues`. */
+  venueId?: string;
+}
+
+export interface EventVenue {
+  id: string;
+  name: string;
+  address: string;
+  /** Decimal latitude, when known. */
+  lat?: number;
+  /** Decimal longitude, when known. */
+  lng?: number;
+  /** Optional safe https map URL override. */
+  mapUrl?: string;
+  notes?: string;
 }
 
 export interface InvitationContent {
@@ -146,6 +167,8 @@ export interface InvitationContent {
   timeText: string;
   venue: string;
   address: string;
+  venues?: EventVenue[];
+  timeZone?: string;
   message: string;
   dressCode: string;
   program: ProgramItem[];
