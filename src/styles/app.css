@@ -122,6 +122,26 @@
   font-size: 14px;
 }
 
+/* Between the phone and the full desktop the three groups need a little more
+   room, or the last action sticks a few pixels past the viewport. */
+@media (max-width: 1100px) and (min-width: 861px) {
+  .nav__inner {
+    gap: 14px;
+  }
+
+  .nav__links {
+    gap: 16px;
+  }
+
+  .nav__actions {
+    gap: 6px;
+  }
+
+  .nav__cta {
+    padding-inline: 12px;
+  }
+}
+
 @media (max-width: 860px) {
   .nav__links,
   .nav__cta,
@@ -1590,6 +1610,8 @@
 
 .editor__title-input:focus {
   border-bottom-color: var(--ink);
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
 }
 
 .editor__save {
@@ -1847,6 +1869,190 @@
   display: flex;
   gap: 8px;
   margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-field__label {
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ai-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ai-chips .chip:disabled,
+.ai-panel .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ai-chip__hint {
+  font-size: 9px;
+  letter-spacing: 0;
+  opacity: 0.7;
+}
+
+.ai-source {
+  border-left: 2px solid var(--line);
+  padding-left: 9px;
+}
+
+.ai-source__text {
+  margin: 4px 0 0;
+  max-height: 92px;
+  overflow-y: auto;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ai-panel__hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.ai-panel__hint code {
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+
+.ai-panel__note {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--accent);
+  background: var(--surface);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.ai-panel__error {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 9px 10px;
+  border-left: 2px solid #b4472f;
+  background: rgba(180, 71, 47, 0.09);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #7c2f1f;
+}
+
+.ai-panel__error strong {
+  font-weight: 500;
+}
+
+.ai-panel__error span {
+  color: var(--ink-2);
+}
+
+.ai-panel__details summary {
+  cursor: pointer;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ai-panel__details .ai-panel__contract {
+  margin-top: 8px;
+}
+
+.ai-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.ai-preview__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ai-preview__kicker {
+  font-family: var(--font-ui);
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ai-preview__meta {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ai-preview__paper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-align: center;
+}
+
+.ai-preview__names {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.ai-preview__text {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ai-preview__edit {
+  width: 100%;
+  min-height: 96px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 520px) {
+  .ai-panel .btn,
+  .ai-panel .chip {
+    min-height: 44px;
+  }
+
+  .ai-preview__paper {
+    padding: 14px 12px;
+  }
 }
 
 .layout-pick {
@@ -2268,7 +2474,7 @@
 
 .inspect-palette {
   display: flex;
-  height: 22px;
+  height: 32px;
   padding: 0;
   border: 1px solid var(--line);
   background: transparent;
@@ -2292,6 +2498,7 @@
 
 .inspect-seg button {
   flex: 1;
+  min-height: 32px;
   border: 0;
   border-right: 1px solid var(--line);
   background: transparent;
@@ -2642,4 +2849,28 @@
    sticky sections inside the page still work. */
 .app__main {
   overflow-x: clip;
+}
+
+/* Compact language picker in the header; the same choice is used everywhere. */
+.nav__lang {
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav__lang .select {
+  min-width: 58px;
+  height: 36px;
+  padding: 0 24px 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nav__mobile .nav__lang {
+  margin-top: 14px;
+}
+
+.nav__mobile .nav__lang .select {
+  width: 100%;
+  height: 44px;
 }

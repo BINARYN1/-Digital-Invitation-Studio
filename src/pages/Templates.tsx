@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useStudio } from '../state/StudioContext';
 import { TemplateCard, isNewTemplate } from '../components/TemplateCard';
@@ -12,9 +12,15 @@ import type { Template } from '../lib/types';
 import { Seo } from '../components/Seo';
 import { Icon } from '../components/Icon';
 import { MotionReveal } from '../components/Motion';
+import { previewOpening } from '../lib/templates/preview';
+import { categoryDescription, categoryName, fill, useLanguage } from '../lib/i18n';
+import { NotFoundPage } from './NotFound';
 import '../styles/template-5.css';
 
 type SortKey = 'curated' | 'new' | 'name' | 'layout' | 'style';
+const SORT_KEYS: SortKey[] = ['curated', 'new', 'name', 'layout', 'style'];
+const FONT_KEYS = ['cormorant', 'jost', 'inter'];
+const PAGE_SIZE = 24;
 
 /** Compact rail card: the same real miniature, one line of copy. */
 function RailCard({ template, note }: { template: Template; note?: string }) {
@@ -30,6 +36,7 @@ function RailCard({ template, note }: { template: Template; note?: string }) {
 }
 
 export function TemplatesPage() {
+  const { language, tr } = useLanguage();
   const { templates, categories, favorites, toggleFavorite, createInvitation, invitations } =
     useStudio();
   const navigate = useNavigate();
@@ -37,15 +44,43 @@ export function TemplatesPage() {
   const locked = params.id ? categories.find((category) => category.id === params.id) : undefined;
   const [search, setSearch] = useSearchParams();
   const categoryId = locked?.id ?? search.get('kategoriya') ?? 'all';
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<SortKey>('curated');
-  const [style, setStyle] = useState<string>('all');
-  const [onlyFavorites, setOnlyFavorites] = useState(false);
-  const [only3D, setOnly3D] = useState(false);
-  const [onlyInteractive, setOnlyInteractive] = useState(false);
-  const [tone, setTone] = useState<'all' | 'light' | 'dark'>('all');
-  const [font, setFont] = useState<string>('all');
+
+  // Every filter lives in the URL, so refresh, deep links and back/forward
+  // show the same result list instead of silently resetting to "all".
+  const query = search.get('q') ?? '';
+  const sortParam = search.get('sort') as SortKey | null;
+  const sort: SortKey = sortParam && SORT_KEYS.includes(sortParam) ? sortParam : 'curated';
+  const styleParam = search.get('style') ?? 'all';
+  const style = DESIGN_STYLES.some((entry) => entry.id === styleParam) ? styleParam : 'all';
+  const toneParam = search.get('tone');
+  const tone: 'all' | 'light' | 'dark' =
+    toneParam === 'light' || toneParam === 'dark' ? toneParam : 'all';
+  const fontParam = search.get('font') ?? 'all';
+  const font = FONT_KEYS.includes(fontParam) ? fontParam : 'all';
+  const onlyFavorites = search.get('fav') === '1';
+  const only3D = search.get('3d') === '1';
+  const onlyInteractive = search.get('interactive') === '1';
   const [recentIds, setRecentIds] = useState<string[]>([]);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [categoryId, query, sort, style, tone, font, onlyFavorites, only3D, onlyInteractive]);
+
+  const setParam = (key: string, value: string, fallback = 'all') => {
+    const next = new URLSearchParams(search);
+    if (!value || value === fallback) next.delete(key);
+    else next.set(key, value);
+    setSearch(next, { replace: true });
+  };
+  const setQuery = (value: string) => setParam('q', value, '');
+  const setSort = (value: string) => setParam('sort', value, 'curated');
+  const setStyle = (value: string) => setParam('style', value, 'all');
+  const setTone = (value: string) => setParam('tone', value, 'all');
+  const setFont = (value: string) => setParam('font', value, 'all');
+  const setOnlyFavorites = (value: boolean) => setParam('fav', value ? '1' : '', '');
+  const setOnly3D = (value: boolean) => setParam('3d', value ? '1' : '', '');
+  const setOnlyInteractive = (value: boolean) => setParam('interactive', value ? '1' : '', '');
 
   useEffect(() => {
     setRecentIds(readRecentTemplates());
@@ -85,12 +120,22 @@ export function TemplatesPage() {
     [recentIds, templates],
   );
 
+  // "3D ochilishli" follows the real opening method shown on the cards, not
+  // only the legacy `threeD` field.
+  const opening3D = useMemo(() => {
+    const ids = new Set<string>();
+    for (const template of templates) {
+      if (previewOpening(template).threeD) ids.add(template.id);
+    }
+    return ids;
+  }, [templates]);
+
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const filtered = templates.filter((template) => {
       if (categoryId !== 'all' && template.category !== categoryId) return false;
       if (onlyFavorites && !favorites.includes(template.id)) return false;
-      if (only3D && template.threeD === 'none') return false;
+      if (only3D && !opening3D.has(template.id)) return false;
       if (onlyInteractive && !isInteractiveTemplate(template)) return false;
       if (tone === 'dark' && !template.palette.dark) return false;
       if (tone === 'light' && template.palette.dark) return false;
@@ -132,12 +177,21 @@ export function TemplatesPage() {
     font,
     style,
     favorites,
+    opening3D,
   ]);
 
-  const use = (template: Template) => {
-    const invitation = createInvitation(template);
-    navigate(`/editor/${invitation.id}`);
-  };
+  const use = useCallback(
+    (template: Template) => {
+      const invitation = createInvitation(template);
+      navigate(`/editor/${invitation.id}`);
+    },
+    [createInvitation, navigate],
+  );
+
+  const toggleFav = useCallback(
+    (item: Template) => toggleFavorite(item.id),
+    [toggleFavorite],
+  );
 
   const setCategory = (id: string) => {
     if (locked) {
@@ -151,15 +205,13 @@ export function TemplatesPage() {
   };
 
   const clearFilters = () => {
-    setQuery('');
-    setOnlyFavorites(false);
-    setOnly3D(false);
-    setOnlyInteractive(false);
-    setTone('all');
-    setFont('all');
-    setStyle('all');
-    if (!locked) setCategory('all');
+    setSearch(new URLSearchParams(), { replace: true });
   };
+
+  // An unknown category id is a real 404, not a silent "show everything".
+  if (params.id && !locked) {
+    return <NotFoundPage />;
+  }
 
   const filtered =
     query ||
@@ -174,34 +226,46 @@ export function TemplatesPage() {
   return (
     <>
       <Seo
-        title={`${locked ? locked.name : 'Shablonlar'} — Taklifnoma Studio`}
+        title={`${locked ? categoryName(language, locked.id, locked.name) : tr('navTemplates')} — Taklifnoma Studio`}
         description={
           locked
-            ? `${locked.name} uchun ${visible.length} ta tayyor taklifnoma shabloni: ${locked.description}`
-            : `${templates.length} ta taklifnoma shabloni, ${LAYOUTS.length} xil kompozitsiya va ${DESIGN_STYLES.length} dizayn uslubi: nikoh, fotiha, beshik, yubiley va korporativ tadbirlar.`
+            ? fill(tr('tplLockedSeo'), {
+                name: categoryName(language, locked.id, locked.name),
+                count: visible.length,
+                description: categoryDescription(language, locked.id, locked.description),
+              })
+            : fill(tr('tplSeoDesc'), {
+                count: templates.length,
+                layouts: LAYOUTS.length,
+                styles: DESIGN_STYLES.length,
+              })
         }
       />
 
       <header className="page mk-head">
-        <nav className="mk-head__crumbs" aria-label="Bo'limlar">
-          <Link to="/shablonlar">Shablonlar</Link>
+        <nav className="mk-head__crumbs" aria-label={tr('tplBreadcrumbs')}>
+          <Link to="/shablonlar">{tr('navTemplates')}</Link>
           {locked ? (
             <>
               <span aria-hidden="true">/</span>
-              <span>{locked.name}</span>
+              <span>{categoryName(language, locked.id, locked.name)}</span>
             </>
           ) : null}
         </nav>
         <div className="mk-head__row">
           <div>
-            <h1 className="display display--lg">{locked ? locked.name : 'Shablonlar'}</h1>
+            <h1 className="display display--lg">{locked ? categoryName(language, locked.id, locked.name) : tr('navTemplates')}</h1>
             <p className="lede">
               {locked
-                ? locked.description
-                : `${templates.length} ta shablon, ${LAYOUTS.length} xil kompozitsiya va ${DESIGN_STYLES.length} dizayn uslubi. Har bir shablon o'z palitrasi, tipografiyasi va sahifa tuzilishiga ega.`}
+                ? categoryDescription(language, locked.id, locked.description)
+                : fill(tr('tplHeadDesc'), {
+                    count: templates.length,
+                    layouts: LAYOUTS.length,
+                    styles: DESIGN_STYLES.length,
+                  })}
             </p>
           </div>
-          <span className="mk-head__count">{visible.length} ta shablon</span>
+          <span className="mk-head__count">{fill(tr('tplCount'), { count: visible.length })}</span>
         </div>
       </header>
 
@@ -211,9 +275,9 @@ export function TemplatesPage() {
             <section className="tpl-rail" aria-labelledby="rail-featured">
               <div className="tpl-rail__head">
                 <h2 id="rail-featured" className="display display--sm">
-                  Tanlangan
+                  {tr('tplFeatured')}
                 </h2>
-                <span className="small">Yetti imzo video oilasi</span>
+                <span className="small">{tr('tplFeaturedNote')}</span>
               </div>
               <div className="tpl-rail__track">
                 {featured.map((template) => (
@@ -227,13 +291,13 @@ export function TemplatesPage() {
             <section className="tpl-rail" aria-labelledby="rail-new">
               <div className="tpl-rail__head">
                 <h2 id="rail-new" className="display display--sm">
-                  Yangi
+                  {tr('tplNew')}
                 </h2>
-                <span className="small">Video oilalarning yangi kompozitsiyalari</span>
+                <span className="small">{tr('tplNewNote')}</span>
               </div>
               <div className="tpl-rail__track">
                 {fresh.map((template) => (
-                  <RailCard key={template.id} template={template} note="Yangi" />
+                  <RailCard key={template.id} template={template} note={tr('tplNew')} />
                 ))}
               </div>
             </section>
@@ -243,16 +307,16 @@ export function TemplatesPage() {
             <section className="tpl-rail" aria-labelledby="rail-popular">
               <div className="tpl-rail__head">
                 <h2 id="rail-popular" className="display display--sm">
-                  Ommabop
+                  {tr('tplPopular')}
                 </h2>
-                <span className="small">Sizning taklifnomalaringizdagi haqiqiy ko‘rishlar</span>
+                <span className="small">{tr('tplPopularNote')}</span>
               </div>
               <div className="tpl-rail__track">
                 {popular.map((entry) => (
                   <RailCard
                     key={entry.template.id}
                     template={entry.template}
-                    note={`${entry.count} ko'rish`}
+                    note={fill(tr('tplViewsCount'), { count: entry.count })}
                   />
                 ))}
               </div>
@@ -263,12 +327,12 @@ export function TemplatesPage() {
             <section className="tpl-rail" aria-labelledby="rail-recent">
               <div className="tpl-rail__head">
                 <h2 id="rail-recent" className="display display--sm">
-                  Yaqinda ko‘rilgan
+                  {tr('tplRecent')}
                 </h2>
               </div>
               <div className="tpl-rail__track">
                 {recent.map((template) => (
-                  <RailCard key={template.id} template={template} note="Yaqinda" />
+                  <RailCard key={template.id} template={template} note={tr('tplRecentNote')} />
                 ))}
               </div>
             </section>
@@ -284,8 +348,8 @@ export function TemplatesPage() {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Nom, tadbir yoki uslub"
-              aria-label="Shablonlarni qidirish"
+              placeholder={tr('tplSearchPlaceholder')}
+              aria-label={tr('tplSearchLabel')}
             />
           </div>
 
@@ -296,7 +360,7 @@ export function TemplatesPage() {
                 checked={only3D}
                 onChange={(event) => setOnly3D(event.target.checked)}
               />
-              3D ochilishli
+              {tr('tplOnly3d')}
             </label>
             <label className="checkbox checkbox--chip">
               <input
@@ -304,7 +368,7 @@ export function TemplatesPage() {
                 checked={onlyInteractive}
                 onChange={(event) => setOnlyInteractive(event.target.checked)}
               />
-              Interaktiv
+              {tr('tplInteractive')}
             </label>
             <label className="checkbox checkbox--chip">
               <input
@@ -312,16 +376,16 @@ export function TemplatesPage() {
                 checked={onlyFavorites}
                 onChange={(event) => setOnlyFavorites(event.target.checked)}
               />
-              Sevimlilar ({favorites.length})
+              {fill(tr('tplFavorites'), { count: favorites.length })}
             </label>
             <div className="select-wrap mk-sort">
               <select
                 className="select"
                 value={style}
                 onChange={(event) => setStyle(event.target.value)}
-                aria-label="Dizayn uslubi"
+                aria-label={tr('tplStyleLabel')}
               >
-                <option value="all">Barcha uslublar</option>
+                <option value="all">{tr('tplAllStyles')}</option>
                 {DESIGN_STYLES.map((entry) => (
                   <option key={entry.id} value={entry.id}>
                     {entry.label}
@@ -334,11 +398,11 @@ export function TemplatesPage() {
                 className="select"
                 value={tone}
                 onChange={(event) => setTone(event.target.value as 'all' | 'light' | 'dark')}
-                aria-label="Ohang"
+                aria-label={tr('tplTone')}
               >
-                <option value="all">Barcha ohanglar</option>
-                <option value="light">Ochiq (krem, oq)</option>
-                <option value="dark">To‘q (tungi)</option>
+                <option value="all">{tr('tplAllTones')}</option>
+                <option value="light">{tr('tplLight')}</option>
+                <option value="dark">{tr('tplDark')}</option>
               </select>
             </div>
             <div className="select-wrap mk-sort">
@@ -346,9 +410,9 @@ export function TemplatesPage() {
                 className="select"
                 value={font}
                 onChange={(event) => setFont(event.target.value)}
-                aria-label="Tipografiya"
+                aria-label={tr('tplFont')}
               >
-                <option value="all">Barcha shriftlar</option>
+                <option value="all">{tr('tplAllFonts')}</option>
                 <option value="cormorant">Cormorant</option>
                 <option value="jost">Jost</option>
                 <option value="inter">Inter</option>
@@ -359,18 +423,18 @@ export function TemplatesPage() {
                 className="select"
                 value={sort}
                 onChange={(event) => setSort(event.target.value as SortKey)}
-                aria-label="Saralash"
+                aria-label={tr('tplSort')}
               >
-                <option value="curated">Tavsiya etilgan</option>
-                <option value="new">Yangi avval</option>
-                <option value="name">Nom bo&apos;yicha</option>
-                <option value="layout">Kompozitsiya bo&apos;yicha</option>
-                <option value="style">Uslub bo&apos;yicha</option>
+                <option value="curated">{tr('tplSortCurated')}</option>
+                <option value="new">{tr('tplSortNew')}</option>
+                <option value="name">{tr('tplSortName')}</option>
+                <option value="layout">{tr('tplSortLayout')}</option>
+                <option value="style">{tr('tplSortStyle')}</option>
               </select>
             </div>
             {filtered ? (
               <button type="button" className="btn btn--ghost btn--sm" onClick={clearFilters}>
-                Tozalash
+                {tr('commonClear')}
               </button>
             ) : null}
           </div>
@@ -387,25 +451,44 @@ export function TemplatesPage() {
         {visible.length === 0 ? (
           <div className="empty">
             <Icon name="search" size={22} />
-            <h3 className="display display--md">Mos shablon topilmadi</h3>
-            <p className="small">Filtrlarni yumshatib ko&apos;ring yoki boshqa so&apos;z bilan qidiring.</p>
+            <h3 className="display display--md">{tr('tplEmptyTitle')}</h3>
+            <p className="small">{tr('tplEmptyText')}</p>
             <button type="button" className="btn btn--secondary btn--sm" onClick={clearFilters}>
-              Barchasini ko&apos;rsatish
+              {tr('tplShowAll')}
             </button>
           </div>
         ) : (
-          <div className="tgrid tgrid--market">
-            {visible.map((template, index) => (
-              <MotionReveal key={template.id} delay={(index % 3) * 70}>
-                <TemplateCard
-                  template={template}
-                  favorite={favorites.includes(template.id)}
-                  onToggleFavorite={(item) => toggleFavorite(item.id)}
-                  onUse={use}
-                />
-              </MotionReveal>
-            ))}
-          </div>
+          <>
+            <div className="tgrid tgrid--market">
+              {visible.slice(0, visibleCount).map((template, index) => (
+                <MotionReveal key={template.id} delay={(index % 3) * 70}>
+                  <TemplateCard
+                    template={template}
+                    favorite={favorites.includes(template.id)}
+                    onToggleFavorite={toggleFav}
+                    onUse={use}
+                  />
+                </MotionReveal>
+              ))}
+            </div>
+            {visibleCount < visible.length ? (
+              <div className="tpl-more">
+                <span className="small">
+                  {fill(tr('tplShownCount'), {
+                    shown: Math.min(visibleCount, visible.length),
+                    total: visible.length,
+                  })}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--secondary"
+                  onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                >
+                  {tr('tplLoadMore')}
+                </button>
+              </div>
+            ) : null}
+          </>
         )}
       </div>
     </>

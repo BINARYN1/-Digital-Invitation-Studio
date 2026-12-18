@@ -1,7 +1,11 @@
+import React from 'react';
+import { useRef } from 'react';
 import type { CSSProperties } from 'react';
-import type { Invitation, InvitationContent, PhotoKey } from '../../lib/types';
-import { FONTS, getCategory, getTemplate, layoutMeta } from '../../lib/templates/catalog';
+import type { DecorationItem, Invitation, InvitationContent, PhotoKey } from '../../lib/types';
+import { FONTS, TEMPLATE_PHOTOS, getCategory, getTemplate, layoutMeta } from '../../lib/templates/catalog';
+import { nameSize } from '../../lib/typography';
 import { resolveTemplatePhoto } from '../../lib/invitation';
+import { SafeImage } from '../media/SafeImage';
 import {
   formatDateDots,
   formatLongDate,
@@ -23,6 +27,9 @@ interface CanvasProps {
    * Guests see no difference — the click handler is not attached.
    */
   onPick?: (field: string) => void;
+  /** Allow dragging decorative elements on the canvas. */
+  editableDecorations?: boolean;
+  onDecorationsChange?: (next: DecorationItem[]) => void;
 }
 
 const YEAR = (iso: string) => (iso ? iso.slice(0, 4) : '');
@@ -36,14 +43,27 @@ function Photo({
   slot?: PhotoKey;
   className?: string;
 }) {
+  const template = getTemplate(invitation.templateId);
+  const fallback =
+    slot === 'secondary'
+      ? TEMPLATE_PHOTOS.secondary
+      : slot === 'portrait'
+        ? TEMPLATE_PHOTOS.portrait
+        : TEMPLATE_PHOTOS[(template?.photo ?? 'cover') === 'secondary' ? 'secondary' : 'cover'];
+  const custom = invitation.design.custom ?? {};
+  const focalX = (custom.imageFocalX ?? 0) * 50 + 50;
+  const focalY = (custom.imageFocalY ?? 0) * 50 + 50;
+  const zoom = custom.imageZoom ?? 1;
   return (
-    <img
+    <SafeImage
       className={className}
       src={resolveTemplatePhoto(invitation, slot)}
+      fallbackSrc={fallback}
       alt=""
       draggable={false}
       loading="lazy"
       decoding="async"
+      style={{ objectPosition: `${focalX}% ${focalY}%`, transform: `scale(${zoom})`, transformOrigin: 'center' }}
     />
   );
 }
@@ -173,7 +193,15 @@ function CoupleNames({ invitation, className = 'inv-name' }: { invitation: Invit
 }
 
 /** The 820×1180 invitation composition. */
-export function InvitationCanvas({ invitation, qrSrc, messageOverride, className, onPick }: CanvasProps) {
+export function InvitationCanvas({
+  invitation,
+  qrSrc,
+  messageOverride,
+  className,
+  onPick,
+  editableDecorations = false,
+  onDecorationsChange,
+}: CanvasProps) {
   const { design, content } = invitation;
   const category = getCategory(getTemplate(invitation.templateId)?.category ?? 'boshqa');
   // A stored font id that no longer exists must not blank the invitation.
@@ -193,9 +221,49 @@ export function InvitationCanvas({ invitation, qrSrc, messageOverride, className
 
   const layout = layoutMeta(design.layout).id;
   const custom = design.custom ?? {};
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const decorations = custom.decorations ?? [];
+
+  const updateDecorationPosition = (id: string, x: number, y: number) => {
+    if (!onDecorationsChange) return;
+    onDecorationsChange(
+      decorations.map((item) => (item.id === id ? { ...item, x, y } : item)),
+    );
+  };
+
+  const beginDrag = (item: DecorationItem, event: React.PointerEvent<HTMLDivElement>) => {
+    if (!editableDecorations || item.locked || !canvasRef.current) return;
+    event.preventDefault();
+    const target = event.currentTarget;
+    target.setPointerCapture(event.pointerId);
+    const move = (pointer: PointerEvent) => {
+      const rect = canvasRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const x = Math.min(100, Math.max(0, ((pointer.clientX - rect.left) / rect.width) * 100));
+      const y = Math.min(100, Math.max(0, ((pointer.clientY - rect.top) / rect.height) * 100));
+      updateDecorationPosition(item.id, Number(x.toFixed(1)), Number(y.toFixed(1)));
+    };
+    const up = () => {
+      target.releasePointerCapture(event.pointerId);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+
+  const DECOR_GLYPH: Record<DecorationItem['kind'], string> = {
+    flower: '✿',
+    leaf: '🍃',
+    star: '✦',
+    heart: '♥',
+    ring: '◯',
+    butterfly: '🦋',
+  };
 
   return (
     <div
+      ref={canvasRef}
       className={[
         'inv',
         `inv--${layout}`,
@@ -209,8 +277,8 @@ export function InvitationCanvas({ invitation, qrSrc, messageOverride, className
       ]
         .filter(Boolean)
         .join(' ')}
-      style={style}
       data-layout={layout}
+      data-name-size={nameSize(content.firstName, content.secondName)}
       onClick={
         onPick
           ? (event) => {
@@ -220,7 +288,37 @@ export function InvitationCanvas({ invitation, qrSrc, messageOverride, className
             }
           : undefined
       }
+      style={{
+        ...style,
+        ...(custom.titleOffset ? { ['--inv-title-offset' as string]: `${custom.titleOffset}%` } : {}),
+      }}
     >
+      {custom.backgroundMode === 'color' && custom.backgroundColor ? (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: custom.backgroundColor,
+            zIndex: 0,
+            pointerEvents: 'none',
+          }}
+        />
+      ) : null}
+      {custom.backgroundMode === 'image' && custom.backgroundImage ? (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: `url(${custom.backgroundImage})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            zIndex: 0,
+            pointerEvents: 'none',
+          }}
+        />
+      ) : null}
       {layout === 'classic-frame' && (
         <div className="inv-frame">
           <div className="inv-frame__hair" aria-hidden="true" />
@@ -701,6 +799,36 @@ export function InvitationCanvas({ invitation, qrSrc, messageOverride, className
           </div>
         </div>
       )}
+
+      <div
+        aria-hidden={!editableDecorations}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: editableDecorations ? 'auto' : 'none',
+          zIndex: 40,
+        }}
+      >
+        {decorations.map((item) => (
+          <div
+            key={item.id}
+            onPointerDown={(event) => beginDrag(item, event)}
+            style={{
+              position: 'absolute',
+              left: `${item.x}%`,
+              top: `${item.y}%`,
+              transform: `translate(-50%, -50%) scale(${item.scale}) rotate(${item.rotation}deg)`,
+              zIndex: item.zIndex,
+              cursor: editableDecorations && !item.locked ? 'grab' : 'default',
+              userSelect: 'none',
+              fontSize: 26,
+              lineHeight: 1,
+            }}
+          >
+            {DECOR_GLYPH[item.kind]}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

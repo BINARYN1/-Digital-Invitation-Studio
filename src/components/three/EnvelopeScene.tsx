@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { reportError } from '../../lib/errors';
 import * as THREE from 'three';
 import type { Invitation } from '../../lib/types';
 import {
@@ -400,6 +401,15 @@ export function EnvelopeScene({
   onSettled,
 }: SceneProps) {
   const { ref, active } = useInView<HTMLDivElement>();
+  // Unmounting the canvas disposes its WebGL context and can emit a late
+  // `webglcontextlost`. That is a normal teardown, not a scene failure.
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
   const shadows = quality.shadows;
   const dust = quality.tier === 'high' ? quality.particles : 0;
 
@@ -443,7 +453,12 @@ export function EnvelopeScene({
           gl.domElement.addEventListener(
             'webglcontextlost',
             (event) => {
+              if (!alive.current) return;
               event.preventDefault();
+              reportError(new Error('WebGL context lost'), {
+                area: '3d',
+                action: 'envelope-scene-context-lost',
+              });
               onFail?.();
             },
             { once: true },

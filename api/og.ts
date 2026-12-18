@@ -1,10 +1,10 @@
 /**
  * Sharing preview for one published invitation.
  *
- * This is a serverless function for hosts that run Node (Vercel-style `api/`
- * folder). It answers with a small HTML document that carries the Open Graph
- * tags crawlers read, then sends the visitor to the real app. Only published
- * invitations are exposed — a draft returns 404.
+ * Serverless function for Node hosts (Vercel-style `api/` folder). It answers
+ * with a small HTML document that carries the Open Graph tags crawlers read,
+ * then sends the visitor to the real app. Only published invitations are
+ * exposed — a draft returns 404 with `noindex`.
  *
  * Required server environment:
  *   SUPABASE_URL, SUPABASE_ANON_KEY (or the VITE_* names), SITE_URL
@@ -13,9 +13,17 @@
  * policy lets anyone read published rows only.
  */
 
+interface HeadersLike {
+  [key: string]: string | string[] | undefined;
+  'user-agent'?: string | string[];
+  'x-forwarded-host'?: string | string[];
+  host?: string | string[];
+}
+
 interface RequestLike {
   query?: Record<string, string | string[] | undefined>;
   url?: string;
+  headers?: HeadersLike;
 }
 
 interface ResponseLike {
@@ -35,15 +43,24 @@ interface InvitationRow {
     dateISO?: string;
     timeText?: string;
     venue?: string;
+    address?: string;
     message?: string;
     photos?: unknown;
   };
   design?: { photos?: Record<string, string> };
 }
 
+const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/;
+const CRAWLER_RE =
+  /TelegramBot|WhatsApp|facebookexternalhit|Twitterbot|Discordbot|Slackbot|LinkedInBot|Googlebot|bingbot|Applebot|Pinterest|redditbot|SkypeUriPreview|Embedly|vkShare|W3C_Validator/i;
+
 function env(name: string, fallback = ''): string {
   const value = process.env[name] ?? process.env[`VITE_${name}`] ?? fallback;
   return String(value ?? '').trim();
+}
+
+function first(value: string | string[] | undefined): string {
+  return (Array.isArray(value) ? value[0] : value) ?? '';
 }
 
 function escapeHtml(value: string): string {
@@ -60,20 +77,41 @@ function clamp(value: string, max: number): string {
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 }
 
+function safeImage(candidate: string | undefined, fallback: string): string {
+  if (candidate) {
+    const value = candidate.trim();
+    if (/^https?:\/\//i.test(value)) return value;
+  }
+  return fallback;
+}
+
+function fail(res: ResponseLike, code: number, message: string): void {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.status(code).send(message);
+}
+
 export default async function handler(req: RequestLike, res: ResponseLike): Promise<void> {
   const raw = req.query?.slug;
-  const slug = Array.isArray(raw) ? raw[0] : raw;
-  const site = (env('SITE_URL') || 'https://taklifnoma.studio').replace(/\/$/, '');
+  const rawSlug = (Array.isArray(raw) ? raw[0] : raw) ?? '';
+  const slug = rawSlug.trim().toLowerCase();
+  const configuredSite = (env('SITE_URL') || env('PUBLIC_SITE_URL')).replace(/\/$/, '');
+  const host = first(req.headers?.['x-forwarded-host']) || first(req.headers?.host);
+  const site = (configuredSite || (host ? `https://${host}` : '') || 'https://taklifnoma.studio').replace(
+    /\/$/,
+    '',
+  );
 
-  if (!slug || !/^[a-z0-9-]{1,120}$/i.test(slug)) {
-    res.status(400).send('Bad slug');
+  if (!slug || !SLUG_RE.test(slug)) {
+    fail(res, 400, 'Bad slug');
     return;
   }
 
   const base = env('SUPABASE_URL');
   const key = env('SUPABASE_ANON_KEY');
   if (!base || !key) {
-    res.status(500).send('Server is not configured');
+    fail(res, 500, 'Server is not configured');
     return;
   }
 
@@ -87,47 +125,68 @@ export default async function handler(req: RequestLike, res: ResponseLike): Prom
       headers: { apikey: key, Authorization: `Bearer ${key}` },
     });
     if (!response.ok) {
-      res.status(502).send('Upstream error');
+      fail(res, 502, 'Upstream error');
       return;
     }
     const rows = (await response.json()) as InvitationRow[];
     row = rows[0] ?? null;
   } catch {
-    res.status(502).send('Upstream unreachable');
+    fail(res, 502, 'Upstream unreachable');
     return;
   }
 
   if (!row) {
-    res.status(404).send('Not found');
+    fail(res, 404, 'Not found');
     return;
   }
 
+  const query = req.query ?? {};
+  const requestPath = `${req.url ?? ''}`;
+  const noindex = first(query.noindex) === '1' || requestPath.includes('/g/');
+  const userAgent = first(req.headers?.['user-agent']);
+  const isCrawler = CRAWLER_RE.test(userAgent);
+
   const content = row.content ?? {};
   const names = [content.firstName, content.secondName].filter(Boolean).join(' va ');
-  const title = names ? `${names} — ${content.eventTitle ?? row.title}` : row.title;
+  const eventTitle = content.eventTitle || row.title;
+  const title = clamp(names ? `${names} — ${eventTitle}` : row.title || 'Taklifnoma', 80);
   const when = [content.dateISO, content.timeText].filter(Boolean).join(' · ');
   const description = clamp(
-    [when, content.venue, content.message].filter(Boolean).join(' · '),
+    [when, content.venue, content.message].filter(Boolean).join(' · ') || row.title,
     180,
   );
-  const image = row.design?.photos?.cover && /^https?:\/\//i.test(row.design.photos.cover)
-    ? row.design.photos.cover
-    : `${site}/images/og-default.jpg`;
-  const url = `${site}/i/${encodeURIComponent(row.slug)}`;
+  const image = safeImage(row.design?.photos?.cover, `${site}/images/og-default.jpg`);
+  const canonical = `${site}/i/${encodeURIComponent(row.slug)}`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: title,
-    startDate: content.dateISO ?? undefined,
-    location: content.venue ? { '@type': 'Place', name: content.venue } : undefined,
+    startDate: content.dateISO || undefined,
     description,
-    url,
+    url: noindex ? undefined : canonical,
     image,
+    eventStatus: 'https://schema.org/EventScheduled',
+    organizer: { '@type': 'Organization', name: 'Taklifnoma Studio', url: `${site}/` },
+    location: content.venue
+      ? {
+          '@type': 'Place',
+          name: content.venue,
+          address: content.address || undefined,
+        }
+      : undefined,
   };
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900');
+  res.setHeader('X-Robots-Tag', noindex ? 'noindex, nofollow' : 'index, follow');
+  res.setHeader('Cache-Control', noindex ? 'private, no-store' : 'public, max-age=300, s-maxage=900');
+  if (!noindex) res.setHeader('Link', `<${canonical}>; rel="canonical"`);
+
+  const redirect = !noindex && !isCrawler;
+  const redirectScript = redirect
+    ? `<script>window.location.replace(${JSON.stringify(canonical).replace(/</g, '\\u003c')});</script>`
+    : '';
+
   res.status(200).send(`<!doctype html>
 <html lang="uz">
 <head>
@@ -135,14 +194,17 @@ export default async function handler(req: RequestLike, res: ResponseLike): Prom
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}" />
-<link rel="canonical" href="${escapeHtml(url)}" />
+<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}" />
+${noindex ? '' : `<link rel="canonical" href="${escapeHtml(canonical)}" />`}
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Taklifnoma Studio" />
 <meta property="og:title" content="${escapeHtml(title)}" />
 <meta property="og:description" content="${escapeHtml(description)}" />
-<meta property="og:url" content="${escapeHtml(url)}" />
+<meta property="og:url" content="${escapeHtml(noindex ? '' : canonical)}" />
 <meta property="og:image" content="${escapeHtml(image)}" />
-<meta property="og:locale" content="uz" />
+<meta property="og:image:secure_url" content="${escapeHtml(image)}" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:locale" content="uz_UZ" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${escapeHtml(title)}" />
 <meta name="twitter:description" content="${escapeHtml(description)}" />
@@ -156,9 +218,10 @@ export default async function handler(req: RequestLike, res: ResponseLike): Prom
     <p style="letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:#8a8175">Taklifnoma</p>
     <h1 style="font-weight:400;font-size:32px;margin:12px 0">${escapeHtml(title)}</h1>
     <p style="color:#4a443c">${escapeHtml(description)}</p>
-    <p><a href="${escapeHtml(url)}">Taklifnomani ochish</a></p>
+    <p><a href="${escapeHtml(canonical)}">Taklifnomani ochish</a></p>
   </div>
 </main>
+${redirectScript}
 </body>
 </html>`);
 }

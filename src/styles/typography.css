@@ -1,0 +1,723 @@
+/* ==========================================================================
+   Taklifnoma Studio — Typography system
+   --------------------------------------------------------------------------
+   One voice for the whole product:
+     · headings  — Cormorant Garamond, regular/light, balanced wrapping
+     · body      — Inter, 15px base, 1.65 line-height
+     · labels    — Inter, uppercase, tracked (Jost for guest-facing numerals)
+     · names     — display serif with adaptive length variants
+
+   Loaded after `design-system.css`. Feature CSS keeps its art direction;
+   this file guarantees hierarchy, safe wrapping and readable photo overlays.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. Heading hierarchy (h1 → h4 + page display classes)
+   ========================================================================== */
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: var(--heading-1);
+  line-height: 1.02;
+}
+
+h2 {
+  font-size: var(--heading-2);
+}
+
+h3 {
+  font-size: var(--heading-3);
+}
+
+h4 {
+  font-size: var(--heading-4);
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+h5,
+h6 {
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  line-height: 1.5;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Keep long page titles inside their column instead of widening the page. */
+.display,
+.panel__title,
+.card__title,
+.modal__title,
+.set-panel__title,
+.proj-card__title,
+.tcard__name,
+.hm-head__title,
+.hm-manifest__title,
+.hm-final__title,
+.hm-split__title,
+.xp-title {
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+
+/* ==========================================================================
+   2. Body text standards
+   ========================================================================== */
+
+body {
+  font-size: var(--text-body);
+  line-height: var(--leading-relaxed);
+}
+
+p,
+li,
+dd,
+dt,
+blockquote,
+figcaption {
+  overflow-wrap: break-word;
+}
+
+.lede {
+  max-width: 58ch;
+  font-size: var(--text-lead);
+  line-height: 1.62;
+  color: var(--ink-2);
+}
+
+.body-text,
+.body {
+  font-size: var(--text-body);
+  line-height: var(--leading-relaxed);
+  color: var(--ink-2);
+}
+
+.body-sm {
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-normal);
+  color: var(--ink-2);
+}
+
+.caption,
+.caption-text {
+  font-size: var(--text-caption);
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.label-text {
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.small {
+  font-size: 13px;
+  line-height: var(--leading-normal);
+  color: var(--muted);
+}
+
+strong,
+b {
+  font-weight: var(--weight-medium);
+}
+
+/* ==========================================================================
+   3. Invitation names — special typography variants
+   --------------------------------------------------------------------------
+   Base:    .type-names / .inv-names / .intro__names / .cine__names
+   Layout:  .type-names--stacked   (default vertical couple)
+            .type-names--inline    (names on one line with "&" / "va")
+            .type-names--editorial (large left-aligned statement)
+            .type-names--minimal   (airy, uppercase-free, small caps none)
+   Length:  [data-name-size='short' | 'medium' | 'long' | 'xlong']
+            scales display size and relaxes leading before text can clip.
+   ========================================================================== */
+
+.type-names,
+.inv-names,
+.intro__names,
+.xp-hero__names,
+.cine__names,
+.tprev__names,
+.thumb__names,
+.xp-foot__names {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: none;
+  text-wrap: balance;
+}
+
+.type-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.04em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-light);
+  font-size: clamp(2rem, 6vw, 4.2rem);
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+}
+
+.type-names em,
+.type-names .amp {
+  font-size: 0.4em;
+  font-style: italic;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+}
+
+.type-names--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.22em;
+}
+
+.type-names--stacked {
+  flex-direction: column;
+}
+
+.type-names--editorial {
+  align-items: flex-start;
+  text-align: left;
+  font-size: clamp(2.4rem, 7vw, 5rem);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+
+.type-names--minimal {
+  font-size: clamp(1.7rem, 4.6vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+
+.type-names--long {
+  font-size: clamp(1.55rem, 4.6vw, 3.2rem);
+  line-height: 1.06;
+  letter-spacing: 0;
+}
+
+/* ---- 3a. Invitation canvas: adaptive size per layout -------------------- */
+
+.inv {
+  --inv-name-scale: 1;
+}
+
+.inv[data-name-size='medium'] {
+  --inv-name-scale: 0.94;
+}
+
+.inv[data-name-size='long'] {
+  --inv-name-scale: 0.78;
+}
+
+.inv[data-name-size='xlong'] {
+  --inv-name-scale: 0.58;
+}
+
+.inv .inv-names {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.inv .inv-name,
+.inv .inv-minimal__name,
+.inv .inv-grid__name,
+.inv .inv-mosaic__name,
+.inv .inv-spine__name,
+.inv .inv-index__name,
+.inv .inv-band__names {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: none;
+  text-wrap: balance;
+}
+
+.inv .inv-name {
+  font-size: calc(82px * var(--inv-name-scale));
+}
+
+.inv .inv-frame .inv-name {
+  font-size: calc(76px * var(--inv-name-scale));
+}
+
+.inv .inv-split .inv-name {
+  font-size: calc(64px * var(--inv-name-scale));
+}
+
+.inv .inv-overlay .inv-name {
+  font-size: calc(62px * var(--inv-name-scale));
+}
+
+.inv .inv-minimal__name {
+  font-size: calc(118px * var(--inv-name-scale));
+}
+
+.inv .inv-arch .inv-name {
+  font-size: calc(62px * var(--inv-name-scale));
+}
+
+.inv .inv-timeline .inv-name {
+  font-size: calc(58px * var(--inv-name-scale));
+}
+
+.inv .inv-letter .inv-name {
+  font-size: calc(64px * var(--inv-name-scale));
+}
+
+.inv .inv-night .inv-name {
+  font-size: calc(78px * var(--inv-name-scale));
+}
+
+.inv .inv-grid__name {
+  font-size: calc(92px * var(--inv-name-scale));
+}
+
+.inv .inv-card .inv-name {
+  font-size: calc(66px * var(--inv-name-scale));
+}
+
+.inv .inv-ribbon .inv-name {
+  font-size: calc(66px * var(--inv-name-scale));
+}
+
+.inv .inv-band__names {
+  font-size: calc(46px * var(--inv-name-scale));
+}
+
+.inv .inv-mosaic__name {
+  font-size: calc(34px * var(--inv-name-scale));
+}
+
+.inv .inv-spine__name {
+  font-size: calc(52px * var(--inv-name-scale));
+}
+
+.inv .inv-index__name {
+  font-size: calc(46px * var(--inv-name-scale));
+}
+
+.inv .inv-amp {
+  font-size: calc(34px * var(--inv-name-scale));
+}
+
+.inv .inv-minimal .inv-amp {
+  font-size: calc(56px * var(--inv-name-scale));
+}
+
+.inv .inv-band__amp {
+  font-size: calc(30px * var(--inv-name-scale));
+}
+
+.inv[data-name-size='long'] .inv-name,
+.inv[data-name-size='long'] .inv-minimal__name,
+.inv[data-name-size='long'] .inv-grid__name,
+.inv[data-name-size='long'] .inv-mosaic__name,
+.inv[data-name-size='long'] .inv-spine__name,
+.inv[data-name-size='long'] .inv-index__name,
+.inv[data-name-size='long'] .inv-band__names {
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+
+.inv[data-name-size='xlong'] .inv-name,
+.inv[data-name-size='xlong'] .inv-minimal__name,
+.inv[data-name-size='xlong'] .inv-grid__name,
+.inv[data-name-size='xlong'] .inv-mosaic__name,
+.inv[data-name-size='xlong'] .inv-spine__name,
+.inv[data-name-size='xlong'] .inv-index__name,
+.inv[data-name-size='xlong'] .inv-band__names {
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+
+/* Slightly tighter gaps so mirrored frames keep both names on one page. */
+.inv[data-name-size='long'] .inv-names,
+.inv[data-name-size='xlong'] .inv-names {
+  gap: 0;
+}
+
+.inv[data-name-size='long'] .inv-amp,
+.inv[data-name-size='xlong'] .inv-amp {
+  margin: 2px 0;
+}
+
+/* ---- 3b. Guest experience names ---------------------------------------- */
+
+.intro__names,
+.xp-hero__names,
+.cine__names {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: none;
+  text-wrap: balance;
+}
+
+.intro__names[data-name-size='long'],
+.xp[data-name-size='long'] .xp-hero__names,
+.cine__names[data-name-size='long'] {
+  font-size: clamp(2rem, 8.6vw, 3.8rem);
+  line-height: 1.02;
+  letter-spacing: 0.005em;
+}
+
+.intro__names[data-name-size='xlong'],
+.xp[data-name-size='xlong'] .xp-hero__names,
+.cine__names[data-name-size='xlong'] {
+  font-size: clamp(1.55rem, 6.4vw, 2.9rem);
+  line-height: 1.06;
+  letter-spacing: 0;
+}
+
+.intro__names[data-name-size='medium'],
+.xp[data-name-size='medium'] .xp-hero__names,
+.cine__names[data-name-size='medium'] {
+  font-size: clamp(2.2rem, 9.6vw, 4.4rem);
+}
+
+.intro__names > span,
+.xp-hero__names > span,
+.cine__names > span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.cine__names[data-name-size='long'],
+.cine__names[data-name-size='xlong'] {
+  gap: 0.02em 0.16em;
+}
+
+/* Subtitle / footer forms of a long name stay on one readable line. */
+.xp-bar__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xp-foot__names {
+  max-width: 100%;
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
+  line-height: 1.15;
+}
+
+/* ---- 3c. Template previews and thumbnails ------------------------------ */
+
+.tprev__names[data-name-size='long'] {
+  font-size: clamp(16px, 6.6cqw, 28px);
+  line-height: 1.06;
+}
+
+.tprev__names[data-name-size='xlong'] {
+  font-size: clamp(13px, 5.2cqw, 22px);
+  line-height: 1.1;
+}
+
+.thumb__names {
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   4. Photo + text safety (invitations and guest experience)
+   --------------------------------------------------------------------------
+   Text that sits over photography gets a solid/translucent plate, a bounded
+   width and safe wrapping. It may never run under an image edge.
+   ========================================================================== */
+
+.inv-overlay__tag {
+  max-width: calc(100% - 64px);
+  overflow-wrap: anywhere;
+  background: rgba(20, 18, 15, 0.46);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+
+.inv-overlay__panel {
+  max-width: 100%;
+  z-index: 2;
+}
+
+.inv-split__caption {
+  max-width: calc(100% - 52px);
+  overflow-wrap: anywhere;
+  background: rgba(20, 18, 15, 0.62);
+}
+
+.inv-mosaic__names {
+  max-width: calc(100% - 28px);
+  max-height: calc(100% - 36px);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.xp--fullphoto .xp-hero__body,
+.xp--night .xp-hero__body {
+  max-width: 100%;
+  z-index: 2;
+  background: rgba(12, 10, 8, 0.68);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+
+.xp--fullphoto .xp-hero__venue,
+.xp--night .xp-hero__venue {
+  overflow-wrap: break-word;
+}
+
+.cine__content {
+  max-width: min(680px, calc(100% - 2 * var(--xp-pad)));
+  padding: clamp(10px, 2vw, 18px) clamp(12px, 3vw, 24px);
+  border-radius: 0;
+  background: rgba(10, 8, 6, 0.34);
+}
+
+.cine__kicker,
+.cine__date {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.intro__center {
+  max-width: 100%;
+  padding-inline: var(--xp-pad);
+}
+
+.intro__foot {
+  overflow-wrap: break-word;
+}
+
+/* ==========================================================================
+   5. Uzbek apostrophes, Cyrillic and Latin diacritics
+   --------------------------------------------------------------------------
+   Cormorant Garamond, Inter and Jost all ship latin-ext + cyrillic subsets.
+   We only make sure the marks are not treated as hyphens or break points.
+   ========================================================================== */
+
+:lang(uz) {
+  font-variant-ligatures: common-ligatures;
+}
+
+.inv-name,
+.intro__names,
+.cine__names,
+.xp-hero__names,
+.tprev__names,
+.thumb__names,
+.hm-hero__title,
+.display {
+  font-variant-ligatures: common-ligatures;
+  font-feature-settings: 'liga' 1, 'kern' 1;
+}
+
+/* Keep normal word breaks; overflow-wrap above still rescues unbroken names. */
+.inv-name,
+.intro__names,
+.cine__names {
+  word-break: normal;
+}
+
+/* ==========================================================================
+   6. Mobile typography
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  body {
+    font-size: 15px;
+    line-height: 1.62;
+  }
+
+  .lede {
+    max-width: 100%;
+    font-size: 15.5px;
+    line-height: 1.58;
+  }
+
+  .display--xl {
+    font-size: clamp(34px, 11vw, 48px);
+    line-height: 1;
+  }
+
+  .display--lg,
+  h1 {
+    font-size: clamp(30px, 9.4vw, 42px);
+    line-height: 1.04;
+  }
+
+  .display--md,
+  h2 {
+    font-size: clamp(25px, 7.8vw, 34px);
+    line-height: 1.08;
+  }
+
+  .display--sm,
+  h3 {
+    font-size: clamp(21px, 6.8vw, 28px);
+    line-height: 1.12;
+  }
+
+  h4 {
+    font-size: 20px;
+  }
+
+  .panel__title,
+  .card__title {
+    font-size: 21px;
+  }
+
+  .modal__title {
+    font-size: 25px;
+  }
+
+  .eyebrow {
+    gap: 8px;
+    font-size: 9.5px;
+    letter-spacing: 0.22em;
+  }
+
+  .btn {
+    letter-spacing: 0.14em;
+  }
+
+  .field__label {
+    letter-spacing: 0.16em;
+  }
+
+  .intro__names {
+    font-size: clamp(1.95rem, 10.2vw, 3.2rem);
+    line-height: 1;
+  }
+
+  .intro__names[data-name-size='medium'] {
+    font-size: clamp(1.75rem, 9vw, 2.8rem);
+  }
+
+  .intro__names[data-name-size='long'] {
+    font-size: clamp(1.45rem, 7.8vw, 2.3rem);
+  }
+
+  .intro__names[data-name-size='xlong'] {
+    font-size: clamp(1.15rem, 6.2vw, 1.8rem);
+    line-height: 1.1;
+  }
+
+  .cine__names {
+    font-size: clamp(1.85rem, 8.4vw, 2.8rem);
+    line-height: 1.04;
+    gap: 0.04em 0.18em;
+  }
+
+  .cine__names[data-name-size='medium'] {
+    font-size: clamp(1.65rem, 7.4vw, 2.4rem);
+  }
+
+  .cine__names[data-name-size='long'] {
+    font-size: clamp(1.35rem, 6.2vw, 2rem);
+    line-height: 1.08;
+  }
+
+  .cine__names[data-name-size='xlong'] {
+    font-size: clamp(1.1rem, 5.2vw, 1.65rem);
+    line-height: 1.12;
+  }
+
+  .xp[data-name-size='short'] .xp-hero__names {
+    font-size: clamp(2.1rem, 9.6vw, 3.2rem);
+  }
+
+  .xp[data-name-size='medium'] .xp-hero__names {
+    font-size: clamp(1.85rem, 8.4vw, 2.8rem);
+  }
+
+  .xp[data-name-size='long'] .xp-hero__names {
+    font-size: clamp(1.5rem, 7vw, 2.3rem);
+  }
+
+  .xp[data-name-size='xlong'] .xp-hero__names {
+    font-size: clamp(1.2rem, 5.8vw, 1.85rem);
+    line-height: 1.1;
+  }
+
+  .type-names {
+    font-size: clamp(1.8rem, 8vw, 2.8rem);
+  }
+
+  .type-names--editorial {
+    font-size: clamp(2rem, 9vw, 3.4rem);
+  }
+
+  .type-names--minimal {
+    font-size: clamp(1.5rem, 6.4vw, 2.2rem);
+  }
+
+  .inv-overlay__tag {
+    top: 18px;
+    left: 20px;
+    max-width: calc(100% - 40px);
+    font-size: 9px;
+  }
+
+  .cine__content {
+    padding: 12px 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .display--lg,
+  h1 {
+    font-size: clamp(28px, 9vw, 36px);
+  }
+
+  .display--md,
+  h2 {
+    font-size: clamp(23px, 7.6vw, 30px);
+  }
+
+  .lede {
+    font-size: 15px;
+  }
+
+  .btn {
+    letter-spacing: 0.12em;
+  }
+
+  .modal__foot .btn {
+    letter-spacing: 0.1em;
+  }
+}
+
+/* Very long unbroken words (names, emails, URLs) never push a layout wide. */
+@media (max-width: 420px) {
+  .field__hint,
+  .field__error,
+  .small,
+  .tag,
+  .badge {
+    overflow-wrap: anywhere;
+  }
+}

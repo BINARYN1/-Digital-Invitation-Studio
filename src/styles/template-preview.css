@@ -16,16 +16,178 @@
   color: var(--tprev-ink, #221c17);
   container-type: inline-size;
   isolation: isolate;
+  contain: layout paint style;
+}
+
+/* The card is the positioning context for its badges and hover bar. */
+.tcard {
+  position: relative;
 }
 
 /* ---- printed page: the real canvas, scaled to the card ------------------ */
 
 .tprev__page {
+  position: relative;
   width: 820px;
   height: 1180px;
   transform-origin: top left;
   pointer-events: none;
   user-select: none;
+}
+
+.tprev__page.is-ready {
+  animation: tprevIn 260ms ease both;
+}
+
+@keyframes tprevIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---- loading, fallback and opening badge -------------------------------- */
+
+.tprev__skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--tprev-paper, #f7f2e9);
+  pointer-events: none;
+}
+
+.tprev__skeleton i {
+  display: block;
+  width: 34%;
+  height: 2px;
+  background: var(--tprev-line, #e8ded0);
+  animation: tprevPulse 1.4s ease-in-out infinite;
+}
+
+.tprev__skeleton i:nth-child(1) {
+  width: 18%;
+  height: 3px;
+  background: var(--tprev-accent, #c9a86a);
+  opacity: 0.7;
+}
+
+.tprev__skeleton i:nth-child(2) {
+  width: 44%;
+  height: 10px;
+}
+
+.tprev__skeleton i:nth-child(3) {
+  width: 28%;
+}
+
+.tprev__skeleton--film {
+  background: rgba(18, 14, 11, 0.5);
+}
+
+.tprev__skeleton--film i {
+  background: rgba(247, 242, 233, 0.35);
+}
+
+.tprev__skeleton--film i:nth-child(1) {
+  background: rgba(240, 217, 160, 0.8);
+}
+
+@keyframes tprevPulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.85; }
+}
+
+.tprev__fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9%;
+  text-align: center;
+  background: var(--tprev-paper, #f7f2e9);
+  color: var(--tprev-ink, #221c17);
+}
+
+.tprev__fallback::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid var(--tprev-line, #e8ded0);
+  pointer-events: none;
+}
+
+.tprev__fallback svg {
+  color: var(--tprev-accent, #c9a86a);
+  opacity: 0.85;
+}
+
+.tprev__fallback strong {
+  max-width: 100%;
+  font-family: var(--tprev-display, Georgia, serif);
+  font-weight: 400;
+  font-size: clamp(20px, 6cqw, 46px);
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+
+.tprev__fallback span {
+  max-width: 100%;
+  font-size: clamp(8px, 2cqw, 11px);
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tprev-muted, #a09587);
+  overflow-wrap: anywhere;
+}
+
+.tprev__opening {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 16px);
+  padding: 3px 7px;
+  border: 1px solid rgba(247, 242, 233, 0.24);
+  background: rgba(18, 14, 11, 0.74);
+  color: #f7f2e9;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 8.5px;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.tprev__opening svg {
+  flex: none;
+}
+
+/* Film previews also carry the Video tag in the top-right corner. */
+.tprev--film .tprev__opening {
+  max-width: calc(100% - 72px);
+}
+
+/* Rail cards live under a "video oilasi" heading already: keep the opening
+   method readable and drop the duplicate Video tag on those small covers. */
+.rail-card .tprev__film-tag {
+  display: none;
+}
+
+.rail-card .tprev--film .tprev__opening {
+  max-width: calc(100% - 12px);
 }
 
 .tprev--page::after {
@@ -134,9 +296,8 @@
   gap: 5px;
   padding: 5px 9px;
   border: 1px solid rgba(248, 242, 231, 0.35);
-  border-radius: 999px;
-  background: rgba(10, 8, 6, 0.42);
-  backdrop-filter: blur(4px);
+  border-radius: 0;
+  background: rgba(10, 8, 6, 0.78);
   color: #f8f2e7;
   font-size: 9px;
   letter-spacing: 0.16em;
@@ -144,6 +305,83 @@
 }
 
 /* ---- card chrome -------------------------------------------------------- */
+
+/* Hover preview: the cover zooms and the bar names the real opening. */
+.tcard .tcard__preview .tcard__hover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 14px;
+  background: rgba(20, 18, 15, 0.62);
+  color: #f7f2e9;
+  opacity: 0;
+  transform: none;
+  transition: opacity var(--base) var(--ease), transform var(--base) var(--ease);
+}
+
+.tcard .tcard__preview:hover .tcard__hover,
+.tcard .tcard__preview:focus-visible .tcard__hover {
+  opacity: 1;
+  transform: none;
+}
+
+.tcard__hover-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tcard__hover-meta {
+  max-width: 100%;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  opacity: 0.78;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the two card actions readable: the long label must wrap, not clip. */
+.tcard .tcard__btn {
+  white-space: normal;
+  height: auto;
+  min-height: 38px;
+  padding: 7px 8px;
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  overflow-wrap: anywhere;
+}
+
+/* The dashboard's 64px starter previews are too small for overlay chips. */
+.start__thumb .tprev__opening,
+.start__thumb .tprev__film-tag {
+  display: none;
+}
+
+.tcard__flag--opening {
+  background: rgba(18, 14, 11, 0.74);
+  color: #f7f2e9;
+  border-color: rgba(247, 242, 233, 0.28);
+}
+
+.tcard__flag--opening.is-3d {
+  background: rgba(201, 162, 63, 0.92);
+  color: #1d1712;
+  border-color: rgba(201, 162, 63, 0.92);
+}
+
+.td__fact-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
 
 .tcard__canvas {
   border: 1px solid var(--line);
@@ -216,27 +454,90 @@
   min-height: 40px;
 }
 
+/* ---- real canvas thumbnail (dashboard project cards) --------------------- */
+
+.thumb.thumb--real {
+  aspect-ratio: 820 / 1180;
+  height: auto;
+}
+
+.thumb.thumb--real .thumb__frame {
+  width: 100%;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
 @media (max-width: 640px) {
   .tcard__canvas {
     padding: 6px;
   }
 
-  .tcard__hover {
+  /* The card already has visible actions under the preview; a hover bar is
+     noise on touch screens and steals vertical space. */
+  .tcard .tcard__preview .tcard__hover {
+    display: none;
+  }
+
+  .tcard__flags {
+    gap: 3px;
+    row-gap: 3px;
+  }
+
+  .tcard__flag {
+    padding: 3px 5px;
+    font-size: 7.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .tcard__fav {
+    width: 24px;
+    height: 24px;
+  }
+
+  .tprev__cover {
+    gap: 0.4em;
+    padding: 7cqw 6cqw 8cqw;
+  }
+
+  .tprev__film-tag {
+    top: 6px;
+    right: 6px;
+    padding: 3px 6px;
+    font-size: 8px;
+  }
+
+  .tprev__opening {
+    left: 6px;
+    top: 6px;
+    max-width: calc(100% - 12px);
+    padding: 2px 5px;
+    font-size: 7.5px;
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (hover: none) {
+  .tcard .tcard__preview .tcard__hover {
+    display: none;
+  }
+
+  .tcard__preview:hover .tprev {
     transform: none;
-    position: static;
-    background: transparent;
-    color: var(--ink-2);
-    justify-content: flex-start;
-    padding: 10px 0 0;
-    font-size: 9.5px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tprev__poster,
+  .tprev__page.is-ready,
   .tcard__preview .tprev,
   .tcard__hover {
     transition: none;
+    animation: none;
+  }
+
+  .tprev__skeleton i {
+    animation: none;
   }
 }
 

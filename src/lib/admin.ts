@@ -1,4 +1,6 @@
 import { supabase, isSupabaseConfigured } from './supabase';
+import { checkAiStatus } from './ai';
+import { supabaseError } from './errors';
 
 /**
  * Server-side admin data.
@@ -62,10 +64,19 @@ export function toAdminError(error: PostgrestLikeError | null, fallback?: string
   if (code === '23503') {
     return new AdminError('failed', "Shablon ishlatilmoqda. Avval loyihalarni ko'chiring.");
   }
-  if (/Failed to fetch|network|fetch failed/i.test(message)) {
-    return new AdminError('network', "Serverga ulanib bo'lmadi. Internetni tekshiring.");
+  // Standardise the rest through the shared error layer: one user-friendly
+  // message shape, offline detection and sanitized developer logging.
+  const mapped = supabaseError(error, { area: 'admin', action: 'request' });
+  if (mapped.kind === 'network' || mapped.kind === 'offline') {
+    return new AdminError('network', mapped.userMessage);
   }
-  return new AdminError('failed', message);
+  if (mapped.kind === 'permission') {
+    return new AdminError('unauthorised', mapped.userMessage);
+  }
+  if (mapped.kind === 'auth') {
+    return new AdminError('signed-out', mapped.userMessage);
+  }
+  return new AdminError('failed', mapped.userMessage);
 }
 
 export type AccessState =
@@ -445,12 +456,14 @@ export async function probeHealth(): Promise<HealthCheck[]> {
     detail: storageError ? storageError.message : 'invitation-media bucket mavjud.',
   });
 
-  const aiEndpoint = (import.meta.env.VITE_AI_ENDPOINT as string | undefined)?.trim();
+  const ai = await checkAiStatus();
   checks.push({
     id: 'ai',
     label: 'AI proksi',
-    state: aiEndpoint ? 'ok' : 'warn',
-    detail: aiEndpoint ? 'Proksi manzili sozlangan.' : 'VITE_AI_ENDPOINT bo‘sh — AI o‘chirilgan.',
+    state: ai.available ? 'ok' : 'warn',
+    detail: ai.available
+      ? `${ai.endpoint} · ${ai.provider ?? 'AI'}${ai.model ? ` · ${ai.model}` : ''} orqali ishlaydi.`
+      : (ai.reason ?? 'AI serveri ishlamaydi; matnni qo‘lda yozish mumkin.'),
   });
 
   return checks;

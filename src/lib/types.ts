@@ -201,6 +201,21 @@ export type BorderStyleChoice = 'template' | 'none' | 'hairline' | 'double';
 export type ImagePosition = 'top' | 'center' | 'bottom';
 export type MotionLevel = 'full' | 'subtle' | 'none';
 
+/** Decorative elements the host can place on the invitation canvas. */
+export type DecorKind = 'flower' | 'leaf' | 'star' | 'heart' | 'ring' | 'butterfly';
+
+export interface DecorationItem {
+  id: string;
+  kind: DecorKind;
+  /** Position in percent of the 820×1180 canvas. */
+  x: number;
+  y: number;
+  scale: number;
+  rotation: number;
+  locked: boolean;
+  zIndex: number;
+}
+
 /**
  * Bounded art-direction controls. Every value is a named choice from a short
  * list, never a free number: the host can steer the template inside its own
@@ -217,6 +232,20 @@ export interface DesignCustomization {
   countdown?: boolean;
   /** Which opening experience the guest sees. */
   opening?: OpeningKind | 'auto';
+  /** Image focal point (-1..1) and zoom used by the cover photo. */
+  imageFocalX?: number;
+  imageFocalY?: number;
+  imageZoom?: number;
+  /** Canvas background override. */
+  backgroundMode?: 'template' | 'color' | 'image';
+  backgroundColor?: string;
+  backgroundImage?: string;
+  /** Vertical shift of the title block, in percent of canvas height. */
+  titleOffset?: number;
+  /** Decorative elements placed by the host. */
+  decorations?: DecorationItem[];
+  /** Saved personalization snapshots are stored under this name when exported. */
+  personalizationName?: string;
 }
 
 export interface InvitationDesign {
@@ -309,6 +338,30 @@ export interface ViewRecord {
 
 export type InvitationStatus = 'draft' | 'published';
 
+/**
+ * The last published copy of an invitation. The public page shows this copy,
+ * while the editor keeps working on the newer draft fields. Re-publishing
+ * replaces the snapshot and increments the version.
+ */
+export interface InvitationSnapshot {
+  title: string;
+  slug: string;
+  content: InvitationContent;
+  design: InvitationDesign;
+  music: MusicSelection;
+  threeD: ThreeDMode;
+  version: number;
+  publishedAt: string;
+}
+
+/** Short public version record shown in the editor. */
+export interface InvitationVersion {
+  version: number;
+  publishedAt: string;
+  title: string;
+  slug: string;
+}
+
 export interface Invitation {
   id: string;
   /** UUID of the same invitation in Supabase, once it has been synced. */
@@ -327,12 +380,34 @@ export interface Invitation {
   createdAt: string;
   updatedAt: string;
   publishedAt: string | null;
+  /** Latest published copy; absent for a never-published draft. */
+  publishedSnapshot?: InvitationSnapshot;
+  /** Last published version number (1 for the first publish). */
+  revision?: number;
+  /** Short history of published versions, newest last. */
+  versions?: InvitationVersion[];
+  /** Local archive time. Archived projects stay on the device and out of the main list. */
+  archivedAt?: string | null;
 }
 
 export interface WorkspaceProfile {
   name: string;
   email: string;
   phone: string;
+  /** Avatar image: a `media:<id>` library ref, an https URL, or empty for initials. */
+  avatar?: string;
+}
+
+export type ThemePreference = 'light' | 'dark' | 'system';
+export type AccountLanguage = 'uz' | 'ru' | 'en';
+
+export interface NotificationPreferences {
+  /** Browser notifications (Notification API); off until the user allows it. */
+  browser: boolean;
+  /** Email preferences, stored in the profile; delivery needs a mail worker. */
+  emailRsvp: boolean;
+  emailViews: boolean;
+  emailProduct: boolean;
 }
 
 /**
@@ -352,6 +427,12 @@ export interface PlatformSettings {
   motion: 'system' | 'reduced' | 'full';
   /** 3D quality: measured automatically, or forced by the host. */
   quality: QualityMode;
+  /** Colour theme for the studio interface. */
+  theme: ThemePreference;
+  /** Default language for guest-facing invitation pages. */
+  language: AccountLanguage;
+  /** Notification choices made by the account holder. */
+  notifications: NotificationPreferences;
 }
 
 export interface PersistedState {
@@ -366,6 +447,8 @@ export interface PersistedState {
   customCategories: Category[];
   /** Renamed / re-described base categories, keyed by id. */
   categoryOverrides: Record<string, { name?: string; description?: string }>;
+  /** Designs saved by the host as reusable templates. */
+  customTemplates?: Template[];
 }
 
 export type ValidationErrors = Partial<Record<keyof InvitationContent | 'title', string>>;

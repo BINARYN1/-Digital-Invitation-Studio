@@ -1,10 +1,13 @@
+import { memo, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import type { Template } from '../lib/types';
-import { getCategory } from '../lib/templates/catalog';
+import { layoutMeta } from '../lib/templates/catalog';
 import { styleLine } from '../lib/templates/descriptor';
 import { styleLabel } from '../lib/templates/styles';
+import { previewOpening } from '../lib/templates/preview';
 import { isInteractiveTemplate } from '../lib/interactive';
 import { familyOfTemplate } from '../lib/templates/families';
+import { categoryName, useLanguage } from '../lib/i18n';
 import { TemplatePreview } from './invitation/TemplatePreview';
 import { Icon } from './Icon';
 
@@ -30,26 +33,38 @@ export function isNewTemplate(template: Template): boolean {
  * `TemplatePreview`), so what the visitor sees here is what opens when the
  * card is clicked.
  */
-export function TemplateCard({
+export const TemplateCard = memo(function TemplateCard({
   template,
   favorite = false,
   onToggleFavorite,
   onUse,
 }: TemplateCardProps) {
-  const category = getCategory(template.category);
+  const { language, tr } = useLanguage();
+  const category = categoryName(language, template.category);
   const href = `/shablon/${template.id}`;
   const interactive = isInteractiveTemplate(template);
   const family = familyOfTemplate(template.id);
   const isNew = isNewTemplate(template);
+  const opening = useMemo(() => previewOpening(template), [template]);
+  const layoutName = layoutMeta(template.layout).name;
 
   return (
     <article className="tcard tcard--p5">
       <div className="tcard__canvas">
-        <Link className="tcard__preview" to={href} aria-label={`${template.name} — to'liq ko'rish`}>
-          <TemplatePreview template={template} />
+        <Link
+          className="tcard__preview"
+          to={href}
+          aria-label={`${template.name} — ${tr('cardFullView').toLowerCase()}`}
+        >
+          <TemplatePreview template={template} showOpening={false} />
           <span className="tcard__hover">
-            <Icon name="external" size={14} />
-            To&apos;liq ko&apos;rish
+            <span className="tcard__hover-title">
+              <Icon name="external" size={14} />
+              {tr('cardFullView')}
+            </span>
+            <span className="tcard__hover-meta">
+              {layoutName} · {opening.label}
+            </span>
           </span>
         </Link>
       </div>
@@ -58,33 +73,31 @@ export function TemplateCard({
           {template.featured ? (
             <span className="tcard__flag tcard__flag--gold">
               <Icon name="sparkles" size={12} />
-              Tanlangan
+              {tr('cardFeatured')}
             </span>
           ) : null}
-          {isNew ? <span className="tcard__flag tcard__flag--new">Yangi</span> : null}
+          {isNew ? <span className="tcard__flag tcard__flag--new">{tr('cardNew')}</span> : null}
           {family ? (
             <span className="tcard__flag">
               <Icon name="play" size={12} />
-              Video
+              {tr('cardVideo')}
             </span>
           ) : null}
-          {!family && template.threeD !== 'none' ? (
-            <span className="tcard__flag">
-              <Icon name="book" size={12} />
-              {template.threeD === 'book' ? '3D kitob' : '3D konvert'}
-            </span>
-          ) : null}
-          {interactive && template.threeD === 'none' ? (
+          <span className={`tcard__flag tcard__flag--opening${opening.threeD ? ' is-3d' : ''}`}>
+            <Icon name={opening.icon} size={12} />
+            {opening.label}
+          </span>
+          {interactive && opening.kind === 'plain' ? (
             <span className="tcard__flag">
               <Icon name="sparkles" size={12} />
-              Interaktiv
+              {tr('cardInteractive')}
             </span>
           ) : null}
           {onToggleFavorite ? (
             <button
               type="button"
               className={`tcard__fav${favorite ? ' is-active' : ''}`}
-              aria-label={favorite ? 'Sevimlilardan olib tashlash' : "Sevimlilarga qo'shish"}
+              aria-label={favorite ? tr('cardRemoveFav') : tr('cardAddFav')}
               aria-pressed={favorite}
               onClick={() => onToggleFavorite(template)}
             >
@@ -95,7 +108,7 @@ export function TemplateCard({
 
       <div className="tcard__meta">
         <span className="tcard__cat">
-          {category.name}
+          {category}
           <span className="tcard__dot" aria-hidden="true">
             ·
           </span>
@@ -109,16 +122,16 @@ export function TemplateCard({
 
       <div className="tcard__actions">
         <Link to={href} className="btn btn--secondary btn--sm tcard__btn">
-          Ko&apos;rish
+          {tr('commonView')}
         </Link>
         <button
           type="button"
           className="btn btn--sm tcard__btn tcard__btn--use"
           onClick={() => onUse(template)}
         >
-          Shu shablondan foydalanish
+          {tr('cardUse')}
         </button>
       </div>
     </article>
   );
-}
+});

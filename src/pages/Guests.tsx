@@ -1,20 +1,37 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStudio } from '../state/StudioContext';
 import { Seo } from '../components/Seo';
 import { Icon } from '../components/Icon';
 import { Modal } from '../components/Modal';
 import { useCopy } from '../hooks/useCopy';
-import { guestInvitationUrl, publicInvitationUrl, qrDataUrl, downloadDataUrl } from '../lib/qr';
-import { formatLongDate, relativeTime } from '../lib/format';
+import {
+  downloadDataUrl,
+  qrDataUrl,
+  safeGuestInvitationUrl,
+  safePublicInvitationUrl,
+} from '../lib/qr';
+import { formatClock, formatLongDate, relativeTime } from '../lib/format';
+import { fill, useLanguage } from '../lib/i18n';
 import { ViewsPanel } from '../components/analytics/ViewsPanel';
 import type { Guest } from '../lib/types';
 
 export function GuestsPage() {
+  const { language, tr } = useLanguage();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { findInvitation, addGuest, removeGuest, setGuestCheckIn } = useStudio();
+  const {
+    findInvitation,
+    addGuest,
+    removeGuest,
+    setGuestCheckIn,
+    account,
+    cloudReady,
+    syncRecords,
+    recordSync,
+  } = useStudio();
   const invitation = id ? findInvitation(id) : undefined;
+  const sync = id ? recordSync[id] : undefined;
 
   const [name, setName] = useState('');
   const [group, setGroup] = useState('');
@@ -22,11 +39,20 @@ export function GuestsPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [qrGuest, setQrGuest] = useState<Guest | null>(null);
   const [qr, setQr] = useState<string | null>(null);
+  const [qrError, setQrError] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [codeMessage, setCodeMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(
     null,
   );
-  const { copy, copied } = useCopy();
+  const { copy, copied, failed } = useCopy();
+
+  const remoteId = invitation?.remoteId;
+  // Real answers and visits live on the server for a published invitation;
+  // read them once when the page opens so nothing here is a local guess.
+  useEffect(() => {
+    if (!id || !remoteId || !cloudReady || !account) return;
+    void syncRecords(id);
+  }, [id, remoteId, cloudReady, account?.id, syncRecords]);
 
   const stats = useMemo(() => {
     if (!invitation) return null;
@@ -59,11 +85,18 @@ export function GuestsPage() {
   if (!invitation || !stats) {
     return (
       <div className="page page-head">
-        <Seo title="Loyiha topilmadi" />
-        <h1 className="display display--md">Loyiha topilmadi</h1>
-        <Link to="/boshqaruv" className="btn btn--secondary btn--sm">
-          Loyihalarim
-        </Link>
+        <Seo title={`${tr('guestsNotFoundTitle')} — Taklifnoma Studio`} noindex />
+        <span className="eyebrow">{tr('guestsNotFoundEyebrow')}</span>
+        <h1 className="display display--md">{tr('guestsNotFoundTitle')}</h1>
+        <p className="lede">{tr('guestsNotFoundText')}</p>
+        <div className="notfound__actions" style={{ justifyContent: 'flex-start' }}>
+          <Link to="/boshqaruv" className="btn">
+            {tr('guestsBackProjects')}
+          </Link>
+          <Link to="/shablonlar" className="btn btn--secondary">
+            {tr('navTemplates')}
+          </Link>
+        </div>
       </div>
     );
   }
@@ -72,11 +105,11 @@ export function GuestsPage() {
     event.preventDefault();
     const trimmed = name.trim();
     if (trimmed.length < 2) {
-      setFormError('Mehmon ismini kiriting (kamida 2 harf).');
+      setFormError(tr('guestsNameError'));
       return;
     }
     if (invitation.guests.some((guest) => guest.name.toLowerCase() === trimmed.toLowerCase())) {
-      setFormError('Bu ism ro`yxatda bor.');
+      setFormError(tr('guestsNameDuplicate'));
       return;
     }
     addGuest(invitation.id, { name: trimmed, group: group.trim(), seats });
@@ -91,7 +124,7 @@ export function GuestsPage() {
     event.preventDefault();
     const raw = code.trim();
     if (raw.length < 4) {
-      setCodeMessage({ tone: 'error', text: 'Kamida 4 belgi kiriting — QR kodi oxiri yoki havola.' });
+      setCodeMessage({ tone: 'error', text: tr('guestsCodeShort') });
       return;
     }
     const cleaned = (raw.split('/g/')[1] ?? raw).replace(/[^a-z0-9]/gi, '').toUpperCase();
@@ -104,22 +137,38 @@ export function GuestsPage() {
       return;
     }
     if (guest.checkedInAt) {
-      setCodeMessage({ tone: 'error', text: `${guest.name} allaqachon kirgan deb belgilangan.` });
+      setCodeMessage({ tone: 'error', text: fill(tr('guestsCodeAlready'), { name: guest.name }) });
       return;
     }
     setGuestCheckIn(invitation.id, guest.id, true);
     setCode('');
-    setCodeMessage({ tone: 'ok', text: `${guest.name} kirdi deb belgilandi.` });
+    setCodeMessage({ tone: 'ok', text: fill(tr('guestsCodeChecked'), { name: guest.name }) });
   };
+
+  const isPublished = invitation.status === 'published';
+  const publicUrl = isPublished ? safePublicInvitationUrl(invitation.slug) : null;
+  const activeGuestUrl =
+    qrGuest && isPublished ? safeGuestInvitationUrl(invitation.slug, qrGuest.token) : null;
 
   const openQr = async (guest: Guest) => {
     setQrGuest(guest);
     setQr(null);
+    setQrError(null);
+    if (!isPublished) {
+      setQrError('Taklifnoma nashr etilmagan. Shaxsiy havola va QR nashrdan keyin ishlaydi.');
+      return;
+    }
+    const url = safeGuestInvitationUrl(invitation.slug, guest.token);
+    if (!url) {
+      setQrError('Havola manzili noto\'g\'ri. QR kod yaratilmadi.');
+      return;
+    }
     try {
-      const value = await qrDataUrl(guestInvitationUrl(invitation.slug, guest.token), 360);
+      const value = await qrDataUrl(url, 512);
       setQr(value);
     } catch {
       setQr(null);
+      setQrError('QR kod yaratilmadi. Qayta urinib ko\'ring.');
     }
   };
 
@@ -134,8 +183,8 @@ export function GuestsPage() {
           guest.seats,
           rsvp?.answer ?? 'javob yo\'q',
           rsvp?.seats ?? '',
-          rsvp ? new Date(rsvp.createdAt).toLocaleString('uz-UZ') : '',
-          guest.checkedInAt ? new Date(guest.checkedInAt).toLocaleString('uz-UZ') : '',
+          rsvp ? formatClock(rsvp.createdAt, language) : '',
+          guest.checkedInAt ? formatClock(guest.checkedInAt, language) : '',
         ].join(',');
       })
       .join('\n');
@@ -157,33 +206,62 @@ export function GuestsPage() {
 
   return (
     <>
-      <Seo title={`Mehmonlar — ${invitation.title}`} />
+      <Seo title={fill(tr('guestsSeo'), { title: invitation.title })} noindex />
 
       <header className="page page-head page-head--row">
         <div>
           <Link to="/boshqaruv" className="back-link">
             <Icon name="arrow-left" size={14} />
-            Loyihalarim
+            {tr('guestsBackProjects')}
           </Link>
-          <span className="eyebrow">Mehmonlar boshqaruvi</span>
+          <span className="eyebrow">{tr("guestsNotFoundEyebrow")}</span>
           <h1 className="display display--lg">{invitation.title}</h1>
           <p className="lede">
-            {formatLongDate(invitation.content.dateISO)} · {invitation.content.venue}
+            {formatLongDate(invitation.content.dateISO, language)} · {invitation.content.venue}
           </p>
+          {cloudReady && invitation.remoteId && account ? (
+            <p className="small" role="status">
+              {sync?.busy
+                ? tr('guestsSyncLoading')
+                : sync?.error
+                  ? fill(tr('guestsSyncError'), { error: sync.error })
+                  : sync?.at
+                    ? fill(tr('guestsSyncOk'), { time: relativeTime(sync.at, language) })
+                    : tr('guestsSyncNever')}
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => void syncRecords(invitation.id)}
+                disabled={sync?.busy}
+              >
+                {tr('commonRefresh')}
+              </button>
+            </p>
+          ) : (
+            <p className="small">
+              {invitation.remoteId
+                ? tr('guestsSyncSignIn')
+                : tr('guestsSyncLocalOnly')}
+            </p>
+          )}
         </div>
         <div className="head-actions">
           <Link to={`/editor/${invitation.id}`} className="btn btn--secondary btn--sm">
             <Icon name="edit" size={14} />
-            Tahrirlash
+            {tr('guestsEdit')}
           </Link>
           <a
-            href={`/i/${invitation.slug}`}
+            href={
+              invitation.status === 'published'
+                ? `/i/${encodeURIComponent(invitation.slug)}`
+                : `/i/${encodeURIComponent(invitation.slug)}?preview=1`
+            }
             target="_blank"
             rel="noreferrer"
             className="btn btn--secondary btn--sm"
           >
             <Icon name="eye" size={14} />
-            Taklifnoma
+            {tr('guestsInvitation')}
           </a>
           <button type="button" className="btn btn--sm" onClick={exportCsv}>
             <Icon name="download" size={14} />
@@ -225,7 +303,15 @@ export function GuestsPage() {
           </div>
         </div>
 
-        <ViewsPanel views={invitation.views} guestNames={guestNames} rsvps={invitation.rsvps} />
+        <ViewsPanel
+          views={invitation.views}
+          guestNames={guestNames}
+          rsvps={invitation.rsvps}
+          loading={sync?.busy ?? false}
+          error={sync?.error ?? null}
+          syncedAt={sync?.at ?? null}
+          viewsCapped={sync?.viewsCapped ?? false}
+        />
 
         <div className="guests-layout">
           <section className="panel">
@@ -248,6 +334,8 @@ export function GuestsPage() {
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     placeholder="Mehmon ismi"
+                    aria-invalid={formError ? true : undefined}
+                    aria-describedby={formError ? 'guest-form-error' : undefined}
                   />
                 </div>
                 <div className="field">
@@ -281,7 +369,11 @@ export function GuestsPage() {
                   Qo&apos;shish
                 </button>
               </div>
-              {formError ? <p className="field__error">{formError}</p> : null}
+              {formError ? (
+                <p className="field__error" id="guest-form-error" role="alert">
+                  {formError}
+                </p>
+              ) : null}
             </form>
 
             {invitation.guests.length === 0 ? (
@@ -370,15 +462,18 @@ export function GuestsPage() {
                               <button
                                 type="button"
                                 className="btn btn--ghost btn--sm"
-                                onClick={() =>
-                                  copy(
-                                    guestInvitationUrl(invitation.slug, guest.token),
-                                    guest.id,
-                                  )
-                                }
+                                disabled={!isPublished || !safeGuestInvitationUrl(invitation.slug, guest.token)}
+                                onClick={() => {
+                                  const url = safeGuestInvitationUrl(invitation.slug, guest.token);
+                                  if (url) void copy(url, guest.id);
+                                }}
                               >
                                 <Icon name="copy" size={13} />
-                                {copied === guest.id ? 'Nusxalandi' : 'Nusxa'}
+                                {copied === guest.id
+                                  ? 'Nusxalandi'
+                                  : failed === guest.id
+                                    ? 'Xato'
+                                    : 'Nusxa'}
                               </button>
                               <button
                                 type="button"
@@ -420,6 +515,9 @@ export function GuestsPage() {
                   QR kodni skanerlab, oxirgi belgilarini kiriting yoki havolani qo&apos;yib
                   yuboring — mehmon kirgan deb belgilanadi.
                 </p>
+                <p className="field__hint">
+                  Kirish belgilari shu brauzerda saqlanadi va CSV faylga tushadi.
+                </p>
                 <form className="checkin-form" onSubmit={handleCodeCheckIn}>
                   <input
                     className="input"
@@ -436,7 +534,10 @@ export function GuestsPage() {
                   </button>
                 </form>
                 {codeMessage ? (
-                  <p className={`checkin-msg checkin-msg--${codeMessage.tone}`} role="status">
+                  <p
+                    className={`checkin-msg checkin-msg--${codeMessage.tone}`}
+                    role={codeMessage.tone === 'error' ? 'alert' : 'status'}
+                  >
                     {codeMessage.text}
                   </p>
                 ) : null}
@@ -529,18 +630,29 @@ export function GuestsPage() {
                 </p>
                 <input
                   className="input"
+                  aria-label="Ommaviy havola"
                   readOnly
-                  value={publicInvitationUrl(invitation.slug)}
+                  value={publicUrl ?? ''}
                   onFocus={(event) => event.currentTarget.select()}
                 />
+                {!publicUrl ? (
+                  <p className="field__hint">
+                    Havola faqat nashr etilgandan keyin ochiladi. Hozir loyiha qoralama holatida.
+                  </p>
+                ) : null}
                 <button
                   type="button"
                   className="btn btn--secondary btn--sm"
                   style={{ marginTop: 10 }}
-                  onClick={() => copy(publicInvitationUrl(invitation.slug), 'public')}
+                  disabled={!publicUrl}
+                  onClick={() => void copy(publicUrl ?? '', 'public')}
                 >
                   <Icon name="copy" size={13} />
-                  {copied === 'public' ? 'Nusxalandi' : 'Nusxalash'}
+                  {copied === 'public'
+                    ? 'Nusxalandi'
+                    : failed === 'public'
+                      ? 'Nusxalanmadi'
+                      : 'Nusxalash'}
                 </button>
                 <Link
                   to={`/editor/${invitation.id}`}
@@ -567,18 +679,27 @@ export function GuestsPage() {
               <button
                 type="button"
                 className="btn btn--secondary"
-                onClick={() => {
-                  void copy(guestInvitationUrl(invitation.slug, qrGuest.token), 'qr-guest');
-                }}
+                disabled={!activeGuestUrl}
+                onClick={() => void copy(activeGuestUrl ?? '', 'qr-guest')}
               >
                 <Icon name="copy" size={14} />
-                {copied === 'qr-guest' ? 'Nusxalandi' : 'Havolani nusxalash'}
+                {copied === 'qr-guest'
+                  ? 'Nusxalandi'
+                  : failed === 'qr-guest'
+                    ? 'Nusxalanmadi'
+                    : 'Havolani nusxalash'}
               </button>
               {qr ? (
                 <button
                   type="button"
                   className="btn"
-                  onClick={() => downloadDataUrl(qr, `${invitation.slug}-${qrGuest.name}.png`)}
+                  onClick={() => {
+                    try {
+                      downloadDataUrl(qr, `${invitation.slug}-${qrGuest.name}.png`);
+                    } catch {
+                      setQrError('QR kod yaratilmadi. Qayta urinib ko\'ring.');
+                    }
+                  }}
                 >
                   <Icon name="download" size={14} />
                   QR yuklab olish
@@ -592,16 +713,26 @@ export function GuestsPage() {
           <div className="qr-panel">
             {qr ? (
               <img src={qr} alt={`${qrGuest.name} uchun QR kod`} />
+            ) : qrError ? (
+              <p className="field__error" role="alert">
+                {qrError}
+              </p>
             ) : (
               <div className="qr-panel__loading">
                 <span className="spinner" /> QR tayyorlanmoqda…
               </div>
             )}
+            {!invitation.remoteId ? (
+              <p className="small">
+                Diqqat: bu loyiha serverga yuborilmagan. Shaxsiy havola faqat shu qurilmada
+                ochiladi — boshqa telefonda ishlashi uchun loyihani nashr eting.
+              </p>
+            ) : null}
             <p className="small">
               Bu havola faqat {qrGuest.name} uchun. Ochilganda tashrif shu mehmonga bog&apos;lanadi va
               RSVP formasi uning nomi bilan to&apos;ldiriladi.
             </p>
-            <code className="qr-panel__url">{guestInvitationUrl(invitation.slug, qrGuest.token)}</code>
+            <code className="qr-panel__url">{activeGuestUrl ?? ''}</code>
           </div>
         ) : null}
       </Modal>

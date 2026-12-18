@@ -1,0 +1,222 @@
+/* =========================================================
+   Error states, global system notices
+   ========================================================= */
+
+.error-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: clamp(24px, 5vw, 64px) 20px;
+}
+
+.error-state--full {
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.error-state--page {
+  min-height: 52vh;
+}
+
+.error-state--section {
+  min-height: 220px;
+  padding: 24px 0;
+}
+
+.error-state--compact {
+  padding: 10px;
+  min-height: 0;
+}
+
+.error-state__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 480px;
+  text-align: center;
+  padding: 28px 26px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.error-state--compact .error-state__card {
+  padding: 14px;
+  gap: 6px;
+  border-style: dashed;
+}
+
+.error-state--compact .monogram-lg {
+  display: none;
+}
+
+.error-state__text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.error-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ---------- Global system notices ---------- */
+
+.sys-notices {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(560px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.sys-notice {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+  box-shadow: 0 18px 38px -24px rgba(22, 19, 15, 0.55);
+  animation: sysNoticeIn 220ms cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+.sys-notice > svg {
+  flex-shrink: 0;
+}
+
+.sys-notice--offline {
+  background: #f6ecd9;
+  border-color: rgba(95, 69, 44, 0.28);
+  color: #5f452c;
+}
+
+.sys-notice--ok {
+  background: #e7f1e8;
+  border-color: rgba(48, 99, 63, 0.25);
+  color: #2f5f3d;
+}
+
+.sys-notice--error {
+  background: #f8e9e5;
+  border-color: rgba(143, 59, 43, 0.28);
+  color: #7f3728;
+}
+
+.sys-notice__close {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sys-notice__close:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+@keyframes sysNoticeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- PWA install, update and offline sync notices ---------- */
+
+.pwa-notices {
+  position: fixed;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 310;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(480px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.pwa-notices .sys-notice {
+  pointer-events: auto;
+  flex-wrap: wrap;
+}
+
+.pwa-notice__text {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.pwa-notice__action {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.sys-notice--update {
+  background: #f3efe2;
+  border-color: rgba(140, 109, 22, 0.3);
+  color: #4f3f16;
+}
+
+.sys-notice--install {
+  background: #fffdf8;
+  border-color: rgba(20, 18, 15, 0.16);
+  color: #2b261f;
+}
+
+.sys-notice--pending {
+  background: #f1efe9;
+  border-color: rgba(20, 18, 15, 0.16);
+  color: #4b443a;
+}
+
+@media (max-width: 640px) {
+  .sys-notices {
+    top: auto;
+    bottom: 12px;
+  }
+
+  .pwa-notices {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .error-state__card {
+    padding: 22px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sys-notice {
+    animation: none;
+  }
+}

@@ -1,22 +1,57 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Icon } from './Icon';
+import { ErrorBoundary } from './ErrorBoundary';
 import { useStudio } from '../state/StudioContext';
+import { LANGUAGES, useLanguage, type Language } from '../lib/i18n';
 
-const NAV_ITEMS: { to: string; label: string; anchor?: boolean }[] = [
-  { to: '/shablonlar', label: 'Shablonlar' },
-  { to: '/#kategoriyalar', label: 'Kategoriyalar', anchor: true },
-  { to: '/#qanday', label: 'Qanday ishlaydi', anchor: true },
-  { to: '/boshqaruv', label: 'Loyihalarim' },
-];
+function useNavItems() {
+  const { tr } = useLanguage();
+  return [
+    { to: '/shablonlar', label: tr('navTemplates') },
+    { to: '/#kategoriyalar', label: tr('navCategories'), anchor: true },
+    { to: '/#qanday', label: tr('navHow'), anchor: true },
+    { to: '/boshqaruv', label: tr('navProjects') },
+  ];
+}
+
+function LanguageSelect({ className = '' }: { className?: string }) {
+  const { language, setLanguage, tr } = useLanguage();
+  return (
+    <label className={`nav__lang${className ? ` ${className}` : ''}`}>
+      <span className="visually-hidden">{tr('langLabel')}</span>
+      <select
+        className="select"
+        value={language}
+        onChange={(event) => setLanguage(event.target.value as Language)}
+        aria-label={tr('langLabel')}
+        title={tr('langLabel')}
+      >
+        {LANGUAGES.map((item) => (
+          <option key={item.code} value={item.code}>
+            {item.short}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 function Nav() {
   const [open, setOpen] = useState(false);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const { account } = useStudio();
+  const { tr } = useLanguage();
+  const navItems = useNavItems();
 
-  useEffect(() => setOpen(false), [location.pathname]);
+  // Close after every navigation, including hash links on the same page.
+  useEffect(
+    () => setOpen(false),
+    [location.pathname, location.search, location.hash, location.key],
+  );
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -25,22 +60,70 @@ function Nav() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Escape closes the menu; Tab stays inside it; resizing to desktop closes it.
+  useEffect(() => {
+    if (!open) return;
+    const focusables = () => {
+      const nodes = menuRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled])',
+      );
+      return nodes ? Array.from(nodes) : [];
+    };
+    focusables()[0]?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        burgerRef.current?.focus();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusables();
+      const burger = burgerRef.current;
+      const order = burger ? [burger, ...items] : items;
+      if (order.length === 0) return;
+      const first = order[0];
+      const last = order[order.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !order.includes(active as HTMLElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    const onResize = () => {
+      if (window.innerWidth > 860) setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  const closeMenu = () => setOpen(false);
+
   return (
     <header className={`nav${scrolled ? ' is-scrolled' : ''}`}>
       <div className="nav__inner page">
-        <Link to="/" className="brand" aria-label="Taklifnoma Studio — bosh sahifa">
+        <Link to="/" className="brand" aria-label={tr('navBrandHome')}>
           <span className="brand__mark">TS</span>
           <span className="brand__name">
             Taklifnoma<em>Studio</em>
           </span>
         </Link>
 
-        <nav className="nav__links" aria-label="Asosiy navigatsiya">
-          {NAV_ITEMS.map((item) =>
-            item.anchor ? (
-              <a key={item.to} href={item.to} className="nav__link">
+        <nav className="nav__links" aria-label={tr('navMain')}>
+          {navItems.map((item) =>
+            'anchor' in item && item.anchor ? (
+              <Link key={item.to} to={item.to} className="nav__link">
                 {item.label}
-              </a>
+              </Link>
             ) : (
               <NavLink
                 key={item.to}
@@ -54,25 +137,33 @@ function Nav() {
         </nav>
 
         <div className="nav__actions">
+          <LanguageSelect />
           <Link
             to="/kirish"
             className="icon-btn nav__settings"
-            aria-label={account ? `Hisob: ${account.email}` : 'Hisobga kirish'}
-            title={account ? account.email : 'Hisobga kirish'}
+            aria-label={account ? `${tr('navAccount')}: ${account.email}` : tr('navSignIn')}
+            title={account ? account.email : tr('navSignIn')}
           >
             <Icon name="users" size={17} />
           </Link>
-          <Link to="/sozlamalar" className="icon-btn nav__settings" aria-label="Sozlamalar">
+          <Link
+            to="/sozlamalar"
+            className="icon-btn nav__settings"
+            aria-label={tr('navSettings')}
+            title={tr('navSettings')}
+          >
             <Icon name="settings" size={17} />
           </Link>
           <Link to="/shablonlar" className="btn btn--sm nav__cta">
-            Taklifnoma yaratish
+            {tr('navCreate')}
           </Link>
           <button
+            ref={burgerRef}
             type="button"
             className="icon-btn nav__burger"
-            aria-label="Menyu"
+            aria-label={open ? tr('navCloseMenu') : tr('navMenu')}
             aria-expanded={open}
+            aria-controls="mobile-menu"
             onClick={() => setOpen((value) => !value)}
           >
             <Icon name={open ? 'close' : 'list'} size={19} />
@@ -81,47 +172,64 @@ function Nav() {
       </div>
 
       {open ? (
-        <div className="nav__mobile">
-          <div className="page nav__mobile-inner">
-            {NAV_ITEMS.map((item) =>
-              item.anchor ? (
-                <a key={item.to} href={item.to} className="nav__mobile-link">
-                  {item.label}
-                  <Icon name="chevron-right" size={16} />
-                </a>
-              ) : (
-                <Link key={item.to} to={item.to} className="nav__mobile-link">
+        <>
+          <button
+            type="button"
+            className="nav__scrim"
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={closeMenu}
+          />
+          <div
+            id="mobile-menu"
+            ref={menuRef}
+            className="nav__mobile"
+            role="dialog"
+            aria-modal="true"
+            aria-label={tr('navMobile')}
+          >
+            <nav className="page nav__mobile-inner" aria-label={tr('navMobile')}>
+              <Link to="/" className="nav__mobile-link" onClick={closeMenu}>
+                {tr('navHome')}
+                <Icon name="chevron-right" size={16} />
+              </Link>
+              {navItems.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="nav__mobile-link"
+                  onClick={closeMenu}
+                >
                   {item.label}
                   <Icon name="chevron-right" size={16} />
                 </Link>
-              ),
-            )}
-            <Link to="/sozlamalar" className="nav__mobile-link">
-              Sozlamalar
-              <Icon name="chevron-right" size={16} />
-            </Link>
+              ))}
+              <Link to="/sozlamalar" className="nav__mobile-link" onClick={closeMenu}>
+                {tr('navSettings')}
+                <Icon name="chevron-right" size={16} />
+              </Link>
+              <Link to="/kirish" className="nav__mobile-link" onClick={closeMenu}>
+                {account ? `${tr('navAccount')} · ${account.email}` : tr('navSignIn')}
+                <Icon name="chevron-right" size={16} />
+              </Link>
+              <Link
+                to="/shablonlar"
+                className="btn btn--sm nav__mobile-cta"
+                onClick={closeMenu}
+              >
+                {tr('navCreate')}
+              </Link>
+              <LanguageSelect />
+            </nav>
           </div>
-        </div>
+        </>
       ) : null}
     </header>
   );
 }
 
-function StorageNotice() {
-  const { storageError, dismissStorageError } = useStudio();
-  if (!storageError) return null;
-  return (
-    <div className="notice" role="alert">
-      <Icon name="alert" size={16} />
-      <span>{storageError.message}</span>
-      <button type="button" className="notice__close" onClick={dismissStorageError} aria-label="Yopish">
-        <Icon name="close" size={15} />
-      </button>
-    </div>
-  );
-}
-
 function Footer() {
+  const { tr } = useLanguage();
   return (
     <footer className="footer">
       <div className="page footer__inner">
@@ -131,44 +239,33 @@ function Footer() {
             Taklifnoma
             <em>Studio</em>
           </p>
-          <p className="footer__text">
-            O&apos;zbekistondagi tantanalar uchun nafis raqamli taklifnomalar: shablon, vizual
-            muharrir, 3D ochilish va mehmonlar bilan ishlash.
-          </p>
+          <p className="footer__text">{tr('footerText')}</p>
         </div>
 
         <div className="footer__col">
-          <span className="footer__label">Mahsulot</span>
-          <Link to="/shablonlar">Shablonlar</Link>
-          <Link to="/boshqaruv">Loyihalarim</Link>
-          <Link to="/sozlamalar">Sozlamalar</Link>
+          <span className="footer__label">{tr('footerProduct')}</span>
+          <Link to="/shablonlar">{tr('navTemplates')}</Link>
+          <Link to="/boshqaruv">{tr('navProjects')}</Link>
+          <Link to="/sozlamalar">{tr('navSettings')}</Link>
         </div>
         <div className="footer__col">
-          <span className="footer__label">Platforma</span>
-          <Link to="/admin">Boshqaruv paneli</Link>
-          <Link to="/shablonlar">3D namunalar</Link>
-          <Link to="/sozlamalar">Hujjatlar va sozlash</Link>
+          <span className="footer__label">{tr('footerPlatform')}</span>
+          <Link to="/admin">{tr('footerAdmin')}</Link>
+          <Link to="/shablonlar?3d=1">{tr('footer3d')}</Link>
+          <Link to="/sozlamalar">{tr('footerSettingsExport')}</Link>
         </div>
         <div className="footer__col">
-          <span className="footer__label">Aloqa</span>
-          <span className="footer__muted">Toshkent, O&apos;zbekiston</span>
+          <span className="footer__label">{tr('footerContact')}</span>
+          <span className="footer__muted">{tr('footerLocation')}</span>
           <span className="footer__muted">hello@taklifnoma.studio</span>
         </div>
       </div>
       <div className="page footer__base">
         <span>© {new Date().getFullYear()} Taklifnoma Studio</span>
-        <span>Raqamli taklifnomalar studiyasi</span>
+        <span>{tr('footerBase')}</span>
       </div>
     </footer>
   );
-}
-
-function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [pathname]);
-  return null;
 }
 
 /** Hairline reading progress; updates a transform directly, never React state. */
@@ -209,14 +306,37 @@ function ScrollProgress() {
 }
 
 export function SiteLayout() {
+  const { pathname } = useLocation();
+  const { language } = useLanguage();
+  const mainRef = useRef<HTMLElement>(null);
+  const firstRoute = useRef(true);
+  useEffect(() => {
+    if (firstRoute.current) {
+      firstRoute.current = false;
+      return;
+    }
+    mainRef.current?.focus({ preventScroll: true });
+  }, [pathname]);
+  const skipLabel =
+    language === 'ru'
+      ? 'Перейти к основному содержанию'
+      : language === 'en'
+        ? 'Skip to main content'
+        : 'Asosiy mazmunga o‘tish';
   return (
     <div className="app">
-      <ScrollToTop />
+      <a className="skip-link" href="#main-content">
+        {skipLabel}
+      </a>
       <ScrollProgress />
       <Nav />
-      <StorageNotice />
-      <main className="app__main">
-        <Outlet />
+      <main id="main-content" ref={mainRef} className="app__main" tabIndex={-1}>
+        <div className="route-view" key={pathname}>
+          {/* If one page crashes, the header, navigation and footer stay usable. */}
+          <ErrorBoundary variant="page" context={`route:${pathname}`} resetKeys={[pathname]}>
+            <Outlet />
+          </ErrorBoundary>
+        </div>
       </main>
       <Footer />
     </div>

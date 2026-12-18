@@ -138,6 +138,18 @@
   color: var(--accent);
 }
 
+.mr__credit {
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.mr__spinner {
+  width: 15px;
+  height: 15px;
+  border-width: 1.5px;
+}
+
 .mr__title {
   display: inline-flex;
   align-items: center;

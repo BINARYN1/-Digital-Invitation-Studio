@@ -1,9 +1,12 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { reportError } from '../../lib/errors';
 
 interface BoundaryProps {
   children: ReactNode;
   fallback: ReactNode;
   onError?: () => void;
+  /** Short label for developer logs, for example `public-opener`. */
+  context?: string;
 }
 
 interface BoundaryState {
@@ -23,9 +26,11 @@ export class SceneBoundary extends Component<BoundaryProps, BoundaryState> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    if (import.meta.env.DEV) {
-      console.warn('3D sahna ishlamadi, 2D ko‘rinishga o‘tildi.', error, info.componentStack);
-    }
+    reportError(error, {
+      area: '3d',
+      action: this.props.context ?? 'scene-render',
+      componentStack: info.componentStack?.split('\n').slice(0, 8).join('\n') ?? '',
+    });
     this.props.onError?.();
   }
 

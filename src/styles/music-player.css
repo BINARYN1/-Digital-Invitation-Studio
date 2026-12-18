@@ -24,11 +24,10 @@
   background: var(--xp-surface, #171310);
   color: var(--xp-ink, #f7f1e6);
   box-shadow: 0 22px 50px -24px rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(10px);
 }
 
 .xp-music:not(.is-dark) .xp-music__panel {
-  background: color-mix(in srgb, var(--xp-surface, #fff) 92%, transparent);
+  background: var(--xp-surface, #fff);
 }
 
 .xp-music__head {
@@ -53,6 +52,15 @@
 .xp-music__mood {
   font-size: 11.5px;
   line-height: 1.5;
+  color: var(--xp-muted, rgba(255, 255, 255, 0.6));
+}
+
+.xp-music__meta {
+  margin-top: 3px;
+  font-family: var(--font-ui, inherit);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--xp-muted, rgba(255, 255, 255, 0.6));
 }
 
@@ -128,6 +136,76 @@
   font-size: 10.5px;
   line-height: 1.5;
   color: var(--xp-muted, rgba(255, 255, 255, 0.55));
+}
+
+.xp-music__spinner {
+  width: 14px;
+  height: 14px;
+  border-width: 1.5px;
+  color: inherit;
+}
+
+.xp-music__play:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.xp-music__error {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 2px solid #b4472f;
+  background: rgba(180, 71, 47, 0.12);
+  color: #d98a72;
+  font-size: 10.8px;
+  line-height: 1.5;
+}
+
+.xp-music__notice {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--xp-accent, #d4af6a);
+  background: color-mix(in srgb, var(--xp-accent, #d4af6a) 10%, transparent);
+  font-size: 10.8px;
+  line-height: 1.5;
+}
+
+.xp-music__rights {
+  margin: 0;
+  font-size: 9.5px;
+  line-height: 1.5;
+  color: var(--xp-muted, rgba(255, 255, 255, 0.55));
+}
+
+.xp-music__rights a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.xp-music__rights a:hover,
+.xp-music__rights a:focus-visible {
+  color: var(--xp-accent, #d4af6a);
+}
+
+@media (max-width: 640px) {
+  /* A finger needs a real target, not a 34px ring. */
+  .xp-music__play {
+    min-height: 44px;
+  }
+
+  .xp-music__mute {
+    width: 44px;
+    height: 44px;
+  }
+
+  .xp-music__volume input {
+    height: 32px;
+  }
+
+  .xp-music__panel {
+    max-height: min(72vh, 360px);
+    overflow-y: auto;
+  }
 }
 
 @media (max-width: 420px) {

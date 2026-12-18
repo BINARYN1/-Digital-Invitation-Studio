@@ -16,7 +16,7 @@ export function emptyState(): PersistedState {
     version: 1,
     invitations: [],
     favorites: [],
-    profile: { name: '', email: '', phone: '' },
+    profile: { name: '', email: '', phone: '', avatar: '' },
     settings: {
       studioName: 'Taklifnoma Studio',
       contactEmail: '',
@@ -24,10 +24,19 @@ export function emptyState(): PersistedState {
       musicDefaultOn: true,
       motion: 'system',
       quality: 'auto',
+      theme: 'system',
+      language: 'uz',
+      notifications: {
+        browser: false,
+        emailRsvp: true,
+        emailViews: false,
+        emailProduct: false,
+      },
     },
     archivedTemplates: [],
     customCategories: [],
     categoryOverrides: {},
+    customTemplates: [],
   };
 }
 
@@ -57,13 +66,21 @@ export function loadState(): { state: PersistedState; error: StorageError | null
     const parsed: unknown = JSON.parse(raw);
     if (!isRecord(parsed) || !Array.isArray(parsed.invitations)) throw new Error('shape');
     const base = emptyState();
+    const rawSettings = isRecord(parsed.settings) ? parsed.settings : {};
     return {
       state: {
         version: base.version,
         invitations: parsed.invitations as PersistedState['invitations'],
         favorites: Array.isArray(parsed.favorites) ? (parsed.favorites as string[]) : [],
         profile: { ...base.profile, ...(isRecord(parsed.profile) ? parsed.profile : {}) },
-        settings: { ...base.settings, ...(isRecord(parsed.settings) ? parsed.settings : {}) },
+        settings: {
+          ...base.settings,
+          ...rawSettings,
+          notifications: {
+            ...base.settings.notifications,
+            ...(isRecord(rawSettings.notifications) ? rawSettings.notifications : {}),
+          },
+        },
         archivedTemplates: Array.isArray(parsed.archivedTemplates)
           ? (parsed.archivedTemplates as string[])
           : [],
@@ -73,6 +90,9 @@ export function loadState(): { state: PersistedState; error: StorageError | null
         categoryOverrides: isRecord(parsed.categoryOverrides)
           ? (parsed.categoryOverrides as PersistedState['categoryOverrides'])
           : {},
+        customTemplates: Array.isArray(parsed.customTemplates)
+          ? (parsed.customTemplates as PersistedState['customTemplates'])
+          : [],
       },
       error: null,
     };

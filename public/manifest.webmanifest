@@ -1,0 +1,52 @@
+{
+  "id": "/",
+  "name": "Taklifnoma Studio — raqamli taklifnomalar",
+  "short_name": "Taklifnoma",
+  "description": "Taklifnoma Studio — tantanalar uchun nafis raqamli taklifnomalar: shablonlar, vizual muharrir, 3D ochilish va mehmonlar boshqaruvi.",
+  "lang": "uz",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f6f1e7",
+  "theme_color": "#14120f",
+  "categories": ["lifestyle", "design", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Shablonlar",
+      "short_name": "Shablonlar",
+      "description": "Tayyor taklifnoma shablonlarini ko‘rish",
+      "url": "/shablonlar",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Loyihalarim",
+      "short_name": "Loyihalar",
+      "description": "Taklifnoma loyihalarimni boshqarish",
+      "url": "/boshqaruv",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

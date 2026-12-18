@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { absoluteUrl, siteOrigin } from '../lib/site';
 
 interface SeoProps {
   title: string;
@@ -18,6 +19,39 @@ interface SeoProps {
 
 const MANAGED = 'data-seo';
 
+const OG_LOCALES: Record<string, string> = {
+  uz: 'uz_UZ',
+  ru: 'ru_RU',
+  en: 'en_US',
+};
+
+function clean(value: string): string {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+function clamp(value: string, max: number): string {
+  const text = clean(value);
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+function absoluteHttpUrl(value: string | undefined): string {
+  if (!value) return '';
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.startsWith('data:')) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/')) return absoluteUrl(trimmed);
+  return '';
+}
+
+function defaultCanonical(): string {
+  if (typeof window === 'undefined') return `${siteOrigin()}/`;
+  const { pathname, search, hash } = window.location;
+  const url = new URL(`${pathname}${search}${hash}`, siteOrigin());
+  url.search = '';
+  url.hash = '';
+  return url.toString();
+}
+
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
   let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
   if (!content) {
@@ -33,8 +67,11 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string): vo
   tag.setAttribute('content', content);
 }
 
-function upsertLink(rel: string, href: string): void {
-  let tag = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
+function upsertLink(rel: string, href: string, hreflang?: string): void {
+  const selector = hreflang
+    ? `link[rel="${rel}"][hreflang="${hreflang}"]`
+    : `link[rel="${rel}"]`;
+  let tag = document.head.querySelector<HTMLLinkElement>(selector);
   if (!href) {
     tag?.remove();
     return;
@@ -42,6 +79,7 @@ function upsertLink(rel: string, href: string): void {
   if (!tag) {
     tag = document.createElement('link');
     tag.rel = rel;
+    if (hreflang) tag.setAttribute('hreflang', hreflang);
     tag.setAttribute(MANAGED, '');
     document.head.appendChild(tag);
   }
@@ -63,35 +101,49 @@ export function Seo({
   locale = 'uz',
   jsonLd,
 }: SeoProps) {
+  const finalTitle = clamp(title, 80);
+  const finalDescription = description ? clamp(description, 180) : '';
+  const lang = locale.split('-')[0].toLowerCase();
+  const ogLocale = OG_LOCALES[lang] ?? 'uz_UZ';
+
   useEffect(() => {
-    document.title = title;
+    document.title = finalTitle;
+    if (document.documentElement.lang !== lang) {
+      document.documentElement.lang = lang;
+    }
 
-    const canonical = url ?? `${window.location.origin}${window.location.pathname}`;
-    const absoluteImage = image
-      ? image.startsWith('data:')
-        ? '' // data URLs cannot be used by social crawlers
-        : image.startsWith('http')
-          ? image
-          : `${window.location.origin}${image}`
-      : '';
+    const canonical = absoluteHttpUrl(url) || defaultCanonical();
+    const absoluteImage = absoluteHttpUrl(image);
 
-    if (description) upsertMeta('name', 'description', description);
+    if (finalDescription) upsertMeta('name', 'description', finalDescription);
     upsertLink('canonical', noindex ? '' : canonical);
-    upsertMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
+    upsertMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large');
 
-    upsertMeta('property', 'og:title', title);
-    upsertMeta('property', 'og:description', description ?? '');
+    upsertMeta('property', 'og:title', finalTitle);
+    upsertMeta('property', 'og:description', finalDescription);
     upsertMeta('property', 'og:type', type);
-    upsertMeta('property', 'og:url', canonical);
+    upsertMeta('property', 'og:url', noindex ? '' : canonical);
     upsertMeta('property', 'og:site_name', 'Taklifnoma Studio');
-    upsertMeta('property', 'og:locale', locale);
+    upsertMeta('property', 'og:locale', ogLocale);
+    for (const alt of ['uz_UZ', 'ru_RU', 'en_US']) {
+      if (alt !== ogLocale) upsertMeta('property', 'og:locale:alternate', alt);
+    }
     upsertMeta('property', 'og:image', absoluteImage);
+    upsertMeta('property', 'og:image:secure_url', absoluteImage);
+    upsertMeta('property', 'og:image:type', absoluteImage ? 'image/jpeg' : '');
+    upsertMeta('property', 'og:image:width', absoluteImage ? '1392' : '');
+    upsertMeta('property', 'og:image:height', absoluteImage ? '752' : '');
+    upsertMeta('property', 'og:image:alt', absoluteImage ? finalTitle : '');
 
     upsertMeta('name', 'twitter:card', absoluteImage ? 'summary_large_image' : 'summary');
-    upsertMeta('name', 'twitter:title', title);
-    upsertMeta('name', 'twitter:description', description ?? '');
+    upsertMeta('name', 'twitter:title', finalTitle);
+    upsertMeta('name', 'twitter:description', finalDescription);
     upsertMeta('name', 'twitter:image', absoluteImage);
-  }, [title, description, image, url, type, noindex, locale]);
+
+    for (const alt of ['uz', 'ru', 'en']) {
+      upsertLink('alternate', alt === lang ? '' : `${canonical}?lang=${alt}`, alt);
+    }
+  }, [finalTitle, finalDescription, image, url, type, noindex, lang, ogLocale]);
 
   useEffect(() => {
     const existing = document.head.querySelectorAll('script[data-seo-jsonld]');

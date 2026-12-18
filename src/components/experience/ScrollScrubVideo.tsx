@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../Icon';
+import { AppError, reportError } from '../../lib/errors';
+import { useLanguage } from '../../lib/i18n';
 import '../../styles/cinematic.css';
 import '../../styles/immersive.css';
 
@@ -54,6 +56,7 @@ export function ScrollScrubVideo({
   layout = 'full',
   copy,
 }: ScrollScrubVideoProps) {
+  const { tr } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const frameRef = useRef<number | null>(null);
@@ -64,6 +67,7 @@ export function ScrollScrubVideo({
   const [reduced, setReduced] = useState(false);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [limited, setLimited] = useState(false);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -87,10 +91,34 @@ export function ScrollScrubVideo({
     return () => motion.removeEventListener('change', sync);
   }, []);
 
+  // A phone on a slow or metered link should not fetch a film it cannot scrub
+  // smoothly. The poster stays; the copy is complete without the film.
+  useEffect(() => {
+    const connection = (
+      navigator as unknown as {
+        connection?: { saveData?: boolean; effectiveType?: string; addEventListener?: (t: string, f: () => void) => void; removeEventListener?: (t: string, f: () => void) => void };
+      }
+    ).connection;
+    if (!connection) return;
+    const sync = () =>
+      setLimited(
+        Boolean(connection.saveData) || /^(slow-2g|2g|3g)$/i.test(connection.effectiveType ?? ''),
+      );
+    sync();
+    connection.addEventListener?.('change', sync);
+    return () => connection.removeEventListener?.('change', sync);
+  }, []);
+
+  // A new rendition starts on a dark frame; hold the poster until its first
+  // frame is decoded.
+  useEffect(() => {
+    setReady(false);
+  }, [source]);
+
   useEffect(() => {
     const container = containerRef.current;
     const video = videoRef.current;
-    if (!container || !video || reduced) return;
+    if (!container || !video || reduced || limited) return;
 
     const apply = () => {
       frameRef.current = null;
@@ -125,7 +153,12 @@ export function ScrollScrubVideo({
       frameRef.current = window.requestAnimationFrame(apply);
     };
 
-    /** Single source of truth for progress: where the section sits on screen. */
+    /**
+     * Single source of truth for progress: where the section sits on screen.
+     * The seek runs on every frame, but React re-renders only when the visible
+     * value moves by 1% — the bar and the end hint are the only consumers.
+     */
+    let committed = progressRef.current;
     const measure = () => {
       const rect = container.getBoundingClientRect();
       const scrollable = rect.height - window.innerHeight;
@@ -133,7 +166,13 @@ export function ScrollScrubVideo({
       const next = scrollable > 0 ? Math.min(1, Math.max(0, travelled / scrollable)) : 0;
       if (Math.abs(next - progressRef.current) < 0.0005) return;
       progressRef.current = next;
-      setProgress(next);
+      if (
+        Math.abs(next - committed) >= 0.01 ||
+        (next > 0.985) !== (committed > 0.985)
+      ) {
+        committed = next;
+        setProgress(next);
+      }
       schedule();
     };
 
@@ -168,21 +207,26 @@ export function ScrollScrubVideo({
       video.removeEventListener('seeked', onSeeked);
       if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
     };
-  }, [reduced, source]);
+  }, [reduced, limited, source]);
 
   const handleMeta = () => {
-    setReady(true);
-    const video = videoRef.current;
-    if (video) video.pause();
+    // Metadata alone has no decoded frame; showing the film then flashes black.
+    // Pause here and wait for `loadeddata` before revealing it.
+    videoRef.current?.pause();
   };
 
-  const showVideo = !reduced && !failed;
+  const handleFrame = () => {
+    setReady(true);
+    videoRef.current?.pause();
+  };
+
+  const showVideo = !reduced && !failed && !limited;
 
   return (
     <section
       className={`cine${layout === 'split' ? ' cine--split' : ''}`}
       ref={containerRef}
-      aria-label="Cinematic kirish"
+      aria-label={tr('scrubAria')}
       data-ready={ready ? 'yes' : 'no'}
     >
       <div className="cine__stage">
@@ -192,6 +236,7 @@ export function ScrollScrubVideo({
             src={poster}
             alt=""
             decoding="async"
+            loading="eager"
             draggable={false}
           />
           {showVideo ? (
@@ -205,8 +250,20 @@ export function ScrollScrubVideo({
               preload="metadata"
               disablePictureInPicture
               onLoadedMetadata={handleMeta}
-              onCanPlay={handleMeta}
-              onError={() => setFailed(true)}
+              onLoadedData={handleFrame}
+              onCanPlay={handleFrame}
+              onError={() => {
+                reportError(
+                  new AppError('media', undefined, {
+                    userMessage: 'Video yuklanmadi.',
+                    technical: 'Scroll scrub video failed to load',
+                    retryable: false,
+                  }),
+                  { area: 'video', action: 'scroll-scrub' },
+                );
+                setFailed(true);
+                setReady(false);
+              }}
               aria-hidden="true"
             />
           ) : null}
@@ -234,9 +291,11 @@ export function ScrollScrubVideo({
           </div>
 
           {reduced ? (
-            <span className="cine__badge">Harakat kamaytirilgan · surat</span>
+            <span className="cine__badge">{tr('scrubBadgeReduced')}</span>
           ) : failed ? (
-            <span className="cine__badge">Video yuklanmadi · surat</span>
+            <span className="cine__badge">{tr('scrubBadgeError')}</span>
+          ) : limited ? (
+            <span className="cine__badge">{tr('scrubBadgeSaveData')}</span>
           ) : null}
         </div>
 
@@ -247,7 +306,7 @@ export function ScrollScrubVideo({
             <span className="cine__rule" aria-hidden="true" />
             <span className={`cine__hint${progress > 0.985 ? ' is-end' : ''}`}>
               <Icon name="arrow-down" size={13} />
-              {progress > 0.985 ? endHint : 'Suring — film boshlanadi'}
+              {progress > 0.985 ? endHint : tr('scrubScrollStart')}
             </span>
           </div>
         )}

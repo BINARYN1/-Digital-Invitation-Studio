@@ -8,7 +8,12 @@
    ========================================================================== */
 
 /* One page, no scroll until the invitation is readable. Scoped to the public
-   invitation so no other route is affected. */
+   invitation so no other route is affected. The gutter is reserved for the
+   whole sequence, so unlocking the page does not shift the layout sideways. */
+html[data-seq-phase] {
+  scrollbar-gutter: stable;
+}
+
 html[data-seq-phase]:not([data-seq-phase='read']) body {
   overflow: hidden;
   overscroll-behavior: none;
@@ -30,6 +35,60 @@ html[data-seq-phase='reveal'] .public__enter {
 html[data-seq-phase='read'] .public__enter {
   position: relative;
   z-index: 1;
+  will-change: auto;
+}
+
+/* The scene is already fully revealed at read; no clip can survive and cause a
+   one-frame flash when the page becomes scrollable again. */
+html[data-seq-phase='read'] .public__enter {
+  clip-path: none;
+}
+
+/* Skip control for the handoff and reveal acts, after the opener's own skip
+   button has stepped out of the picture. */
+.sequence-skip {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 90;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid rgba(244, 239, 230, 0.35);
+  border-radius: 0;
+  background: rgba(20, 18, 15, 0.78);
+  color: #f4efe6;
+  font: inherit;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+
+.sequence-skip:hover,
+.sequence-skip:focus-visible {
+  background: rgba(20, 18, 15, 0.86);
+  border-color: rgba(244, 239, 230, 0.8);
+  outline: none;
+}
+
+.sequence-skip:focus-visible {
+  box-shadow: 0 0 0 3px rgba(244, 239, 230, 0.95);
+}
+
+@media (max-width: 560px) {
+  .sequence-skip {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sequence-skip {
+    transition: none;
+  }
 }
 
 /* The film is the first thing inside the window; keep it above the 3D scene at

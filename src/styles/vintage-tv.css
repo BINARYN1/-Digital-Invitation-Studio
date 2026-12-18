@@ -139,8 +139,7 @@
   font-size: 15px;
   letter-spacing: 0.06em;
   color: var(--vtv-gold);
-  background: rgba(15, 9, 4, 0.4);
-  backdrop-filter: blur(4px);
+  background: rgba(15, 9, 4, 0.7);
 }
 
 .vtv__tools {

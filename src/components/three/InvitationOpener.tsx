@@ -76,7 +76,9 @@ export function InvitationOpener({
   const timer = useRef<number | null>(null);
   const finished = useRef(false);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
-  const isBook = invitation.threeD === 'book';
+  // The chosen opening is the single source of truth: a palette that opens as
+  // a book must render the book scene even if `threeD` is not set explicitly.
+  const isBook = openingKind === 'book';
 
   const staticMode = motionReduced || !webgl || failed || profile.fallback !== 'none';
   // A controlled scene is already running; the guest is watching, not waiting.
@@ -179,7 +181,7 @@ export function InvitationOpener({
     <div className="opener">
       <div
         className={`opener__scene${staticMode ? ' is-static' : ''}`}
-        aria-hidden="true"
+        aria-hidden={staticMode ? undefined : true}
         onPointerDown={staticMode ? undefined : onScenePointerDown}
         onPointerUp={staticMode ? undefined : onScenePointerUp}
       >
@@ -192,7 +194,7 @@ export function InvitationOpener({
                 <BookScene
                   invitation={invitation}
                   opened={opened}
-                  page={opened ? 1 : 0}
+                  progress={progress}
                   quality={profile}
                   onReady={() => setReady(true)}
                   onFail={fail}

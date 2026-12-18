@@ -501,7 +501,7 @@ function BotanicalArt({ W, H, plan }: ArtProps) {
         );
       })}
       {/* Small floral motif at right */}
-      <g transform={`translate(${W * 0.82} ${H * 0.3}) rotate(${(isMirror ? -25 : 25) * rand()}`}>
+      <g transform={`translate(${W * 0.82} ${H * 0.3}) rotate(${(isMirror ? -25 : 25) * rand()})`}>
         <path d="M0 0 C 5 -3 10 -3 15 0" stroke="var(--scene-accent)" strokeWidth={unit * 0.015} fill="none" strokeOpacity={0.3} />
         <circle cx={8} cy={-3} r={unit * 0.008} fill="var(--scene-accent)" fillOpacity={0.2} />
         <circle cx={14} cy={0} r={unit * 0.006} fill="var(--scene-accent)" fillOpacity={0.15} />

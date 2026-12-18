@@ -224,3 +224,5 @@
   line-height: 1.6;
   color: var(--xp-muted);
 }
+
+.inv-names { transform: translateY(var(--inv-title-offset, 0)); }

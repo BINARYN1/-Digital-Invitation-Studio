@@ -136,6 +136,13 @@
     height: 260vh;
   }
 
+  /* A portrait rendition is cropped on its long side; keep the faces and the
+     ceremony in the safe middle of the frame. */
+  .cine__video,
+  .cine__poster {
+    object-position: 50% 44%;
+  }
+
   .cine__copy {
     bottom: clamp(44px, 10vh, 96px);
     gap: 12px;
@@ -151,6 +158,15 @@
   .cine__hint,
   .cine__progress {
     transition: none;
+  }
+}
+
+/* A narrow phone should never need a sideways scroll, and a finger needs a
+   full 44px target. */
+@media (max-width: 640px) {
+  .cine__video,
+  .cine__poster {
+    object-position: 50% 46%;
   }
 }
 

@@ -42,7 +42,7 @@ Bu bo'lim ataylab birinchi o'rinda — demo emas, halol holat.
 
 | Imkoniyat | Holat | Nima kerak |
 | --- | --- | --- |
-| AI yordamchi (matn, sayqallash, tarjima) | UI tayyor, o'chirilgan | `VITE_AI_ENDPOINT` — serverdagi proksi (kalit frontendga tushmaydi) |
+| AI yordamchi (matn, qayta yozish, imlo, tarjima) | Server proksi tayyor; kalit bo'lmasa o'chirilgan | Serverda `AI_API_KEY` (yoki `OPENAI_API_KEY`); `AI_MODEL`, `AI_API_URL` (ixtiyoriy) |
 | Hisoblar, ko'p foydalanuvchi | Auth kodi bor, jadvallar qo'llanmagan | `supabase db push` (`0001` + `0002`) |
 | Serverda saqlash, mehmon statistikasi | Lokal (brauzer) | Supabase adapter (`src/lib/storage.ts` almashtiriladi) |
 | Server admin paneli | UI va RPC tayyor, jadvallar yo'q | `0002` migratsiyasi + `profiles.role = 'admin'` |
@@ -91,10 +91,15 @@ src/
     music.ts               — Web Audio sintezatori (6 original trek)
     qr.ts                  — QR generatsiyasi va havolalar
     ai.ts                  — AI proksi mijozi (kalitsiz)
-    image.ts               — suratni tekshirish, kichraytirish
+    image.ts               — surat tekshiruvi, EXIF tozalash, thumbnail va crop geometriyasi
+    media.ts               — IndexedDB media kutubxonasi, `media:<id>` havolalari, eski base64 migratsiyasi
+    safeUrl.ts             — xavfsiz URL allow-list (rasm uchun `media:` ham)
   components/
     invitation/            — InvitationCanvas (12 layout), ScaledFrame, TemplateThumb
+    editor/MediaLibrary.tsx — media kutubxonasi, yuklash navbati, kadrlash oynasi
+    media/SafeImage.tsx    — `media:` havolasini yechish va buzuq rasmga fallback
     three/                 — EnvelopeScene, BookScene, teksturalar, InvitationOpener
+  hooks/useMediaSrc.ts     — media havolasini IndexedDB blob URL ga aylantiradi
   pages/                   — Home, Templates, Dashboard, Editor, InvitationPublic, Guests,
                              Admin, Settings, NotFound
   state/StudioContext.tsx  — ish maydoni holati, avtosaqlash, barcha amallar
@@ -200,28 +205,81 @@ siyosatiga mos.
 
 ---
 
-## 9. AI yordamchi (ulash)
+## 9. AI yordamchi
 
-AI **faqat** server proksisi orqali ishlaydi; API kaliti frontendga yozilmaydi.
+AI **faqat** server proksisi orqali ishlaydi. Brauzerda API kalit yo'q va brauzer provayderga
+to'g'ridan-to'g'ri murojaat qilmaydi. Oqim: brauzer → `/api/ai` → OpenAI-mos provayder.
 
-1. `.env.example` ni `.env` ga nusxalang.
-2. `VITE_AI_ENDPOINT` ga o'z serveringiz manzilini yozing.
-3. Proksi quyidagi shartnomani bajarishi kerak:
+### Fayllar
+
+- `api/_ai-core.ts` — so'rovni tekshirish, kategoriya/uslub/uzunlik bo'yicha prompt qurish,
+  provayderga so'rov yuborish (20 s server timeouti). Kalit faqat shu yerda o'qiladi.
+- `api/ai.ts` — Vercel uslubidagi serverless funksiya (`GET` holat, `POST` vazifa).
+- `vite.config.ts` — `vite dev` va `vite preview` uchun `/api/ai` middleware; aynan shu
+  `_ai-core.ts` mantiqini ishlatadi, alohida server kerak emas.
+- `src/lib/ai.ts` — brauzer mijozi: holat tekshiruvi, 25 s timeout, aniq xato turlari.
+- `src/components/editor/AiAssistant.tsx` — muharrirdagi AI paneli: vazifa, til, uslub,
+  uzunlik, preview, tahrirlash va faqat foydalanuvchi roziligi bilan qo'llash.
+
+### Sozlash
+
+Serverda (yoki lokal `.env` da, `vite dev`/`vite preview` ularni server tomonida o'qiydi):
+
+```env
+AI_API_KEY=<provayder kaliti>      # yoki OPENAI_API_KEY
+AI_MODEL=gpt-4o-mini
+AI_API_URL=                        # bo'sh bo'lsa OpenAI; yoki .../v1 yoki to'liq .../chat/completions
+```
+
+**Kalit nomiga `VITE_` qo'shmang.** `VITE_*` o'zgaruvchilari brauzer to'plamiga tushadi.
+`.env.example` dagi `VITE_AI_ENDPOINT` faqat ixtiyoriy: o'z proksingiz manzilini ko'rsatish
+uchun. U bo'sh bo'lsa, ilova `/api/ai` dan foydalanadi.
+
+Provayder OpenAI-mos chat-completions API bo'lishi kerak (masalan OpenAI yoki BytePlus
+ModelArk: `AI_API_URL` va `AI_MODEL` ni provayder hujjatiga moslang).
+
+### Shartnoma
 
 ```
-POST {VITE_AI_ENDPOINT}
-{ "model": "gpt-4o-mini", "task": "message", "messages": [ ... ] }
+GET  /api/ai  → 200 { configured, provider, model, reason }   // kalit qiymati qaytmaydi
 
-→ 200 { "content": "..." }        // OpenAI uslubidagi { choices: [...] } ham qabul qilinadi
+POST /api/ai  Content-Type: application/json
+{
+  "task": "message | rewrite | fix | translate",
+  "language": "uz | ru | en",
+  "targetLanguage": "uz | ru | en",
+  "style": "formal | sincere | romantic | traditional",
+  "length": "short | medium | long",
+  "category": "nikoh | fotiha | sunnat | tugilgan-kun | ...",
+  "text": "mavjud matn (rewrite, fix, translate uchun)",
+  "context": { "eventTitle": "...", "names": "...", "hosts": "...", "dateISO": "...", "timeText": "...", "venue": "..." }
+}
+→ 200 { "content": "..." }
 ```
 
-Proksi ichida provayder kaliti (`OPENAI_API_KEY`) server muhit o'zgaruvchisida turadi.
-`VITE_AI_ENDPOINT` bo'sh bo'lsa, muharrirdagi AI paneli sozlash yo'riqnomasini ko'rsatadi va
-hech qanday soxta javob bermaydi.
+Server xatolari: `400` noto'g'ri so'rov, `503 { code: "not-configured" }` kalit yo'q,
+`429` band, `502` provayder xatosi, `504` timeout. Provayder javobi brauzerga o'zgartirilmasdan
+uzatilmaydi. So'rov hajmi 32 KB, matn 2000 belgi bilan cheklangan; boshqa saytdagi
+brauzerlar `Origin` tekshiruvi bilan rad etiladi.
 
-Tarjima maydonlari (RU/EN) qo'lda to'ldiriladi; AI ulangan bo'lsa, tugma orqali to'ldirish
-mumkin. Tarjima kiritilmagan bo'lsa, mehmon o'zbekcha matnni ko'radi — "avtomatik tarjima"
-degan yolg'on yo'q.
+### Xatti-harakat
+
+- Tillar: o'zbek (lotin), rus, ingliz. Kategoriyalar: nikoh, fotiha, qiz uzatish, sunnat,
+  beshik, tug'ilgan kun, yubiley, bitiruv, nahor oshi, korporativ va boshqa.
+- Uslublar: rasmiy, samimiy, romantik, an'anaviy. Uzunlik: qisqa / o'rta / keng.
+- Natija avval ko'rib chiqiladi va tahrirlanadi; maydon faqat «Mavjud matnni almashtirish»
+  yoki «Matnni joylash» bosilganda yangilanadi. «Bekor qilish» matnni o'zgartirmaydi.
+- Kalit bo'lmasa yoki server ishlamasa panel buni ochiq aytadi va sozlash yo'riqnomasini
+  ko'rsatadi; barcha matn maydonlari qo'lda tahrirlash uchun ochiq qoladi. Soxta AI javobi
+  hech qachon qaytmaydi.
+- `VITE_AI_ENDPOINT` bilan tashqi proksi ishlatilsa, u yuqoridagi POST shartnomasini bajarishi
+  kerak; `GET` 404/405 qaytarsa ham mijoz uni ulangan deb hisoblaydi.
+
+### Hosting
+
+Vercel `api/ai.ts` ni avtomatik `/api/ai` marshrutiga aylantiradi. Boshqa statik hostingda
+`api/` funksiyalari ishlamaydi: yo Node marshrutini qo'shing, yo `VITE_AI_ENDPOINT` ga tashqi
+proksini ko'rsating. Aks holda AI paneli «AI serveri topilmadi (HTTP 404)» deb ko'rsatadi.
 
 ---
 
@@ -247,11 +305,39 @@ Kodda amalga oshirilgani:
   lokal nusxa bo'lmasa `/i/:slug` orqali serverdan o'qiydi (RLS: faqat `published`).
 - Shaxsiy havola `guest_by_token` orqali yechiladi — `guests` jadvali anon kalitga yopiq.
 - RSVP va tashriflar serverga yoziladi; jurnal hech qachon mehmon sahifasini buzmaydi.
-- Suratlar kirgan foydalanuvchi uchun Storage'ga yuklanadi, xatoda lokal data-URL saqlanadi.
+- Suratlar kirgan foydalanuvchi uchun Storage'ga progress bilan yuklanadi; xatoda lokal
+  IndexedDB media kutubxonada qoladi (localStorage ichiga base64 yozilmaydi).
 
 **Qo'lda bajariladigan bir qadam:** jadvallar hali yaratilmagan. Supabase Dashboard →
 **SQL Editor** → `supabase/migrations/0001_init.sql` mazmunini qo'yib **Run** bosing. Shundan
 keyingina hisob, nashr va RSVP serverda ishlaydi (hozir API javobi: `invitations` topilmadi).
+Keyingi xavfsizlik tuzatishlari `supabase/migrations/0004_security_final.sql` da; ular ham
+qo'lda qo'llanadi (storage select siyosati va bucket cheklovlari).
+
+### 10.1 Media kutubxonasi
+
+- **Tekshiruv:** `image.ts` fayl sihirli baytlarini (JPG/PNG/WebP) tekshiradi, 12 MB, 64×64 dan
+  12000 px gacha va 50 MP chegaralarini qo'llaydi. Xato matni foydalanuvchiga aniq ko'rsatiladi.
+- **EXIF/GPS:** har bir rasm canvas orqali qayta chiziladi (orientatsiya `from-image` bilan
+  hisobga olinadi) va WebP (kerak bo'lsa JPEG) sifatida saqlanadi; eski EXIF/GPS metadata
+  chiqmaydi.
+- **Saqlash:** manba nusxa (eng katta tomoni 2000 px), thumbnail (320 px) va kesilgan
+  variantlar (1400/1200 px) IndexedDB `taklifnoma-media` bazasida (`meta`, `blobs`) turadi.
+  Taklifnomada faqat qisqa `media:<id>` havolasi yoziladi; localStorage'da base64 yo'q.
+- **Migratsiya:** eski loyihadagi `data:image/...` suratlar muharrir ochilganda avtomatik
+  kutubxonaga ko'chiriladi (hisob bo'lsa bulutga ham).
+- **UI:** `MediaLibrary.tsx` — kutubxona gridi, ko'p faylli navbat, foizli progress, uchta joy
+  (asosiy/portret/qo'shimcha), 8 tagacha galereya, almashtirish, o'chirish (ishlatilayotgan
+  surat bloklanadi), kadrlash oynasi (nisbat tanlash, sudrab joylash, zoom/offset sliderlari).
+- **Bulut:** kirgan foydalanuvchi uchun XHR orqali `invitation-media/{userId}/...` ga
+  progress bilan yuklanadi; sessiya/ruxsat xatosi aniq xabar bilan lokal saqlashga qaytadi.
+  `deleteMediaByUrl` bulut nusxasini ham o'chiradi. RLS talab qiladi: bucket yo'li
+  `{auth.uid()}/...` bo'lishi shart.
+- **Xavfsizlik va fallback:** rasm URLlari `safeUrl.ts` allow-list'idan o'tadi (`media:` faqat
+  rasm turi uchun); `SafeImage.tsx` yuklanmagan rasmda avval shablon suratiga, keyin mahalliy
+  placeholder SVG ga o'tadi.
+- **Cheklov:** hisobsiz (mehmon) rejimda `media:` havolalar faqat shu brauzer/qurilmada
+  ochiladi; boshqa qurilmada ko'rinishi uchun hisob bilan bulutga yuklash kerak.
 
 Hozirgi ilova lokal-first: hisobsiz ham ishlaydi, ma'lumot brauzerda. Ko'p foydalanuvchili
 versiya uchun `supabase/` papkasida tayyor migratsiya va RLS siyosatlari bor:
@@ -284,8 +370,10 @@ yashirmaydi.
 
 - Havolalar faqat shu qurilmada ishlaydi (lokal saqlash). Boshqa qurilmada ochish uchun
   backend kerak.
-- localStorage ~5 MB; ko'p suratli loyihalar limitga yaqinlashishi mumkin. Bu holatda
-  ogohlantirish chiqadi, lekin muqobil saqlash (IndexedDB/Supabase Storage) hali ulanmagan.
+- Suratlar localStorage emas, IndexedDB'da saqlanadi; localStorage faqat qisqa `media:`
+  havolalarini tutadi. Brauzer xotirasi to'lsa yuklash xato bilan to'xtaydi.
+- Hisobsiz rejimda suratlar faqat shu qurilmada; Supabase Storage integratsiyasi hisob va
+  tirik Supabase loyihasini talab qiladi (bulut yuklash oqimi ushbu muhitda sinalmadi).
 - Buyurtmalar, to'lov, email eslatmalar, ko'p tilli avtomatik tarjima — yo'q (yuqoridagi
   jadvalga qarang).
 - 3D WebGL talab qiladi; qo'llab-quvvatlanmasa statik rejim ishlaydi.
@@ -460,3 +548,122 @@ tejamkor rejim tanlanadi.
 Qurilmada sinanmagan natijani «tekshirildi» deb hisoblash noto‘g‘ri — yuqoridagi ⬜ lar
 qo‘lda sinovni kutmoqda. Sinovda FPS (1 daqiqa), birinchi kadrgacha vaqt, JS heap va
 `webglcontextlost` soni yoziladi.
+
+## 19. Account settings markazi (`/sozlamalar`)
+
+`src/pages/Settings.tsx` — 10 bo‘limli, dashboard uslubidagi sozlamalar markazi:
+
+1. **Profil ma'lumotlari** — ism, telefon, bog‘lanish emaili, studiya nomi; maydon
+   tekshiruvi, `Saqlanmagan o‘zgarishlar` / `Saqlanmoqda…` / `Saqlandi · HH:MM` holati va
+   sahifadan chiqishda ogohlantirish (`beforeunload`). Ochilmagan o‘zgarish «Bekor qilish»
+   bilan qaytariladi.
+2. **Profil rasmi** — `saveAssetFromFile` orqali WebP (768px gacha, 160px nusxa) IndexedDB
+   media kutubxonasiga saqlanadi; kirgan hisobda Supabase Storage ga progress bilan
+   yuklanadi, eski havola tozalanadi, olib tashlash va bosh harflar fallback’i bor.
+3. **Email sozlamalari** — bog‘lanish emaili (profil saqlashi bilan) va Supabase Auth hisob
+   emailini o‘zgartirish (tasdiqlash havolasi yuboriladi).
+4. **Til tanlash** — `uz/ru/en`; mehmon taklifnomalarining standart tili
+   `taklifnoma.language` ga yoziladi (studiya interfeysi o‘zbekcha qoladi — UI’da ochiq
+   yozilgan).
+5. **Theme tanlash** — yorug‘/tungi/tizim; `html[data-theme]` va `tokens.css` tokenlari
+   orqali butun ilovaga qo‘llanadi, `main.tsx` da renderdan oldin o‘rnatiladi. Harakat va
+   3D sifat rejimlari ham shu yerda.
+6. **Bildirishnomalar** — haqiqiy brauzer `Notification` API ruxsati va sinov xabari;
+   email bildirishnoma tanlovlari profil/eksportda saqlanadi (pochta yuborish serveri hali
+   ulanmagan — UI’da yozilgan).
+7. **Xavfsizlik** — joriy parolni qayta tekshirib yangi parol o‘rnatish (Supabase Auth);
+   diagnostika paneli (AI endpoint holati, admin/hujjat havolalari).
+8. **Faol sessiyalar** — joriy sessiya qurilma/tur/brauzer/vaqt ma'lumotlari va barcha
+   qurilmalardan chiqish (`signOut({ scope: 'global' })`) tasdiqlash modali bilan. Supabase
+   foydalanuvchi API’si boshqa qurilmalar ro‘yxatini bermaydi, shuning uchun soxta qatorlar
+   ko‘rsatilmaydi.
+9. **Eksport** — profil, sozlamalar, loyihalar, mehmonlar, RSVP, sevimlilar va media
+   metadatasini JSON faylga yuklab olish.
+10. **Akkauntni o‘chirish** — qurilma ish maydonini tozalash (`TOZALASH` yozib tasdiqlash)
+    yoki akkauntni butunlay o‘chirish (`O‘CHIRISH`; kirgan hisobda joriy parol ham). Oxirgi
+    amal `delete_own_account()` RPC ni talab qiladi; RPC/migratsiya bo‘lmasa xato ko‘rsatiladi
+    va lokal ma’lumot **o‘chirilmaydi**.
+
+**Saqlash va xavfsizlik:** sozlamalar lokal-first — `StudioContext` avtosaqlashi (~450ms,
+`beforeunload`) ishlaydi; profil maydonlari aniq «Saqlash» bilan yoziladi va hisobga kirgan
+bo‘lsa `saveRemoteProfile(account.id, …)` orqali faqat o‘z qatoriga (`.eq('id', userId)`,
+RLS) 900ms debounce bilan yuboriladi. `0005_account_settings.sql` qo‘llanmagan bo‘lsa, faqat
+`full_name`/`phone` saqlanadi va ogohlantirish ko‘rsatiladi. Boshqa foydalanuvchining
+sozlamalarini o‘zgartirish yo‘li yo‘q (RLS + `id = auth.uid()`).
+
+**Migratsiya:** `supabase/migrations/0005_account_settings.sql` — `profiles.avatar_url`,
+`profiles.preferences jsonb`, yangi ustunlarga UPDATE granti va `delete_own_account()`
+(`security definer`, argument yo‘q — faqat `auth.uid()` ni o‘chiradi). Qo‘lda qo‘llanadi:
+`supabase db push` yoki SQL editor.
+
+**Fayllar:** `src/lib/account.ts`, `src/lib/theme.ts`, `src/styles/settings.css`,
+`src/components/Modal.tsx` (fokus faqat modal ochilganda o‘rnatiladi).
+
+**Halol tekshiruv holati:** brauzerda (Chromium, guest rejim) 10 bo‘lim, profil
+validatsiyasi/saqlash/reload, avatar yuklash, yorug‘/tungi theme, til, bildirishnoma
+ruxsati (stub) va sinov xabari, JSON eksport, xavfli modal qulfi/bekor qilish, mobil 390px
+va akkauntni o‘chirish (lokal tozalash) sinovdan o‘tdi. Supabase jonli oqimlari (email
+o‘zgartirish, parol, sessiyalar, bulutga saqlash, RPC orqali o‘chirish) tarmoq/konfiguratsiya
+yo‘qligi sababli **sinanmagan**; 0005 qo‘llangach haqiqiy loyihada tekshirish kerak.
+
+## 20. Yagona design system
+
+Barcha CSS fayllar audit qilindi va umumiy qatlam `src/styles/design-system.css`
+ga yig‘ildi. U `main.tsx` da eng oxirida import qilinadi; `tokens.css` esa
+yagona token manbasi.
+
+**Dizayn yo‘nalishi:** premium editorial — ivory (`#f5f1e8`), warm white
+(`#fbf8f1`), deep black (`#191510`), muted gold (`#8a6438`). Gradientlar yo‘q,
+glassmorphism yo‘q, kartalar va modallar kvadrat (radius 0). Doira/pill faqat
+status nuqtasi, avatar va ataylab yumaloq media uchun.
+
+**Shriftlar:** mavjud brend shriftlari saqlangan — sarlavhalar uchun Cormorant
+Garamond (serif), interfeys uchun Inter, geometrik yorliqlar uchun Jost.
+Loyihada Michroma/Tenor Sans yuklanmagan; ularning o‘rniga mavjud brend
+shriftlari tokenlar orqali izchil qo‘llanadi.
+
+**Tokenlar (`tokens.css`)**
+
+| Guruh | Asosiy tokenlar |
+| --- | --- |
+| Rang | `--paper`, `--paper-2`, `--surface`, `--surface-2`, `--ink`, `--ink-2`, `--muted`, `--line`, `--line-strong`, `--accent`, `--accent-ink`, `--accent-soft`, `--gold`, `--green`, `--red`, `--warning` |
+| Typography | `--font-display`, `--font-ui`, `--font-geometric`, `--text-2xs…--text-xl`, `--display-sm…--display-xl`, `--leading-*`, `--tracking-*` |
+| Spacing | `--space-1…--space-10` (4px baza), eski `--s-1…--s-10` aliaslari |
+| Radius | `--radius-card/control/badge: 0`, `--radius-pill: 999px`, `--radius-circle: 50%` |
+| Shadow | `--shadow-xs/sm/card/lift/sheet/modal`, `--shadow-focus` |
+| Layout | `--page-max: 1360px`, `--content-narrow: 720px`, `--gutter`, `--nav-h` |
+| Motion/Layer | `--ease`, `--ease-out`, `--fast`, `--base`, `--z-nav/overlay/modal/toast` |
+
+Tungi tema (`:root[data-theme='dark']`) xuddi shu rollarni teskari issiq juftlik
+bilan almashtiradi; qo‘shimcha komponent override’lari minimal.
+
+**Komponentlar (`design-system.css`)**
+
+1. Tipografiya: `h1–h4` serif, `.display--xl/lg/md/sm`, `.eyebrow`, `.lede`, `.small`.
+2. Tugmalar: `.btn` (solid ink), `--secondary`, `--ghost`, `--accent`, `--danger`,
+   `--danger-ghost`, `--light`, `--outline-light`; o‘lchamlar `--sm`, `--lg`,
+   `--block`; `.icon-btn`.
+3. Formalar: `.field`, `.input`, `.textarea`, `.select`, `.checkbox`, `.range`,
+   `.chip`, `.seg`; hover, focus (gold halo), error va disabled holatlari.
+4. Kartalar: `.card` / `.panel` — surface + 1px line, radius 0, tinch holatda
+   soya yo‘q; `--raised` yoki `.card--interactive` hover’da `--shadow-card`.
+5. Badge/status: `.tag` / `.badge` variantlari (`--ink`, `--accent`, `--green`,
+   `--danger`, `--muted`, `--solid`, `--soft`), `.status-dot--live/warning/
+   danger/muted/pulse`, `.status-pill`.
+6. Modallar: `.modal`, `--sm 460px`, `--md 620px`, `--lg 880px`; 640px dan pastda
+   pastga yopishadigan sheet.
+7. Focus/hover: yagona `:focus-visible` (2px accent outline), inputlarda gold
+   halo, tugmalarda tokenli hover; `prefers-reduced-motion` hurmat qilinadi.
+
+**Responsive breakpointlar:** `1200` (compact desktop), `1020` (tablet
+landscape), `860` (tablet portrait), `640` (phone), `420` (small phone).
+Media querylar CSS o‘zgaruvchisini o‘qimaydi, shuning uchun bu qiymatlar
+`tokens.css` izohida shartnoma sifatida yozilgan va yangi qoidalar shunga
+tayanadi. Ayrim eski maxsus layoutlar (3D sahna, taklifnoma tajribasi,
+shablonlar galereyasi) o‘zlarining lokal breakpointlarini saqlab qolgan.
+
+**Auditda tuzatilgani:** takroriy `:root` token bloklari (`polish.css`,
+`studio.css`) olib tashlandi; eski gradientli `.btn::before` hover effekti
+o‘chirildi; `.select`/`.chip` pill radiusi kvadratga keltirildi; `btn--danger`
+va modal o‘lchamlari bitta joyda; navigatsiya uchun `display` ziddiyati
+(mobil CTA/burger) tuzatildi; `base.css` faqat reset va layoutga qisqartirildi.

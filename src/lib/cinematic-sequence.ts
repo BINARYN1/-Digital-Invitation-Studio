@@ -18,19 +18,42 @@ export type SequencePhase =
   | 'reveal'
   | 'read';
 
-export const SEQUENCE_DURATION = {
+export interface SequenceDurations {
   /** The cover contracts and fades; the envelope is already behind it. */
-  cover: 760,
+  cover: number;
   /** Seal, flap, card rise, card forward — the 3D scene's own stage windows. */
-  opening: 6000,
+  opening: number;
   /** The settled card stays readable before it starts to fill the screen. */
-  hold: 450,
+  hold: number;
   /** The card opens into the film. */
-  handoff: 1100,
+  handoff: number;
   /** Date, then venue, one step at a time after the names arrive. */
+  revealStep: number;
+  revealTotal: number;
+}
+
+export const SEQUENCE_DURATION: SequenceDurations = {
+  cover: 760,
+  opening: 6000,
+  hold: 450,
+  handoff: 1100,
   revealStep: 900,
   revealTotal: 2700,
-} as const;
+};
+
+/**
+ * A lighter rhythm for phones: the same scene order, short enough that a guest
+ * on a mid-range device is never held by the opening. Scene code still reads
+ * normalized progress, so no scene needs a second code path.
+ */
+export const COMPACT_SEQUENCE_DURATION: SequenceDurations = {
+  cover: 600,
+  opening: 4200,
+  hold: 300,
+  handoff: 800,
+  revealStep: 700,
+  revealTotal: 2100,
+};
 
 export interface SequenceState {
   phase: SequencePhase;
@@ -66,8 +89,29 @@ function prefersReducedMotion(): boolean {
   );
 }
 
+function isCompactViewport(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches;
+}
+
+function clearSequencePaint(): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  delete root.dataset.seqPhase;
+  delete root.dataset.seqReveal;
+  root.style.removeProperty('--seq-open');
+  root.style.removeProperty('--seq-handoff');
+  root.style.removeProperty('--seq-inset-y');
+  root.style.removeProperty('--seq-inset-x');
+}
+
 export function useCinematicSequence(reducedMotion = prefersReducedMotion()): Sequence {
   const [state, setState] = useState<SequenceState>({ phase: 'idle', reveal: 0, paused: false });
+  // The chosen rhythm is fixed for the lifetime of the scene, so a resize or
+  // rotate mid-opening never changes the length of the running act.
+  const durationsRef = useRef<SequenceDurations>(
+    isCompactViewport() ? COMPACT_SEQUENCE_DURATION : SEQUENCE_DURATION,
+  );
+  const durations = durationsRef.current;
   const clock = useRef({
     phase: 'idle' as SequencePhase,
     elapsed: 0,
@@ -106,21 +150,27 @@ export function useCinematicSequence(reducedMotion = prefersReducedMotion()): Se
   const tick = useCallback(
     (now: number) => {
       const c = clock.current;
+      if (c.paused) {
+        c.raf = 0;
+        c.last = 0;
+        paint();
+        return;
+      }
       const delta = Math.min(100, now - (c.last || now));
       c.last = now;
-      if (!c.paused) c.elapsed += delta;
+      c.elapsed += delta;
 
       switch (c.phase) {
         case 'cover':
           progress.current = 0;
-          if (c.elapsed >= SEQUENCE_DURATION.cover) {
+          if (c.elapsed >= durations.cover) {
             c.phase = 'opening';
             c.elapsed = 0;
           }
           break;
         case 'opening':
-          progress.current = clamp01(c.elapsed / SEQUENCE_DURATION.opening);
-          if (c.elapsed >= SEQUENCE_DURATION.opening) {
+          progress.current = clamp01(c.elapsed / durations.opening);
+          if (c.elapsed >= durations.opening) {
             progress.current = 1;
             c.phase = 'hold';
             c.elapsed = 0;
@@ -128,18 +178,18 @@ export function useCinematicSequence(reducedMotion = prefersReducedMotion()): Se
           break;
         case 'hold':
           progress.current = 1;
-          if (c.elapsed >= SEQUENCE_DURATION.hold) {
+          if (c.elapsed >= durations.hold) {
             c.phase = 'handoff';
             c.elapsed = 0;
           }
           break;
         case 'handoff':
           progress.current = 1;
-          handoff.current = clamp01(c.elapsed / SEQUENCE_DURATION.handoff);
+          handoff.current = clamp01(c.elapsed / durations.handoff);
           // The names arrive while the card is still opening, so the film and
           // the typography change together instead of waiting for a reveal.
           c.reveal = handoff.current > 0.55 ? 1 : 0;
-          if (c.elapsed >= SEQUENCE_DURATION.handoff) {
+          if (c.elapsed >= durations.handoff) {
             handoff.current = 1;
             c.phase = 'reveal';
             c.elapsed = 0;
@@ -150,9 +200,9 @@ export function useCinematicSequence(reducedMotion = prefersReducedMotion()): Se
           handoff.current = 1;
           c.reveal = Math.min(
             3,
-            1 + Math.floor(c.elapsed / SEQUENCE_DURATION.revealStep),
+            1 + Math.floor(c.elapsed / durations.revealStep),
           );
-          if (c.elapsed >= SEQUENCE_DURATION.revealTotal) {
+          if (c.elapsed >= durations.revealTotal) {
             c.phase = 'read';
             c.elapsed = 0;
             c.reveal = 3;
@@ -174,12 +224,13 @@ export function useCinematicSequence(reducedMotion = prefersReducedMotion()): Se
         c.raf = 0;
       }
     },
-    [paint],
+    [durations, paint],
   );
 
   const run = useCallback(() => {
     stop();
     clock.current.last = 0;
+    if (clock.current.paused) return;
     clock.current.raf = requestAnimationFrame(tick);
   }, [stop, tick]);
 
@@ -187,8 +238,12 @@ export function useCinematicSequence(reducedMotion = prefersReducedMotion()): Se
     const c = clock.current;
     if (c.phase !== 'idle') return;
     if (reducedMotion) {
+      stop();
       c.phase = 'read';
       c.reveal = 3;
+      c.paused = false;
+      c.manual = false;
+      c.last = 0;
       progress.current = 1;
       handoff.current = 1;
       paint();
@@ -196,8 +251,10 @@ export function useCinematicSequence(reducedMotion = prefersReducedMotion()): Se
     }
     c.phase = 'cover';
     c.elapsed = 0;
+    c.paused = false;
+    c.manual = false;
     run();
-  }, [paint, reducedMotion, run]);
+  }, [paint, reducedMotion, run, stop]);
 
   const skip = useCallback(() => {
     const c = clock.current;
@@ -206,6 +263,7 @@ export function useCinematicSequence(reducedMotion = prefersReducedMotion()): Se
     c.paused = false;
     c.manual = false;
     c.elapsed = 0;
+    c.last = 0;
     c.reveal = 3;
     progress.current = 1;
     handoff.current = 1;
@@ -214,9 +272,15 @@ export function useCinematicSequence(reducedMotion = prefersReducedMotion()): Se
 
   const finishOpening = useCallback(() => {
     const c = clock.current;
-    if (c.phase !== 'opening') return;
+    // A designed 2D reveal can finish while the cover is still fading out.
+    // Hand that early finish straight into the same handoff instead of waiting
+    // for the full 6-second 3D window.
+    if (c.phase !== 'cover' && c.phase !== 'opening') return;
     stop();
     progress.current = 1;
+    c.paused = false;
+    c.manual = false;
+    c.last = 0;
     c.phase = 'handoff';
     c.elapsed = 0;
     run();
@@ -229,16 +293,26 @@ export function useCinematicSequence(reducedMotion = prefersReducedMotion()): Se
     c.manual = c.paused;
     c.last = 0;
     paint();
-    if (!c.paused) run();
-  }, [paint, run]);
+    if (c.paused) {
+      // A manual pause owns the frame loop: stop rAF until resume so a paused
+      // scene does not render or drain battery, while its elapsed time stays.
+      stop();
+    } else {
+      run();
+    }
+  }, [paint, run, stop]);
 
   // A hidden tab pauses the clock; the guest continues where they left.
   useEffect(() => {
     const onVisibility = () => {
       const c = clock.current;
       if (document.visibilityState === 'hidden') {
-        if (c.phase !== 'idle' && c.phase !== 'read') c.paused = true;
-        paint();
+        if (c.phase !== 'idle' && c.phase !== 'read') {
+          c.paused = true;
+          c.last = 0;
+          stop();
+          paint();
+        }
       } else if (c.phase !== 'idle' && c.phase !== 'read' && c.paused && !c.manual) {
         // Only resume something the browser paused, never a manual pause.
         c.paused = false;
@@ -249,19 +323,16 @@ export function useCinematicSequence(reducedMotion = prefersReducedMotion()): Se
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [paint, run]);
+  }, [paint, run, stop]);
 
   useEffect(
     () => () => {
       stop();
-      if (typeof document === 'undefined') return;
-      const root = document.documentElement;
-      delete root.dataset.seqPhase;
-      delete root.dataset.seqReveal;
-      root.style.removeProperty('--seq-open');
-      root.style.removeProperty('--seq-handoff');
-      root.style.removeProperty('--seq-inset-y');
-      root.style.removeProperty('--seq-inset-x');
+      // Reset the paint cache too: React StrictMode runs this cleanup once on
+      // mount, and a session-skip effect repaints right after it. Without this
+      // reset that repaint would be skipped and data-seq-phase would stay gone.
+      clock.current.appliedPhase = '';
+      clearSequencePaint();
     },
     [stop],
   );

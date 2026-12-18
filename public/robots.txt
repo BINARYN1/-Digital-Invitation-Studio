@@ -6,7 +6,12 @@ User-agent: *
 Allow: /
 Allow: /shablonlar
 Allow: /shablon/
+Allow: /kategoriya/
 Allow: /i/
+
+# Personal guest links and draft previews are private
+Disallow: /i/*/g/
+Disallow: /i/*?preview=1
 
 # Owner workspace and management tools
 Disallow: /boshqaruv
@@ -16,6 +21,7 @@ Disallow: /editor/
 Disallow: /admin
 Disallow: /sozlamalar
 Disallow: /kirish
+Disallow: /musiqa
 Disallow: /api/
 
 Sitemap: https://taklifnoma.studio/sitemap.xml

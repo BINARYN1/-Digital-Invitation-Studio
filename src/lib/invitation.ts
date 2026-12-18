@@ -12,6 +12,8 @@ import type {
 } from './types';
 import { PALETTES, TEMPLATE_PHOTOS, getTemplate } from './templates/catalog';
 import { VINTAGE_TV_TEMPLATE_ID, defaultQuiz } from './templates/experiences';
+import { pageEntry } from './i18n-pages';
+import type { Language } from './i18n';
 import { token, uid, uniqueSlug } from './id';
 import { recommendedTrackFor } from './music';
 
@@ -118,8 +120,18 @@ export function defaultContent(template: Template): InvitationContent {
     giftHolder: '',
     giftCard: '',
     giftNote: '',
-    ceremony: weddingLike ? 'Nikoh marosimi' : '',
-    reception: weddingLike ? 'Ziyofat va raqs' : '',
+    ceremony:
+      template.category === 'nikoh'
+        ? 'Nikoh marosimi'
+        : template.category === 'fotiha'
+          ? 'Fotiha marosimi'
+          : '',
+    reception:
+      template.category === 'nikoh'
+        ? 'Ziyofat va raqs'
+        : template.category === 'fotiha'
+          ? 'Ziyofat'
+          : '',
     closing: 'Sizni kutamiz — tashrifingiz biz uchun eng katta sovg‘a.',
     gallery: [],
     // The interactive story template ships with four editable questions.
@@ -174,32 +186,45 @@ export function previewInvitation(template: Template, overrides: Partial<Invitat
   };
 }
 
+/**
+ * Personal guest link token. 24 characters from a 32-character alphabet is
+ * about 120 bits of randomness. The database default is 16 random bytes.
+ */
+export function newGuestToken(): string {
+  return token(24);
+}
+
 export function newGuest(name: string, group = '', seats = 1) {
   return {
     id: uid('g_'),
     name: name.trim(),
-    token: token(10),
+    token: newGuestToken(),
     group,
     seats,
     createdAt: new Date().toISOString(),
   };
 }
 
-export function validateInvitation(invitation: Invitation): ValidationErrors {
+export function validateInvitation(
+  invitation: Invitation,
+  language: Language = 'uz',
+): ValidationErrors {
   const errors: ValidationErrors = {};
   const { content } = invitation;
+  const idx = language === 'ru' ? 1 : language === 'en' ? 2 : 0;
+  const v = (key: Parameters<typeof pageEntry>[0]) => pageEntry(key)[idx];
 
-  if (!invitation.title.trim()) errors.title = 'Loyiha nomini kiriting.';
-  if (!content.eventTitle.trim()) errors.eventTitle = 'Tadbir nomini kiriting.';
-  if (!content.firstName.trim()) errors.firstName = 'Asosiy ismni kiriting.';
-  if (!content.dateISO) errors.dateISO = 'Sana tanlanmagan.';
+  if (!invitation.title.trim()) errors.title = v('valTitle');
+  if (!content.eventTitle.trim()) errors.eventTitle = v('valEventTitle');
+  if (!content.firstName.trim()) errors.firstName = v('valFirstName');
+  if (!content.dateISO) errors.dateISO = v('valDate');
   else if (Number.isNaN(new Date(`${content.dateISO}T00:00:00`).getTime()))
-    errors.dateISO = "Sana noto'g'ri formatda.";
-  if (!content.venue.trim()) errors.venue = "Manzil (joy nomi) ko'rsatilmagan.";
-  else if (content.venue.trim().length < 2) errors.venue = "Joy nomi juda qisqa.";
-  if (content.message.length > 900) errors.message = "Xabar 900 belgidan oshmasligi kerak.";
+    errors.dateISO = v('valDateInvalid');
+  if (!content.venue.trim()) errors.venue = v('valVenue');
+  else if (content.venue.trim().length < 2) errors.venue = v('valVenueShort');
+  if (content.message.length > 900) errors.message = v('valMessage');
   if (content.timeText && !/^\d{1,2}:\d{2}$/.test(content.timeText))
-    errors.timeText = "Vaqtni 18:00 ko'rinishida kiriting.";
+    errors.timeText = v('valTime');
 
   return errors;
 }

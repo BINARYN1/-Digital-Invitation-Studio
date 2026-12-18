@@ -1,4 +1,5 @@
 import type { RsvpAnswer } from './types';
+import { fetchJson, AppError } from './errors';
 
 /**
  * RSVP delivery.
@@ -50,15 +51,31 @@ export function createHttpTransport(endpoint: string): RsvpTransport {
   return {
     id: 'http',
     async submit(payload) {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) {
-        throw new Error(`RSVP serveri javob bermadi (${response.status}).`);
+      // POST is not idempotent, so it is sent once. GET-like retries do not
+      // apply here; a network failure tells the guest to try again explicitly.
+      const body = await fetchJson<{ id?: string } | null>(
+        endpoint,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        },
+        {
+          retries: 0,
+          timeoutMs: 15000,
+          context: { area: 'rsvp', action: 'submit' },
+          parse: (text) => {
+            if (!text) return {};
+            return JSON.parse(text) as { id?: string };
+          },
+        },
+      );
+      if (!body || typeof body !== 'object') {
+        throw new AppError('server', 'RSVP serveri bo‘sh javob qaytardi. Qayta urinib ko‘ring.', {
+          technical: 'Invalid RSVP response body',
+          retryable: true,
+        });
       }
-      const body = (await response.json().catch(() => ({}))) as { id?: string };
       return {
         id: body.id ?? `remote_${Date.now().toString(36)}`,
         transport: 'http',

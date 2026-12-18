@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { copyText } from '../lib/qr';
 
 export function useCopy(timeout = 2000) {
   const [copied, setCopied] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
 
   useEffect(
@@ -12,26 +14,19 @@ export function useCopy(timeout = 2000) {
   );
 
   const copy = useCallback(
-    async (text: string, key = 'default') => {
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch {
-        // Clipboard API can be blocked; fall back to a hidden textarea.
-        const area = document.createElement('textarea');
-        area.value = text;
-        area.style.position = 'fixed';
-        area.style.opacity = '0';
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand('copy');
-        area.remove();
-      }
-      setCopied(key);
+    async (text: string, key = 'default'): Promise<boolean> => {
+      const ok = await copyText(text);
+      setCopied(ok ? key : null);
+      setFailed(ok ? null : key);
       if (timer.current !== null) window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(null), timeout);
+      timer.current = window.setTimeout(() => {
+        setCopied(null);
+        setFailed(null);
+      }, timeout);
+      return ok;
     },
     [timeout],
   );
 
-  return { copy, copied };
+  return { copy, copied, failed };
 }

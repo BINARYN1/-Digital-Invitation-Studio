@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Seo } from '../components/Seo';
 import { Icon } from '../components/Icon';
+import { reportError } from '../lib/errors';
+import { fill, useLanguage } from '../lib/i18n';
 import {
   MUSIC_CANDIDATES,
   MUSIC_CATEGORIES,
@@ -8,6 +10,8 @@ import {
   formatDuration,
   loopSeconds,
   musicEngine,
+  trackDurationSeconds,
+  trackRights,
   type MusicCandidate,
   type MusicTrack,
 } from '../lib/music';
@@ -34,16 +38,29 @@ function loadVerdicts(): Record<string, Verdict> {
  * rejected; nothing here claims a track sounds good.
  */
 export function MusicReviewPage() {
+  const { tr } = useLanguage();
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
   const [verdicts, setVerdicts] = useState<Record<string, Verdict>>({});
   const [note, setNote] = useState<string | null>(null);
   const previewRef = useRef<HTMLAudioElement | null>(null);
+  /** Bumped on every preview start so a slow play() cannot win a newer click. */
+  const previewRequest = useRef(0);
 
   useEffect(() => {
     setVerdicts(loadVerdicts());
     return () => {
+      previewRequest.current += 1;
       musicEngine.pause();
-      previewRef.current?.pause();
+      const audio = previewRef.current;
+      if (audio) {
+        audio.onended = null;
+        audio.onerror = null;
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        previewRef.current = null;
+      }
     };
   }, []);
 
@@ -52,7 +69,7 @@ export function MusicReviewPage() {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
-      setNote('Brauzer xotirasi yopiq — baholash saqlanmadi.');
+      setNote(tr('mrNoteStorage'));
     }
   };
 
@@ -60,9 +77,23 @@ export function MusicReviewPage() {
     save({ ...verdicts, [id]: verdict });
   };
 
+  /** Stops the preview element and frees its network buffer. */
+  const stopPreview = () => {
+    previewRequest.current += 1;
+    const audio = previewRef.current;
+    if (!audio) return;
+    audio.onended = null;
+    audio.onerror = null;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    previewRef.current = null;
+  };
+
   const stopAll = () => {
     musicEngine.pause();
-    previewRef.current?.pause();
+    stopPreview();
+    setLoadingId(null);
     setPlayingId(null);
   };
 
@@ -72,9 +103,17 @@ export function MusicReviewPage() {
       return;
     }
     stopAll();
+    setNote(null);
+    setLoadingId(track.id);
     const ok = await musicEngine.play(track.id, 0.5);
-    setPlayingId(ok ? track.id : null);
-    setNote(ok ? null : 'Bu trekni hozir ijro etib bo‘lmadi.');
+    setLoadingId(null);
+    // A newer click may have replaced this start; the engine guard decides.
+    if (!ok) {
+      setPlayingId(null);
+      setNote(musicEngine.lastError ?? tr('mrNotePlay'));
+      return;
+    }
+    setPlayingId(track.id);
   };
 
   const toggleCandidate = (candidate: MusicCandidate) => {
@@ -83,23 +122,54 @@ export function MusicReviewPage() {
       return;
     }
     stopAll();
+    setNote(null);
     if (!candidate.previewUrl) {
-      setNote('Bu yozuv faqat manba saytida tinglanadi.');
+      setNote(tr('mrNoteExternal'));
       return;
     }
+    // Only one preview element is reused; the engine is already stopped above.
     const audio = previewRef.current ?? new Audio();
     previewRef.current = audio;
+    const token = previewRequest.current;
     audio.src = candidate.previewUrl;
-    audio.onended = () => setPlayingId(null);
-    audio.onerror = () => {
+    audio.preload = 'auto';
+    setLoadingId(candidate.id);
+    audio.onended = () => {
+      if (token !== previewRequest.current) return;
       setPlayingId(null);
-      setNote('Namunani yuklab bo‘lmadi. Manba havolasini ochib ko‘ring.');
+    };
+    audio.onerror = () => {
+      if (token !== previewRequest.current) return;
+      reportError(new Error('Audio preview failed to load'), {
+        area: 'audio',
+        action: 'music-review-preview',
+      });
+      setLoadingId(null);
+      setPlayingId(null);
+      setNote(tr('mrNotePreview'));
     };
     void audio.play().then(
-      () => setPlayingId(candidate.id),
       () => {
+        if (token !== previewRequest.current) {
+          audio.pause();
+          return;
+        }
+        setLoadingId(null);
+        setPlayingId(candidate.id);
+      },
+      (error: unknown) => {
+        if (token !== previewRequest.current) return;
+        setLoadingId(null);
         setPlayingId(null);
-        setNote('Brauzer ijro etishga ruxsat bermadi.');
+        const name = error instanceof DOMException ? error.name : '';
+        if (name !== 'NotAllowedError') {
+          reportError(error, { area: 'audio', action: 'music-review-play' });
+        }
+        setNote(
+          name === 'NotAllowedError'
+            ? tr('mrBlocked')
+            : tr('mrNotAllowed'),
+        );
       },
     );
   };
@@ -112,17 +182,26 @@ export function MusicReviewPage() {
   }, [verdicts]);
 
   const exportReport = () => {
-    const tracks = TRACKS.map((track) => ({
-      id: track.id,
-      title: track.title,
-      artist: track.artist ?? 'original synthesis of this project',
-      category: track.category,
-      source: track.src ?? 'synthesised',
-      licence: track.licence ?? 'project original',
-      licenceUrl: track.licenceUrl ?? null,
-      status: track.src ? 'integrated' : 'synthesised',
-      verdict: verdicts[track.id] ?? 'undecided',
-    }));
+    const tracks = TRACKS.map((track) => {
+      const rights = trackRights(track);
+      return {
+        id: track.id,
+        title: track.title,
+        artist: track.artist ?? rights.holder,
+        category: track.category,
+        source: track.src ?? 'synthesised',
+        durationSeconds: track.durationSeconds ?? null,
+        licence: rights.licence,
+        licenceUrl: rights.licenceUrl,
+        credit: rights.credit,
+        kind: rights.kind,
+        commercialUse: rights.commercialUse,
+        attributionRequired: rights.attributionRequired,
+        shareAlike: rights.shareAlike,
+        status: track.src ? 'integrated' : 'synthesised',
+        verdict: verdicts[track.id] ?? 'undecided',
+      };
+    });
     const candidates = MUSIC_CANDIDATES.map((candidate) => ({
       id: candidate.id,
       title: candidate.title,
@@ -155,21 +234,21 @@ export function MusicReviewPage() {
           className={`chip${verdict === 'approved' ? ' is-active' : ''}`}
           onClick={() => setVerdict(id, 'approved')}
         >
-          Tasdiqlandi
+          {tr('mrVerdictApproved')}
         </button>
         <button
           type="button"
           className={`chip${verdict === 'rejected' ? ' is-active' : ''}`}
           onClick={() => setVerdict(id, 'rejected')}
         >
-          Rad etildi
+          {tr('mrVerdictRejected')}
         </button>
         <button
           type="button"
           className={`chip${verdict === 'undecided' ? ' is-active' : ''}`}
           onClick={() => setVerdict(id, 'undecided')}
         >
-          Kutilmoqda
+          {tr('mrVerdictWaiting')}
         </button>
       </div>
     );
@@ -177,23 +256,20 @@ export function MusicReviewPage() {
 
   return (
     <div className="page mr">
-      <Seo title="Musiqa tekshiruvi — Taklifnoma Studio" noindex />
+      <Seo title={tr('mrSeo')} noindex />
       <header className="mr__head">
-        <span className="eyebrow">Ichki sahifa</span>
-        <h1 className="display display--md">Musiqa tekshiruvi</h1>
-        <p className="lede">
-          Har bir yozuvni tinglang va «Tasdiqlandi» yoki «Rad etildi» deb belgilang. Baho shu
-          brauzerda saqlanadi. Men audio eshita olmayman — bu baho faqat sizniki.
-        </p>
+        <span className="eyebrow">{tr('mrEyebrow')}</span>
+        <h1 className="display display--md">{tr('mrTitle')}</h1>
+        <p className="lede">{tr('mrLede')}</p>
         <div className="mr__counts">
-          <span>Jami: {counts.total}</span>
-          <span>Tasdiqlandi: {counts.approved}</span>
-          <span>Rad etildi: {counts.rejected}</span>
-          <span>Kutilmoqda: {counts.waiting}</span>
+          <span>{fill(tr('mrTotal'), { count: counts.total })}</span>
+          <span>{fill(tr('mrApproved'), { count: counts.approved })}</span>
+          <span>{fill(tr('mrRejected'), { count: counts.rejected })}</span>
+          <span>{fill(tr('mrWaiting'), { count: counts.waiting })}</span>
         </div>
         <button type="button" className="btn btn--secondary btn--sm" onClick={exportReport}>
           <Icon name="download" size={14} />
-          Hisobotni yuklab olish
+          {tr('mrExport')}
         </button>
         {note ? <p className="mr__note">{note}</p> : null}
       </header>
@@ -218,23 +294,28 @@ export function MusicReviewPage() {
                       type="button"
                       className={`mr__play${isPlaying ? ' is-on' : ''}`}
                       onClick={() => void toggleTrack(track)}
-                      aria-label={isPlaying ? `${track.title}ni to‘xtatish` : `${track.title}ni eshitish`}
+                      aria-label={isPlaying ? fill(tr('mrStopAria'), { title: track.title }) : fill(tr('mrListenAria'), { title: track.title })}
+                      aria-busy={loadingId === track.id}
                     >
-                      <Icon name={isPlaying ? 'pause' : 'play'} size={15} />
+                      {loadingId === track.id ? (
+                        <span className="spinner mr__spinner" />
+                      ) : (
+                        <Icon name={isPlaying ? 'pause' : 'play'} size={15} />
+                      )}
                     </button>
 
                     <div className="mr__body">
                       <span className="mr__title">
                         {track.title}
                         <span className={`mr__tag${track.src ? ' is-real' : ''}`}>
-                          {track.src ? 'Yozuv' : 'Sintez'}
+                          {track.src ? tr('mrRecord') : tr('mrSynth')}
                         </span>
                       </span>
                       <span className="mr__meta">
                         {track.artist ?? track.subtitle}
                         {track.src
-                          ? ` · ${formatDuration(loopSeconds(track))} tsikl`
-                          : ` · ${track.tempo} BPM · ${formatDuration(loopSeconds(track))} tsikl`}
+                          ? ` · ${formatDuration(trackDurationSeconds(track))} ${tr('mrFullRecord')}`
+                          : ` · ${track.tempo} BPM · ${formatDuration(loopSeconds(track))} ${tr('mrCycle')}`}
                       </span>
                       <span className="mr__source">
                         {track.licenceUrl ? (
@@ -242,17 +323,22 @@ export function MusicReviewPage() {
                             {track.licence}
                           </a>
                         ) : (
-                          track.licence ?? 'Loyihaning o‘z sintezi'
+                          track.licence ?? tr('mrOwnSynth')
                         )}
                         {track.sourceUrl ? (
                           <>
                             {' · '}
                             <a href={track.sourceUrl} target="_blank" rel="noreferrer noopener">
-                              Manba
+                              {tr('mrSource')}
                             </a>
                           </>
                         ) : null}
                       </span>
+                      {trackRights(track).attributionRequired ? (
+                        <span className="mr__credit">
+                          {fill(tr('mrCredit'), { credit: trackRights(track).credit })}
+                        </span>
+                      ) : null}
                     </div>
 
                     {verdictButtons(track.id)}
@@ -270,16 +356,21 @@ export function MusicReviewPage() {
                       className={`mr__play${isPlaying ? ' is-on' : ''}`}
                       onClick={() => toggleCandidate(candidate)}
                       aria-label={
-                        isPlaying ? `${candidate.title}ni to‘xtatish` : `${candidate.title}ni eshitish`
+                        isPlaying ? fill(tr('mrStopAria'), { title: candidate.title }) : fill(tr('mrListenAria'), { title: candidate.title })
                       }
+                      aria-busy={loadingId === candidate.id}
                     >
-                      <Icon name={isPlaying ? 'pause' : 'play'} size={15} />
+                      {loadingId === candidate.id ? (
+                        <span className="spinner mr__spinner" />
+                      ) : (
+                        <Icon name={isPlaying ? 'pause' : 'play'} size={15} />
+                      )}
                     </button>
 
                     <div className="mr__body">
                       <span className="mr__title">
                         {candidate.title}
-                        <span className="mr__tag">Nomzod</span>
+                        <span className="mr__tag">{tr("mrCandidate")}</span>
                       </span>
                       <span className="mr__meta">
                         {candidate.artist} · {candidate.genre} · {candidate.duration}
@@ -290,7 +381,7 @@ export function MusicReviewPage() {
                         </a>
                         {' · '}
                         <a href={candidate.sourceUrl} target="_blank" rel="noreferrer noopener">
-                          Manba
+                          {tr('mrSource')}
                         </a>
                         {candidate.note ? ` · ${candidate.note}` : null}
                       </span>
@@ -306,9 +397,7 @@ export function MusicReviewPage() {
       })}
 
       <p className="mr__foot small">
-        «Yozuv» — litsenziyasi tekshirilgan va <code>public/audio/</code> ichida turgan fayl.
-        «Nomzod» — topilgan, lekin hali yuklanmagan yozuv; u manba serveridan ijro etiladi.
-        «Sintez» — loyihaning o‘z sintezi, faqat zaxira sifatida.
+        {tr('mrFoot')}
       </p>
     </div>
   );

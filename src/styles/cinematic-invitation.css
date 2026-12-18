@@ -42,6 +42,29 @@
   display: block;
 }
 
+/* The poster sits underneath the film. A paused film with no decoded frame
+   paints black, so the poster is the only layer that is visible until the
+   first frame is really ready. */
+.cine__still {
+  z-index: 0;
+}
+
+.cine__film--video {
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.cine__film--video.is-ready {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cine__film--video {
+    transition: none;
+  }
+}
+
 .cine__scrim {
   position: absolute;
   inset: 0;
@@ -287,10 +310,8 @@
   gap: 8px;
   padding: 11px 20px;
   border: 1px solid rgba(247, 242, 231, 0.42);
-  border-radius: 999px;
-  background: rgba(8, 6, 5, 0.18);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  border-radius: 0;
+  background: rgba(8, 6, 5, 0.62);
   color: #f7f2e7;
   font-family: var(--xp-sans);
   font-size: 0.72rem;
@@ -309,7 +330,7 @@
 }
 
 .cine__btn--solid {
-  background: linear-gradient(180deg, #f4ede0 0%, #e8ddc6 100%);
+  background: #f4ede0;
   border-color: rgba(212, 175, 106, 0.6);
   color: #2b261f;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
@@ -317,7 +338,7 @@
 
 .cine__btn--solid:hover,
 .cine__btn--solid:focus-visible {
-  background: linear-gradient(180deg, #fffaf0 0%, #f0e6cc 100%);
+  background: #fffaf0;
   color: #1f1b16;
   transform: translateY(-1px);
 }
@@ -334,7 +355,37 @@
   border-color: rgba(247, 242, 231, 0.85);
 }
 
-/* ---------- progress and cue ---------- */
+/* ---------- progress, skip and cue ---------- */
+.cine__skip {
+  position: absolute;
+  z-index: 6;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid rgba(247, 242, 231, 0.35);
+  border-radius: 0;
+  background: rgba(8, 6, 5, 0.72);
+  color: #f7f2e7;
+  font: inherit;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+
+.cine__skip:hover,
+.cine__skip:focus-visible {
+  background: rgba(8, 6, 5, 0.78);
+  border-color: rgba(247, 242, 231, 0.8);
+  outline: none;
+}
+
+.cine__skip:focus-visible {
+  box-shadow: 0 0 0 3px rgba(247, 242, 231, 0.95);
+}
+
 .cine__cue {
   position: absolute;
   z-index: 5;
@@ -459,6 +510,21 @@
   .cine__sprig {
     height: 140px;
     opacity: 0.4;
+  }
+
+  .cine--compact .cine__sprigs {
+    display: none;
+  }
+
+  .cine--compact .cine__dust-dot:nth-child(n + 4) {
+    display: none;
+  }
+
+  .cine__skip {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
   }
 }
 

@@ -18,8 +18,7 @@ export function InteractiveGallery({ images, kicker = 'Galereya', title = 'Bizni
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const touchStartX = useRef<number | null>(null);
+  const expandRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const q = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -40,6 +39,18 @@ export function InteractiveGallery({ images, kicker = 'Galereya', title = 'Bizni
   const next = useCallback(() => go(index + 1), [go, index]);
   const prev = useCallback(() => go(index - 1), [go, index]);
 
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setExpanded(false);
+        expandRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [expanded]);
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
@@ -47,24 +58,7 @@ export function InteractiveGallery({ images, kicker = 'Galereya', title = 'Bizni
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       prev();
-    } else if (e.key === 'Escape' && expanded) {
-      setExpanded(false);
-    } else if (e.key === 'Enter' && document.activeElement === stageRef.current) {
-      setExpanded((v) => !v);
     }
-  };
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0]?.clientX ?? null;
-  };
-
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const dx = (e.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
-    touchStartX.current = null;
-    if (Math.abs(dx) < 48) return;
-    if (dx < 0) next();
-    else prev();
   };
 
   if (images.length === 0) return null;
@@ -80,15 +74,12 @@ export function InteractiveGallery({ images, kicker = 'Galereya', title = 'Bizni
         </div>
 
         <div
-          ref={stageRef}
           className={`xp-gallery__stage${expanded ? ' is-expanded' : ''}${reduced ? ' is-reduced' : ''}`}
           tabIndex={0}
           role="region"
           aria-roledescription="carousel"
           aria-label={`${index + 1} / ${images.length}: ${current.alt}`}
           onKeyDown={onKeyDown}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
         >
           <img
             key={current.src}
@@ -118,10 +109,12 @@ export function InteractiveGallery({ images, kicker = 'Galereya', title = 'Bizni
           </button>
 
           <button
+            ref={expandRef}
             type="button"
             className="xp-gallery__expand"
             onClick={() => setExpanded((v) => !v)}
             aria-pressed={expanded}
+            aria-expanded={expanded}
             aria-label={expanded ? 'Kichraytirish' : 'Katta ko‘rish'}
           >
             <Icon name={expanded ? 'close' : 'expand'} size={16} />
@@ -132,13 +125,16 @@ export function InteractiveGallery({ images, kicker = 'Galereya', title = 'Bizni
           </span>
         </div>
 
-        <div className="xp-gallery__thumbs" role="tablist" aria-label="Suratlar">
+        <p className="visually-hidden" aria-live="polite">
+          {index + 1} / {images.length}: {current.alt}
+        </p>
+
+        <div className="xp-gallery__thumbs" role="group" aria-label="Suratlar">
           {images.map((img, i) => (
             <button
               key={img.src}
               type="button"
-              role="tab"
-              aria-selected={i === index}
+              aria-current={i === index ? 'true' : undefined}
               aria-label={`Surat ${i + 1}: ${img.alt}`}
               className={`xp-gallery__thumb${i === index ? ' is-active' : ''}`}
               onClick={() => go(i)}

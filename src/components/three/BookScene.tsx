@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { reportError } from '../../lib/errors';
 import * as THREE from 'three';
 import type { Invitation } from '../../lib/types';
 import {
@@ -24,13 +25,15 @@ interface LeafProps {
   segments: number;
   endpaper: THREE.Texture | null;
   quality: QualityProfile;
+  /** Timeline-controlled: `current` is continuous and must not lag behind. */
+  controlled?: boolean;
 }
 
 /**
  * One physical sheet. It rotates around the spine while its vertices bend, so the
  * paper curls instead of swinging like a rigid board.
  */
-function Sheet({ invitation, index, current, kind, segments, endpaper, quality }: LeafProps) {
+function Sheet({ invitation, index, current, kind, segments, endpaper, quality, controlled = false }: LeafProps) {
   const group = useRef<THREE.Group>(null);
   const mesh = useRef<THREE.Mesh>(null);
   const progress = useRef(0);
@@ -57,8 +60,14 @@ function Sheet({ invitation, index, current, kind, segments, endpaper, quality }
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   useFrame((_, delta) => {
-    const target = current > index ? 1 : 0;
-    progress.current = THREE.MathUtils.damp(progress.current, target, 4, delta);
+    const target = controlled
+      ? Math.min(1, Math.max(0, current - index))
+      : current > index
+        ? 1
+        : 0;
+    progress.current = controlled
+      ? target
+      : THREE.MathUtils.damp(progress.current, target, 4, delta);
     if (group.current) {
       group.current.rotation.y = -Math.PI * progress.current;
       group.current.position.y = Math.sin(progress.current * Math.PI) * 0.07;
@@ -113,6 +122,8 @@ function Sheet({ invitation, index, current, kind, segments, endpaper, quality }
 interface CoverProps {
   invitation: Invitation;
   opened: boolean;
+  /** One invitation timeline progress ref; when present the cover follows it. */
+  timeline?: { current: number };
   segments: number;
   endpaper: THREE.Texture | null;
   quality: QualityProfile;
@@ -120,7 +131,7 @@ interface CoverProps {
 }
 
 /** Front cover: a real board with printed face, inner lining and a hanging ribbon. */
-function Cover({ invitation, opened, segments, endpaper, quality, onProgress }: CoverProps) {
+function Cover({ invitation, opened, timeline, segments, endpaper, quality, onProgress }: CoverProps) {
   const group = useRef<THREE.Group>(null);
   const mesh = useRef<THREE.Mesh>(null);
   const progress = useRef(0);
@@ -147,7 +158,11 @@ function Cover({ invitation, opened, segments, endpaper, quality, onProgress }: 
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   useFrame((_, delta) => {
-    progress.current = THREE.MathUtils.damp(progress.current, opened ? 1 : 0, 2.6, delta);
+    if (timeline) {
+      progress.current = Math.min(1, Math.max(0, timeline.current));
+    } else {
+      progress.current = THREE.MathUtils.damp(progress.current, opened ? 1 : 0, 2.6, delta);
+    }
     onProgress(progress.current);
 
     if (group.current) {
@@ -204,12 +219,14 @@ function Cover({ invitation, opened, segments, endpaper, quality, onProgress }: 
 function Book({
   invitation,
   opened,
-  page,
+  page = 0,
+  timeline,
   quality,
 }: {
   invitation: Invitation;
   opened: boolean;
-  page: number;
+  page?: number;
+  timeline?: { current: number };
   quality: QualityProfile;
 }) {
   const { palette } = invitation.design;
@@ -232,9 +249,13 @@ function Book({
   useEffect(() => () => endpaper?.dispose(), [endpaper]);
 
   useFrame((state, delta) => {
+    const openValue = timeline
+      ? Math.min(1, Math.max(0, timeline.current))
+      : openRef.current;
+    if (timeline) openRef.current = openValue;
     if (group.current) {
       // Closed book sits centred; as the cover opens the spread recentres.
-      const targetX = -(PAGE_W / 2) * (1 - openRef.current);
+      const targetX = -(PAGE_W / 2) * (1 - openValue);
       group.current.position.x = THREE.MathUtils.damp(group.current.position.x, targetX, 2.6, delta);
       group.current.rotation.z = THREE.MathUtils.damp(
         group.current.rotation.z,
@@ -305,17 +326,23 @@ function Book({
           key={kind}
           invitation={invitation}
           index={index}
-          current={page}
+          current={
+            timeline
+              ? Math.min(PAGES.length, Math.max(0, (timeline.current - 0.4) / 0.6) * PAGES.length)
+              : page
+          }
           kind={kind}
           segments={segments}
           endpaper={endpaper}
           quality={quality}
+          controlled={Boolean(timeline)}
         />
       ))}
 
       <Cover
         invitation={invitation}
         opened={opened}
+        timeline={timeline}
         segments={segments}
         endpaper={endpaper}
         quality={quality}
@@ -330,20 +357,32 @@ function Book({
 export function BookScene({
   invitation,
   opened,
-  page,
+  page = 0,
+  progress,
   quality,
   onReady,
   onFail,
 }: {
   invitation: Invitation;
   opened: boolean;
-  page: number;
+  page?: number;
+  /** The invitation's one timeline: cover and pages follow this ref directly. */
+  progress?: { current: number };
   quality: QualityProfile;
   onReady?: () => void;
   onFail?: () => void;
 }) {
   const { ref, active } = useInView<HTMLDivElement>();
   const shadows = quality.shadows;
+  // Unmounting the canvas disposes its WebGL context and can emit a late
+  // `webglcontextlost`. That is normal teardown, not a scene failure.
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
   return (
     <div ref={ref} className="scene-canvas">
@@ -363,7 +402,12 @@ export function BookScene({
           gl.domElement.addEventListener(
             'webglcontextlost',
             (event) => {
+              if (!alive.current) return;
               event.preventDefault();
+              reportError(new Error('WebGL context lost'), {
+                area: '3d',
+                action: 'book-scene-context-lost',
+              });
               onFail?.();
             },
             { once: true },
@@ -387,7 +431,13 @@ export function BookScene({
           shadow-bias={-0.0005}
         />
         <directionalLight position={[-3, 1, 2]} intensity={0.55} color="#ffe6c8" />
-        <Book invitation={invitation} opened={opened} page={page} quality={quality} />
+        <Book
+          invitation={invitation}
+          opened={opened}
+          page={page}
+          timeline={progress}
+          quality={quality}
+        />
 
         {shadows ? (
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.42, 0.1]} receiveShadow>

@@ -23,13 +23,15 @@ import { sectionPlan } from '../../lib/templates/blueprint';
 import { resolveTemplatePhoto } from '../../lib/invitation';
 import { FONTS } from '../../lib/templates/catalog';
 import { resolveVideoDesign } from '../../lib/designs';
-import { resolveCinematic } from '../../lib/cinematic';
+import { previewVisual } from '../../lib/templates/preview';
 import { resolveBackdrop } from '../../lib/templates/background';
 import { familyOfTemplate } from '../../lib/templates/families';
 import { FamilyMark } from './FamilyMark';
 import '../../styles/families.css';
 import '../../styles/luxury.css';
 import { Icon } from '../Icon';
+import { SafeImage } from '../media/SafeImage';
+import { useMediaSrc } from '../../hooks/useMediaSrc';
 import { Reveal } from './Reveal';
 import { Countdown } from './Countdown';
 import { CalendarCard } from './CalendarCard';
@@ -40,6 +42,7 @@ import { InvitationBackdrop } from './InvitationBackdrop';
 import { RsvpCard, type RsvpInput } from './RsvpCard';
 import { Divider, Hall, Rings } from './Ornaments';
 import { useCinematicScroll } from '../../lib/useCinematicScroll';
+import { nameSize } from '../../lib/typography';
 import { useSmoothScroll } from '../../lib/useSmoothScroll';
 import { orderForScript, scriptFor } from '../../lib/cinematic-script';
 import { SceneDecor } from './SceneDecor';
@@ -48,7 +51,7 @@ import { MusicPlayer } from './MusicPlayer';
 interface ExperienceProps {
   invitation: Invitation;
   guest?: Guest;
-  onRsvp: (input: RsvpInput) => Promise<void> | void;
+  onRsvp: (input: RsvpInput) => Promise<{ queued?: boolean } | void> | { queued?: boolean } | void;
   onShare: () => void;
   shareNote: string | null;
   musicPlaying: boolean;
@@ -110,6 +113,9 @@ export function InvitationExperience({
   const [rsvpInView, setRsvpInView] = useState(false);
   const [viewer, setViewer] = useState<number | null>(null);
   const mainRef = useRef<HTMLElement>(null);
+  const viewerRef = useRef<HTMLDivElement>(null);
+  const viewerCloseRef = useRef<HTMLButtonElement>(null);
+  const viewerReturnRef = useRef<HTMLElement | null>(null);
   const variant = experienceVariant(invitation);
   // The seven film families share this page engine; the family number drives
   // the signature mark and the small structural accents of the collection.
@@ -121,18 +127,46 @@ export function InvitationExperience({
   const custom = design.custom ?? {};
   const showCountdown = custom.countdown !== false;
   const gallery = safeList(content.gallery, 'image');
+  const secondaryPoster = useMediaSrc(resolveTemplatePhoto(invitation, 'secondary'));
 
   // Photo viewer: Escape closes, arrows walk the set. Focus returns to the
   // gallery button because the overlay is unmounted, not hidden.
+  const closeViewer = () => {
+    setViewer(null);
+    window.setTimeout(() => viewerReturnRef.current?.focus(), 0);
+  };
+
   useEffect(() => {
     if (viewer === null) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setViewer(null);
+      if (event.key === 'Escape') {
+        setViewer(null);
+        window.setTimeout(() => viewerReturnRef.current?.focus(), 0);
+        return;
+      }
       if (event.key === 'ArrowRight') setViewer((index) => (index === null ? null : (index + 1) % gallery.length));
       if (event.key === 'ArrowLeft') setViewer((index) => (index === null ? null : (index - 1 + gallery.length) % gallery.length));
+      if (event.key === 'Tab') {
+        const root = viewerRef.current;
+        if (!root) return;
+        const nodes = Array.from(
+          root.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'),
+        );
+        if (nodes.length === 0) return;
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
+    window.setTimeout(() => viewerCloseRef.current?.focus(), 0);
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
@@ -145,7 +179,7 @@ export function InvitationExperience({
     [content.dateISO, content.timeText],
   );
   const film = useMemo(() => resolveVideoDesign(invitation), [invitation]);
-  const cinematic = useMemo(() => resolveCinematic(invitation), [invitation]);
+  const visual = useMemo(() => previewVisual(invitation), [invitation]);
   const backdrop = useMemo(() => resolveBackdrop(invitation), [invitation]);
   // The cover the guest already saw is the first frame of this scene: the
   // handoff has no image change, only a change of scale.
@@ -159,12 +193,14 @@ export function InvitationExperience({
     query.addEventListener('change', sync);
     return () => query.removeEventListener('change', sync);
   }, []);
-  const heroPoster = cinematic.enabled ? cinematic.poster : film.poster;
-  const heroVideo = cinematic.enabled
-    ? portrait
-      ? cinematic.mobileSrc
-      : cinematic.desktopSrc
-    : film.video;
+  const heroPoster = useMediaSrc(visual.poster);
+  const heroVideo = portrait ? visual.videoMobile : visual.videoDesktop;
+  // The hero already plays the cover film. If the host attached the very same
+  // file as the optional scroll film, do not mount the same scene a second time.
+  const scrollFilmSrc = design.film?.src?.trim() ?? '';
+  const duplicateHeroFilm =
+    Boolean(scrollFilmSrc) &&
+    [visual.videoDesktop, visual.videoMobile].some((source) => source && source.trim() === scrollFilmSrc);
 
   const message =
     language === 'ru'
@@ -193,7 +229,7 @@ export function InvitationExperience({
   };
   const monogram = initials(content.firstName, content.secondName);
   const calendarHref = event ? googleCalendarUrl(invitation, event) : null;
-  const names = `${content.firstName}${content.secondName ? ` va ${content.secondName}` : ''}`;
+  const names = `${content.firstName}${content.secondName ? ` ${tr('publicConnector')} ${content.secondName}` : ''}`;
   const dateText = formatDate(content.dateISO, language);
   const weekdayText = formatWeekday(content.dateISO, language);
 
@@ -226,7 +262,7 @@ export function InvitationExperience({
             </div>
           ) : (
             <p className="xp-letter__guest">
-              Sizni ushbu kechamizning aziz mehmoni bo‘lishga taklif qilamiz.
+              {tr('publicFallbackLetter')}
             </p>
           )}
           <span className="xp-letter__mark" aria-hidden="true">
@@ -239,10 +275,13 @@ export function InvitationExperience({
                 <figure key={`${index}-${src.slice(-12)}`} className="xp-gallery__item">
                   <button
                     type="button"
-                    onClick={() => setViewer(index)}
+                    onClick={() => {
+                      viewerReturnRef.current = document.activeElement as HTMLElement | null;
+                      setViewer(index);
+                    }}
                     aria-label={`${index + 1} ${tr('openPhoto')}`}
                   >
-                    <img src={src} alt={`${tr('galleryPhoto')} ${index + 1}`} loading="lazy" />
+                    <SafeImage src={src} alt={`${tr('galleryPhoto')} ${index + 1}`} loading="lazy" />
                   </button>
                 </figure>
               ))}
@@ -376,11 +415,11 @@ export function InvitationExperience({
         </Reveal>
       </section>
     ),
-    film: design.film?.src?.trim() ? (
+    film: scrollFilmSrc && !duplicateHeroFilm ? (
       <ScrollFilm
-        src={design.film.src.trim()}
-        poster={resolveTemplatePhoto(invitation, 'secondary')}
-        caption={design.film.caption?.trim() || undefined}
+        src={scrollFilmSrc}
+        poster={secondaryPoster}
+        caption={design.film?.caption?.trim() || undefined}
       />
     ) : null,
     gift: giftCard ? (
@@ -399,6 +438,9 @@ export function InvitationExperience({
               <Icon name={giftCopied ? 'check' : 'copy'} size={15} />
               {giftCopied ? tr('copied') : tr('copyNumber')}
             </button>
+            <span className="visually-hidden" role="status" aria-live="polite">
+              {giftCopied ? tr('copied') : ''}
+            </span>
           </div>
         </Reveal>
       </section>
@@ -463,6 +505,7 @@ export function InvitationExperience({
       data-font={design.font}
       data-film={film.id}
       data-family={family || undefined}
+      data-name-size={nameSize(content.firstName, content.secondName)}
       style={style}
       id="top"
     >
@@ -470,7 +513,7 @@ export function InvitationExperience({
       {script ? <SceneDecor kind={script.decor} /> : null}
 
       <header className="xp-bar">
-        <a className="xp-bar__mark" href="#top" aria-label="Sahifa boshiga">
+        <a className="xp-bar__mark" href="#top" aria-label={tr('publicBackTop')}>
           {monogram}
         </a>
         <span className="xp-bar__title">{names}</span>
@@ -495,9 +538,14 @@ export function InvitationExperience({
         </div>
       </header>
 
-      {shareNote ? <div className="xp-toast">{shareNote}</div> : null}
+      {shareNote ? (
+        <div className="xp-toast" role="status" aria-live="polite">
+          {shareNote}
+        </div>
+      ) : null}
 
-      <main ref={mainRef}>
+      <main ref={mainRef} tabIndex={-1}>
+        <span className="visually-hidden">{tr('invitation')}: {names}</span>
         <CinematicOpening
           video={heroVideo}
           poster={heroPoster}
@@ -558,7 +606,7 @@ export function InvitationExperience({
                 const phone = safePhone(contact.phone);
                 return (
                   <li key={contact.id}>
-                    <span>{contact.name || 'Aloqa'}</span>
+                    <span>{contact.name || tr('publicContact')}</span>
                     {phone ? <a href={`tel:${phone}`}>{contact.phone}</a> : <span>{contact.phone}</span>}
                   </li>
                 );
@@ -595,28 +643,31 @@ export function InvitationExperience({
 
       {viewer !== null && gallery[viewer] ? (
         <div
+          ref={viewerRef}
           className="photoview"
           role="dialog"
           aria-modal="true"
-          aria-label={tr('galleryPhoto')}
+          aria-label={`${tr('galleryPhoto')} — ${viewer + 1} / ${gallery.length}`}
         >
           <div className="photoview__bar">
             <span className="photoview__count">
               {viewer + 1} / {gallery.length}
             </span>
             <button
+              ref={viewerCloseRef}
               type="button"
               className="photoview__close"
-              onClick={() => setViewer(null)}
+              onClick={closeViewer}
               aria-label={tr('closePhoto')}
             >
               <Icon name="close" size={18} />
             </button>
           </div>
           <div className="photoview__stage">
-            <img
+            <SafeImage
               src={safeUrl(gallery[viewer], 'image') ?? ''}
               alt={`${tr('galleryPhoto')} ${viewer + 1}`}
+              loading="eager"
             />
           </div>
           <div className="photoview__foot">

@@ -8,9 +8,17 @@ import { usesVintageTvExperience } from '../lib/templates/experiences';
 import { InvitationExperience } from '../components/experience/InvitationExperience';
 import type { RsvpInput } from '../components/experience/RsvpCard';
 import { Icon } from '../components/Icon';
+import { ErrorBoundary } from '../components/ErrorBoundary';
+import { StaticCover } from '../components/three/StaticCover';
+import { AppError, getErrorMessage, isOnline, reportError, withRetry } from '../lib/errors';
 import { Seo } from '../components/Seo';
 import { musicEngine, getTrack } from '../lib/music';
-import { publicInvitationUrl } from '../lib/qr';
+import {
+  canUseWebShare,
+  copyText,
+  safePublicInvitationUrl,
+  shareNative,
+} from '../lib/qr';
 import { resolveRsvpTransport } from '../lib/rsvp';
 import { visitorId } from '../lib/visitor';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -18,9 +26,12 @@ import { resolveOpening } from '../lib/openings';
 import { resolveTemplatePhoto } from '../lib/invitation';
 import { absoluteUrl, shareImage, SITE_NAME } from '../lib/site';
 import { detectLanguage, t } from '../lib/i18n';
+import { formatLongDate } from '../lib/format';
 import { useCinematicSequence } from '../lib/cinematic-sequence';
 import { useReducedMotion } from '../hooks/useEnvironment';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { fetchGuestByToken, fetchPublicInvitation, insertRsvp, insertView } from '../lib/remote';
+import { queueRsvp } from '../lib/pwa-sync';
 import type { Guest, Invitation } from '../lib/types';
 
 /**
@@ -56,29 +67,46 @@ export function PublicInvitationPage() {
     settings.motion === 'reduced' || (settings.motion !== 'full' && systemReduced);
   const sequence = useCinematicSequence(reduced);
   const begun = useRef(false);
+
+  // When the opening ends, move keyboard focus into the invitation content.
+  useEffect(() => {
+    if (sequence.phase !== 'read') return;
+    const main = document.querySelector<HTMLElement>('.public-page .xp main');
+    main?.focus({ preventScroll: true });
+  }, [sequence.phase]);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
   const [remoteInvitation, setRemoteInvitation] = useState<Invitation | null>(null);
   const [remoteGuest, setRemoteGuest] = useState<Guest | null>(null);
-  const [cloudLoading, setCloudLoading] = useState(isSupabaseConfigured);
-  const [cloudError, setCloudError] = useState(false);
+  const [cloudLoading, setCloudLoading] = useState(() => isSupabaseConfigured && !localInvitation);
+  const [cloudError, setCloudError] = useState<string | null>(null);
+  const online = useOnlineStatus();
 
   // A guest on another device has no local copy: read the published row.
+  // When this browser already owns the invitation, that local copy is enough.
   useEffect(() => {
-    if (!isSupabaseConfigured || !slug) {
+    if (!isSupabaseConfigured || !slug || localInvitation) {
       setCloudLoading(false);
       return;
     }
     let active = true;
     setCloudLoading(true);
-    fetchPublicInvitation(slug)
+    withRetry(() => fetchPublicInvitation(slug), {
+      attempts: 2,
+      baseDelayMs: 700,
+      context: { area: 'public-invitation', action: 'fetch' },
+    })
       .then((value) => {
         if (active) setRemoteInvitation(value);
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!active) return;
         setRemoteInvitation(null);
-        setCloudError(true);
+        reportError(error, { area: 'public-invitation', action: 'fetch' });
+        // Keep a short technical code for the schema-gap check, but show the
+        // standard user message from one place.
+        const technical = error instanceof Error ? error.message : 'fetch_failed';
+        setCloudError(technical || getErrorMessage(error, 'fetch_failed'));
       })
       .finally(() => {
         if (active) setCloudLoading(false);
@@ -86,7 +114,7 @@ export function PublicInvitationPage() {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, online, localInvitation]);
 
   const loaded = localInvitation ?? remoteInvitation ?? undefined;
   // A private draft is not a public page. It opens only with `?preview=1`,
@@ -110,7 +138,10 @@ export function PublicInvitationPage() {
           createdAt: new Date().toISOString(),
         });
       })
-      .catch(() => undefined);
+      .catch((error: unknown) => {
+        // Token is deliberately not logged: it is a personal access secret.
+        reportError(error, { area: 'public-invitation', action: 'fetch-guest' });
+      });
     return () => {
       active = false;
     };
@@ -130,16 +161,30 @@ export function PublicInvitationPage() {
       guestId: guest?.id ?? null,
       visitorId: visitorId(),
     });
-    if (invitation.remoteId) {
+    if (invitation.remoteId && isOnline()) {
       void insertView(invitation.remoteId, {
         device: deviceClass(),
-        guestId: null,
+        // Only a server-side guest uuid is valid here; a local guest id is not.
+        guestId: remoteGuest?.id ?? null,
         viewerKey: visitorId(),
-      }).catch(() => undefined);
+      }).catch((error: unknown) => {
+        // View counting is best effort; the guest page keeps working.
+        reportError(error, { area: 'analytics', action: 'insert-view' });
+      });
     }
   }, [invitation, guest?.id, recordView]);
 
-  useEffect(() => () => musicEngine.pause(), []);
+  // The engine is the only source of truth for playback: if a start is blocked
+  // or a file fails, the page must not keep showing a pause icon.
+  useEffect(() => {
+    const unsubscribe = musicEngine.subscribe((state) => {
+      setMusicPlaying(state.trackId ? state.playing : false);
+    });
+    return () => {
+      unsubscribe();
+      musicEngine.pause();
+    };
+  }, []);
 
   // Warm the 3D chunk during the cover, so the envelope never starts on an
   // empty stage while the network is still fetching the scene.
@@ -175,6 +220,23 @@ export function PublicInvitationPage() {
     }
   }, [invitation]);
 
+  const skipSequence = useCallback(() => {
+    markOpened();
+    sequence.skip();
+  }, [markOpened, sequence.skip]);
+
+  // Escape is the keyboard equivalent of the visible skip control.
+  useEffect(() => {
+    if (sequence.phase === 'idle' || sequence.phase === 'read') return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      skipSequence();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [sequence.phase, skipSequence]);
+
   // The page stays at the film until the last reveal has landed.
   useEffect(() => {
     if (sequence.phase === 'read') return;
@@ -183,9 +245,12 @@ export function PublicInvitationPage() {
 
   const startMusic = useCallback(() => {
     if (!invitation || !invitation.music.enabled || !invitation.music.trackId) return;
-    void musicEngine
-      .play(invitation.music.trackId, invitation.music.volume)
-      .then((ok) => setMusicPlaying(ok));
+    void musicEngine.play(invitation.music.trackId, invitation.music.volume).then((ok) => {
+      setMusicPlaying(ok);
+      if (ok) return;
+      setShareNote(t(detectLanguage(), 'publicMusicBlocked'));
+      window.setTimeout(() => setShareNote(null), 3600);
+    });
   }, [invitation]);
 
   const toggleMusic = () => {
@@ -200,18 +265,28 @@ export function PublicInvitationPage() {
   const share = async () => {
     if (!invitation) return;
     const language = detectLanguage();
-    const url = publicInvitationUrl(invitation.slug);
+    const showNote = (key: 'shareCopied' | 'shareFailed') => {
+      setShareNote(t(language, key));
+      window.setTimeout(() => setShareNote(null), 2400);
+    };
+    const url = invitation.status === 'published' ? safePublicInvitationUrl(invitation.slug) : null;
+    if (!url) {
+      showNote('shareFailed');
+      return;
+    }
     try {
-      if (navigator.share) {
-        await navigator.share({ title: invitation.title, url });
-        return;
+      if (canUseWebShare()) {
+        const shared = await shareNative({
+          title: invitation.title,
+          text: t(language, 'shareText'),
+          url,
+        });
+        if (shared) return;
       }
-      await navigator.clipboard.writeText(url);
-      setShareNote(t(language, 'shareCopied'));
-      window.setTimeout(() => setShareNote(null), 2400);
-    } catch {
-      setShareNote(t(language, 'shareCopied'));
-      window.setTimeout(() => setShareNote(null), 2400);
+      showNote((await copyText(url)) ? 'shareCopied' : 'shareFailed');
+    } catch (error) {
+      if ((error as { name?: string } | null)?.name === 'AbortError') return;
+      showNote((await copyText(url)) ? 'shareCopied' : 'shareFailed');
     }
   };
 
@@ -231,52 +306,62 @@ export function PublicInvitationPage() {
     [recordRsvp],
   );
 
-  const submitRsvp = async (input: RsvpInput) => {
+  const submitRsvp = async (input: RsvpInput): Promise<{ queued?: boolean } | void> => {
     if (!invitation) return;
+    let queued = false;
     // Hosted invitation: the answer belongs on the server, so the host sees it
-    // on any device. The local copy (if this device is the host) keeps its own
-    // record through the existing transport.
+    // on any device. Without a connection it is queued on this device and the
+    // guest is told it is pending, not sent.
     if (invitation.remoteId) {
-      await insertRsvp(invitation.remoteId, {
-        guestId: guest?.id ?? null,
+      const remotePayload = {
+        // A personal-link answer is tied to the server guest row, so the host
+        // sees who answered and cannot count the same link twice.
+        guestId: remoteGuest?.id ?? null,
         name: input.name,
         answer: input.answer,
         seats: input.seats,
         message: input.message,
-      });
+      };
+      const enqueue = () => {
+        queueRsvp({
+          invitationId: invitation.remoteId as string,
+          ...remotePayload,
+          createdAt: new Date().toISOString(),
+        });
+        queued = true;
+      };
+      if (!isOnline()) {
+        enqueue();
+      } else {
+        try {
+          await insertRsvp(invitation.remoteId, remotePayload);
+        } catch (error) {
+          if (error instanceof AppError && (error.kind === 'network' || error.kind === 'offline')) {
+            enqueue();
+          } else {
+            throw error;
+          }
+        }
+      }
     }
     if (localInvitation) {
       await rsvpTransport.submit({ invitationId: localInvitation.id, ...input });
     }
+    if (queued) return { queued: true };
   };
 
-  if (!invitation && cloudLoading) {
-    return (
-      <div className="public-missing" role="status" aria-live="polite">
-        <Seo title="Yuklanmoqda — Taklifnoma Studio" />
-        <span className="spinner" />
-        <p className="lede">Taklifnoma yuklanmoqda…</p>
-      </div>
-    );
-  }
-
-  if (!invitation) {
+  // A draft link without `?preview=1` gets a clear explanation instead of the
+  // generic "not found" page. Check the local copy first so a draft never waits
+  // for a slow server request just to say it is not published.
+  if (!invitation && loaded && loaded.status !== 'published' && !preview) {
     const language = detectLanguage();
     return (
       <div className="public-missing">
-        <Seo title={t(language, 'notFoundTitle')} noindex />
+        <Seo title={t(language, 'publicUnpublishedSeo')} noindex />
         <span className="monogram-lg">TS</span>
-        <h1 className="display display--md">
-          {cloudError ? t(language, 'errorLoad') : t(language, 'notFoundTitle')}
-        </h1>
-        <p className="lede">
-          {cloudError ? t(language, 'errorNetwork') : t(language, 'notFoundText')}
-        </p>
-        {cloudError ? (
-          <button type="button" className="btn btn--sm" onClick={() => window.location.reload()}>
-            {t(language, 'backHome')}
-          </button>
-        ) : null}
+        <span className="eyebrow">{t(language, 'publicUnpublishedKicker')}</span>
+        <h1 className="display display--md">{t(language, 'publicUnpublishedTitle')}</h1>
+        <p className="lede">{t(language, 'publicUnpublishedText')}</p>
         <Link to="/" className="btn btn--secondary btn--sm">
           {t(language, 'backHome')}
         </Link>
@@ -284,7 +369,65 @@ export function PublicInvitationPage() {
     );
   }
 
+  if (!invitation && cloudLoading) {
+    return (
+      <div className="public-missing" role="status" aria-live="polite">
+        <Seo title={t(detectLanguage(), 'commonSeoLoading')} noindex />
+        <span className="monogram-lg">TS</span>
+        <span className="spinner" />
+        <p className="lede">{t(detectLanguage(), 'publicLoading')}</p>
+      </div>
+    );
+  }
+
+  if (!invitation) {
+    const language = detectLanguage();
+    // A missing table is not a network problem. Say so, because "check your
+    // internet" sends the host looking in the wrong place.
+    const schemaMissing = Boolean(
+      cloudError && /could not find the table|PGRST205|does not exist|schema cache/i.test(cloudError),
+    );
+    return (
+      <div className="public-missing">
+        <Seo title={t(language, 'notFoundTitle')} noindex />
+        <span className="monogram-lg">TS</span>
+        <h1 className="display display--md">
+          {!online && !cloudError
+            ? t(language, 'publicOfflineTitle')
+            : cloudError
+              ? t(language, 'errorLoad')
+              : t(language, 'notFoundTitle')}
+        </h1>
+        <p className="lede">
+          {!online && !cloudError
+            ? t(language, 'publicOfflineText')
+            : schemaMissing
+              ? t(language, 'publicSchemaText')
+              : cloudError
+                ? t(language, 'errorNetwork')
+                : t(language, 'notFoundText')}
+        </p>
+        <div className="public-missing__actions">
+          {cloudError ? (
+            <button type="button" className="btn btn--sm" onClick={() => window.location.reload()}>
+              {t(language, 'commonRetry')}
+            </button>
+          ) : null}
+          <Link to="/" className="btn btn--secondary btn--sm">
+            {t(language, 'backHome')}
+          </Link>
+          <Link to="/shablonlar" className="btn btn--ghost btn--sm">
+            {t(language, 'publicAllTemplates')}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const isDraft = invitation.status !== 'published';
+  // A personal link whose token is unknown still opens the public invitation,
+  // but says clearly that the guest's name could not be matched.
+  const tokenInvalid = Boolean(token) && !guest && (!cloudLoading || Boolean(localInvitation));
   const vintage = usesVintageTvExperience(invitation);
   const openingKind = resolveOpening(invitation);
   // A real 3D scene can follow the timeline's progress; a designed 2D reveal
@@ -309,21 +452,30 @@ export function PublicInvitationPage() {
     else sequence.finishOpening();
   };
 
+  const language = detectLanguage();
   const names = `${invitation.content.firstName}${
-    invitation.content.secondName ? ` va ${invitation.content.secondName}` : ''
-  }`;
+    invitation.content.secondName ? ` ${t(language, 'publicConnector')} ${invitation.content.secondName}` : ''
+  }`.trim();
   const shareCover = shareImage(resolveTemplatePhoto(invitation, 'cover'));
+  const readableDate = invitation.content.dateISO
+    ? formatLongDate(invitation.content.dateISO, language)
+    : '';
   const shareDescription =
-    [invitation.content.eventTitle, invitation.content.dateISO, invitation.content.venue]
+    [invitation.content.eventTitle, readableDate, invitation.content.venue]
       .filter(Boolean)
       .join(' · ') || invitation.content.message.slice(0, 160);
+  const seoTitle = names
+    ? `${names} — ${invitation.content.eventTitle || invitation.title}`
+    : invitation.content.eventTitle || invitation.title || 'Taklifnoma';
+  const canonicalUrl =
+    invitation.status === 'published' ? safePublicInvitationUrl(invitation.slug) : null;
   const eventJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Event',
-    name: `${names} — ${invitation.content.eventTitle}`,
+    name: seoTitle,
     startDate: invitation.content.dateISO || undefined,
     description: invitation.content.message.slice(0, 300),
-    url: absoluteUrl(`/i/${invitation.slug}`),
+    url: canonicalUrl ?? undefined,
     image: shareCover,
     eventStatus: 'https://schema.org/EventScheduled',
     organizer: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
@@ -339,27 +491,44 @@ export function PublicInvitationPage() {
   return (
     <div className={`public-page${isDraft ? ' public-page--draft' : ''}`}>
       <Seo
-        title={`${names} — ${invitation.content.eventTitle}`}
+        title={seoTitle}
         description={shareDescription}
         image={shareCover ?? '/images/og-default.jpg'}
-        url={absoluteUrl(`/i/${invitation.slug}`)}
+        url={canonicalUrl ?? absoluteUrl('/')}
         type="article"
-        locale={detectLanguage()}
-        noindex={isDraft}
+        locale={language}
+        noindex={isDraft || preview || Boolean(token)}
         jsonLd={eventJsonLd}
       />
 
+      {tokenInvalid ? (
+        <div className="public-token-note" role="status">
+          <Icon name="alert" size={14} />
+          <span>{t(detectLanguage(), 'publicTokenInvalid')}</span>
+          <Link to={`/i/${encodeURIComponent(invitation.slug)}`}>
+            {t(detectLanguage(), 'publicTokenGeneral')}
+          </Link>
+        </div>
+      ) : null}
+
       {vintage ? (
-        <VintageTvInvitation
-          invitation={invitation}
-          guest={guest}
-          onRsvp={submitRsvp}
-          hasMusic={hasMusic}
-          musicPlaying={musicPlaying}
-          onToggleMusic={toggleMusic}
-          onShare={share}
-          shareNote={shareNote}
-        />
+        <ErrorBoundary
+          variant="page"
+          context="public-vintage-experience"
+          resetKeys={[invitation.id]}
+          fallback={<StaticCover invitation={invitation} motion={false} reason={t(detectLanguage(), 'publicStaticFallback')} />}
+        >
+          <VintageTvInvitation
+            invitation={invitation}
+            guest={guest}
+            onRsvp={submitRsvp}
+            hasMusic={hasMusic}
+            musicPlaying={musicPlaying}
+            onToggleMusic={toggleMusic}
+            onShare={share}
+            shareNote={shareNote}
+          />
+        </ErrorBoundary>
       ) : null}
 
       {showIntro ? (
@@ -384,27 +553,40 @@ export function PublicInvitationPage() {
         />
       ) : null}
 
+      {!vintage && (phase === 'handoff' || phase === 'reveal') ? (
+        <button type="button" className="sequence-skip" onClick={skipSequence}>
+          {t(detectLanguage(), 'publicSkip')}
+        </button>
+      ) : null}
+
       {showExperience ? (
         <div className="public__enter" style={{ background: invitation.design.palette.paper }}>
           {isDraft ? (
             <div className="public__draft">
               <Icon name="alert" size={14} />
-              Bu taklifnoma hali nashr etilmagan — ko&apos;rinish faqat sinov uchun.
+              {t(detectLanguage(), 'draftNotice')}
             </div>
           ) : null}
-          <InvitationExperience
-            invitation={invitation}
-            guest={guest}
-            onRsvp={submitRsvp}
-            onShare={share}
-            shareNote={shareNote}
-            musicPlaying={musicPlaying}
-            onToggleMusic={toggleMusic}
-            hasMusic={hasMusic}
-            reveal={sequence.reveal}
-            active={phase === 'read'}
-            reduced={reduced}
-          />
+          <ErrorBoundary
+            variant="page"
+            context="public-invitation-experience"
+            resetKeys={[invitation.id]}
+            fallback={<StaticCover invitation={invitation} motion={false} reason={t(detectLanguage(), 'publicStaticFallback')} />}
+          >
+            <InvitationExperience
+              invitation={invitation}
+              guest={guest}
+              onRsvp={submitRsvp}
+              onShare={share}
+              shareNote={shareNote}
+              musicPlaying={musicPlaying}
+              onToggleMusic={toggleMusic}
+              hasMusic={hasMusic}
+              reveal={sequence.reveal}
+              active={phase === 'read'}
+              reduced={reduced}
+            />
+          </ErrorBoundary>
         </div>
       ) : null}
     </div>

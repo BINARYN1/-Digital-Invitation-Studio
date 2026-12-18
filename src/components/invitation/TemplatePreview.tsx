@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Template } from '../../lib/types';
 import { previewInvitation } from '../../lib/invitation';
-import { resolveVideoDesign } from '../../lib/designs';
 import { familyOfTemplate } from '../../lib/templates/families';
 import { getCategory, FONTS } from '../../lib/templates/catalog';
+import { openingMeta, previewVisual } from '../../lib/templates/preview';
+import { styleLine } from '../../lib/templates/descriptor';
+import { nameSize } from '../../lib/typography';
 import { formatDateDots } from '../../lib/format';
 import { InvitationCanvas } from './InvitationCanvas';
 import { Icon } from '../Icon';
+import { ErrorBoundary } from '../ErrorBoundary';
+import { AppError, reportError } from '../../lib/errors';
 import '../../styles/template-preview.css';
 
 /** The printed page is 820 × 1180; the card shows it at its own width. */
@@ -24,25 +28,60 @@ const LEFT_ALIGNED = new Set([
 interface TemplatePreviewProps {
   template: Template;
   className?: string;
+  /** Hide the opening badge when the surrounding card already lists it. */
+  showOpening?: boolean;
+}
+
+function PreviewFallback({ template }: { template: Template }) {
+  const category = getCategory(template.category);
+  return (
+    <div className="tprev__fallback">
+      <Icon name="image" size={22} />
+      <strong style={{ fontFamily: FONTS[template.font]?.family }}>
+        {template.name}
+      </strong>
+      <span>
+        {category.name} · {styleLine(template)}
+      </span>
+    </div>
+  );
 }
 
 /**
  * The catalogue preview is the invitation itself, not a drawing of it.
  *
- * A film family shows its own poster and cover type, because that is what the
- * guest opens. Every other template renders the real `InvitationCanvas` at
- * phone width, so the card, the detail page and the published invitation can
- * never drift apart. The canvas mounts only when the card comes near the
- * viewport, which keeps a 106-card catalogue light.
+ * A film family shows its own film poster and cover type — the same cover the
+ * guest sees first. Every other template renders the real `InvitationCanvas`
+ * with the template's own palette, typography, layout and photos. Both read
+ * the opening method from the same resolver as the published page.
+ *
+ * The canvas mounts only when the card comes near the viewport, shows a
+ * palette-aware loading state while it prepares, and falls back to a labelled
+ * design card if an image or the canvas fails.
  */
-export function TemplatePreview({ template, className = '' }: TemplatePreviewProps) {
+export const TemplatePreview = memo(function TemplatePreview({
+  template,
+  className = '',
+  showOpening = true,
+}: TemplatePreviewProps) {
   const invitation = useMemo(() => previewInvitation(template), [template]);
   const family = familyOfTemplate(template.id);
+  const opening = useMemo(() => openingMeta(invitation), [invitation]);
+  const visual = useMemo(() => previewVisual(invitation), [invitation]);
+  const category = getCategory(template.category);
   const host = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   const [visible, setVisible] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [posterStage, setPosterStage] = useState<'loading' | 'ready' | 'fallback' | 'error'>('loading');
 
   useEffect(() => {
+    setReady(false);
+    setPosterStage('loading');
+  }, [template.id, visual.poster]);
+
+  useEffect(() => {
+    if (family) return;
     const element = host.current;
     if (!element) return;
     const measure = () => setScale(element.clientWidth / PAGE_WIDTH);
@@ -52,6 +91,7 @@ export function TemplatePreview({ template, className = '' }: TemplatePreviewPro
     // A background tab never receives intersection callbacks, so it would show
     // empty frames until the visitor looks. Render at once in that case.
     if (document.visibilityState === 'hidden') setVisible(true);
+    const narrow = window.innerWidth < 640;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -59,14 +99,21 @@ export function TemplatePreview({ template, className = '' }: TemplatePreviewPro
           observer.disconnect();
         }
       },
-      { rootMargin: '700px 0px' },
+      { rootMargin: narrow ? '320px 0px' : '700px 0px' },
     );
     observer.observe(element);
     return () => {
       resize.disconnect();
       observer.disconnect();
     };
-  }, []);
+  }, [family]);
+
+  useEffect(() => {
+    if (family || !visible || scale <= 0 || ready) return;
+    // One frame lets the browser paint the skeleton before the full canvas.
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, [family, visible, scale, ready]);
 
   const palette = template.palette;
   const style: CSSProperties = {
@@ -78,53 +125,116 @@ export function TemplatePreview({ template, className = '' }: TemplatePreviewPro
     ['--tprev-display' as string]: FONTS[template.font].family,
   };
 
+  const openingBadge = (
+    <span className="tprev__opening" title={opening.note}>
+      <Icon name={opening.icon} size={10} />
+      {opening.label}
+    </span>
+  );
+
   if (family) {
-    const design = resolveVideoDesign(invitation);
-    const category = getCategory(template.category);
     const align = LEFT_ALIGNED.has(template.layout) ? 'left' : 'center';
+    const posterSrc = posterStage === 'fallback' ? visual.fallbackPoster : visual.poster;
+    const posterLoading = posterStage === 'loading' || posterStage === 'fallback';
     return (
       <div
         className={`tprev tprev--film tprev--${align}${palette.dark ? ' is-dark' : ''} ${className}`}
         style={style}
         aria-hidden="true"
+        data-layout={template.layout}
+        data-opening={opening.kind}
+        data-family={family}
       >
-        <img
-          className="tprev__poster"
-          src={design.poster}
-          alt=""
-          decoding="async"
-          draggable={false}
-        />
-        <span className="tprev__veil" />
+        {posterStage === 'error' ? (
+          <PreviewFallback template={template} />
+        ) : (
+          <img
+            className="tprev__poster"
+            src={posterSrc}
+            alt=""
+            decoding="async"
+            draggable={false}
+            onLoad={() => setPosterStage('ready')}
+            onError={() => {
+              reportError(
+                new AppError('media', undefined, {
+                  userMessage: 'Poster yuklanmadi.',
+                  technical: 'Template poster failed to load',
+                  retryable: false,
+                }),
+                { area: 'media', action: 'template-poster' },
+              );
+              setPosterStage((stage) =>
+                stage === 'loading' && visual.fallbackPoster !== visual.poster
+                  ? 'fallback'
+                  : 'error',
+              );
+            }}
+          />
+        )}
+        {posterLoading ? (
+          <span className="tprev__skeleton tprev__skeleton--film" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        ) : null}
+        {posterStage !== 'error' ? (
+          <>
+            <span className="tprev__veil" />
+            <div className="tprev__cover">
+              <span className="tprev__kicker">{category.name}</span>
+              <span
+                className="tprev__names"
+                data-name-size={nameSize(invitation.content.firstName, invitation.content.secondName)}
+              >
+                {invitation.content.firstName}
+                {invitation.content.secondName ? <em>va</em> : null}
+                {invitation.content.secondName}
+              </span>
+              <span className="tprev__date">{formatDateDots(invitation.content.dateISO)}</span>
+            </div>
+          </>
+        ) : null}
         <span className="tprev__film-tag">
           <Icon name="play" size={11} />
           Video
         </span>
-        <div className="tprev__cover">
-          <span className="tprev__kicker">{category.name}</span>
-          <span className="tprev__names">
-            {invitation.content.firstName}
-            {invitation.content.secondName ? <em>va</em> : null}
-            {invitation.content.secondName}
-          </span>
-          <span className="tprev__date">{formatDateDots(invitation.content.dateISO)}</span>
-        </div>
+        {showOpening ? openingBadge : null}
       </div>
     );
   }
 
+  const showPage = visible && scale > 0;
   return (
     <div
       ref={host}
       className={`tprev tprev--page${palette.dark ? ' is-dark' : ''} ${className}`}
       style={style}
       aria-hidden="true"
+      data-layout={template.layout}
+      data-opening={opening.kind}
     >
-      {visible && scale > 0 ? (
-        <div className="tprev__page" style={{ transform: `scale(${scale})` }}>
-          <InvitationCanvas invitation={invitation} />
+      {!ready ? (
+        <span className="tprev__skeleton" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+      ) : null}
+      {showPage ? (
+        <div className={`tprev__page${ready ? ' is-ready' : ''}`} style={{ transform: `scale(${scale})` }}>
+          <ErrorBoundary
+            key={template.id}
+            variant="compact"
+            context={`template-preview:${template.id}`}
+            fallback={<PreviewFallback template={template} />}
+          >
+            <InvitationCanvas invitation={invitation} />
+          </ErrorBoundary>
         </div>
       ) : null}
+      {ready && showOpening ? openingBadge : null}
     </div>
   );
-}
+});

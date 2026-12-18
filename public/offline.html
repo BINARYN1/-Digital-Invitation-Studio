@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14120f" />
+    <title>Internet aloqasi yo‘q — Taklifnoma Studio</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #f6f1e7;
+        color: #14120f;
+        font-family: Georgia, 'Times New Roman', serif;
+      }
+      main {
+        max-width: 520px;
+        width: 100%;
+        padding: 36px 28px;
+        text-align: center;
+        border: 1px solid rgba(20, 18, 15, 0.16);
+        border-radius: 14px;
+        background: #fffdf8;
+        box-shadow: 0 24px 60px -34px rgba(20, 18, 15, 0.5);
+      }
+      .seal {
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 18px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #c9a227;
+        border-radius: 50%;
+        color: #8c6d16;
+        font-size: 17px;
+        letter-spacing: 0.08em;
+      }
+      h1 { margin: 0 0 12px; font-size: clamp(24px, 5vw, 32px); font-weight: 500; }
+      p { margin: 0 0 10px; line-height: 1.55; color: #5d554a; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; }
+      .alt { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(20, 18, 15, 0.1); font-size: 13px; color: #6b6257; }
+      button {
+        margin-top: 20px;
+        padding: 11px 22px;
+        border: 0;
+        border-radius: 999px;
+        background: #14120f;
+        color: #fffdf8;
+        font: inherit;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      button:hover { background: #2b261f; }
+      button:focus-visible { outline: 2px solid #c9a227; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="seal" aria-hidden="true">TS</div>
+      <h1>Internet aloqasi yo‘q</h1>
+      <p>
+        Taklifnoma Studio hozir oflayn. Ilova bilan avval ochilgan sahifalarni ko‘rishingiz mumkin.
+        Internet qaytgach, sahifani yangilang.
+      </p>
+      <p class="alt" lang="ru">
+        Нет подключения к интернету. Ранее открытые страницы доступны офлайн. После возвращения
+        сети обновите страницу.
+      </p>
+      <p class="alt" lang="en">
+        You are offline. Pages you opened before are still available. Refresh this page when your
+        connection returns.
+      </p>
+      <button type="button" onclick="window.location.reload()">Qayta urinish</button>
+    </main>
+  </body>
+</html>

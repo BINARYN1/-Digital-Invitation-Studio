@@ -12,6 +12,8 @@
  * master chain ends in a compressor so overlapping voices never clip.
  */
 
+import { AppError, reportError } from './errors';
+
 export type MusicCategory =
   | 'romantic'
   | 'luxury'
@@ -29,6 +31,27 @@ export type InstrumentId =
   | 'celesta'
   | 'oud'
   | 'doira';
+
+export type MusicSourceKind = 'recording' | 'synthesis';
+
+/**
+ * Machine-readable source and licence facts for a track. The editor, the guest
+ * player and the review export read these fields instead of guessing from copy.
+ */
+export interface MusicRights {
+  kind: MusicSourceKind;
+  /** Composer, performer or rights holder. */
+  holder: string;
+  /** Licence name exactly as the source states it. */
+  licence: string;
+  licenceUrl: string | null;
+  sourceUrl: string | null;
+  commercialUse: boolean;
+  attributionRequired: boolean;
+  shareAlike: boolean;
+  /** Ready-to-show credit line. */
+  credit: string;
+}
 
 export interface MusicTrack {
   id: string;
@@ -69,6 +92,10 @@ export interface MusicTrack {
   licenceUrl?: string;
   /** Source and licence of the recording, shown in the review page. */
   credit?: string;
+  /** Actual length of the recording file in seconds (not the synth loop). */
+  durationSeconds?: number;
+  /** Structured source and licence facts; derived for synthesised tracks. */
+  rights?: MusicRights;
 }
 
 export interface MusicCandidate {
@@ -102,6 +129,44 @@ export const MUSIC_CATEGORIES: { id: MusicCategory; label: string; note: string 
   { id: 'garden', label: 'Bog‘ romantikasi', note: 'Fleyta, gitara, yengillik' },
 ];
 
+const MIXKIT_LICENCE = 'Mixkit Stock Music Free License';
+const MIXKIT_URL = 'https://mixkit.co/license/#musicFree';
+
+function recordingRights(input: {
+  holder: string;
+  licence: string;
+  licenceUrl: string;
+  sourceUrl: string;
+  credit: string;
+  attributionRequired?: boolean;
+  shareAlike?: boolean;
+}): MusicRights {
+  return {
+    kind: 'recording',
+    holder: input.holder,
+    licence: input.licence,
+    licenceUrl: input.licenceUrl,
+    sourceUrl: input.sourceUrl,
+    commercialUse: true,
+    attributionRequired: input.attributionRequired ?? false,
+    shareAlike: input.shareAlike ?? false,
+    credit: input.credit,
+  };
+}
+
+/** Derived rights for the browser-synthesised tracks of this project. */
+const SYNTHESIS_RIGHTS: MusicRights = {
+  kind: 'synthesis',
+  holder: 'Taklifnoma Studio',
+  licence: 'Loyiha uchun original kompozitsiya',
+  licenceUrl: null,
+  sourceUrl: null,
+  commercialUse: true,
+  attributionRequired: false,
+  shareAlike: false,
+  credit: 'Taklifnoma Studio tomonidan yaratilgan original kompozitsiya (brauzerda sintezlangan).',
+};
+
 export const TRACKS: MusicTrack[] = [
   // ---- Romantic wedding: warm, major, unhurried but moving -----------------
   {
@@ -110,9 +175,18 @@ export const TRACKS: MusicTrack[] = [
     subtitle: 'Francisco Alvear · arfa va torlar',
     artist: 'Francisco Alvear',
     src: '/audio/wedding-harp.mp3',
+    durationSeconds: 141,
     sourceUrl: 'https://mixkit.co/free-stock-music/tag/wedding/',
-    licence: 'Mixkit Stock Music Free License',
-    licenceUrl: 'https://mixkit.co/license/#musicFree',
+    licence: MIXKIT_LICENCE,
+    licenceUrl: MIXKIT_URL,
+    credit: '«Wedding Harp» — Francisco Alvear, Mixkit Stock Music Free License.',
+    rights: recordingRights({
+      holder: 'Francisco Alvear',
+      licence: MIXKIT_LICENCE,
+      licenceUrl: MIXKIT_URL,
+      sourceUrl: 'https://mixkit.co/free-stock-music/tag/wedding/',
+      credit: '«Wedding Harp» — Francisco Alvear, Mixkit Stock Music Free License.',
+    }),
     category: 'romantic',
     mood: 'Iliq, romantik',
     tempo: 76,
@@ -159,9 +233,18 @@ export const TRACKS: MusicTrack[] = [
     subtitle: 'Francisco Alvear · orkestr va torlar',
     artist: 'Francisco Alvear',
     src: '/audio/wedding-orchestra.mp3',
+    durationSeconds: 146,
     sourceUrl: 'https://mixkit.co/free-stock-music/tag/wedding/',
-    licence: 'Mixkit Stock Music Free License',
-    licenceUrl: 'https://mixkit.co/license/#musicFree',
+    licence: MIXKIT_LICENCE,
+    licenceUrl: MIXKIT_URL,
+    credit: '«Wedding 01» — Francisco Alvear, Mixkit Stock Music Free License.',
+    rights: recordingRights({
+      holder: 'Francisco Alvear',
+      licence: MIXKIT_LICENCE,
+      licenceUrl: MIXKIT_URL,
+      sourceUrl: 'https://mixkit.co/free-stock-music/tag/wedding/',
+      credit: '«Wedding 01» — Francisco Alvear, Mixkit Stock Music Free License.',
+    }),
     category: 'luxury',
     mood: 'Hashamatli, iliq',
     tempo: 84,
@@ -209,9 +292,20 @@ export const TRACKS: MusicTrack[] = [
     subtitle: 'An’anaviy o‘zbek musiqasi · jonli yozuv',
     artist: 'Teddyboum123',
     src: '/audio/uzbek-heritage.mp3',
+    durationSeconds: 383,
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Uzbek_music.ogg',
     licence: 'CC BY-SA 3.0',
     licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    credit: '"Uzbek music" by Teddyboum123, CC BY-SA 3.0, via Wikimedia Commons.',
+    rights: recordingRights({
+      holder: 'Teddyboum123',
+      licence: 'CC BY-SA 3.0',
+      licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Uzbek_music.ogg',
+      credit: '"Uzbek music" by Teddyboum123, CC BY-SA 3.0, via Wikimedia Commons.',
+      attributionRequired: true,
+      shareAlike: true,
+    }),
     category: 'traditional',
     mood: 'O‘zbekona, xushchaqchaq',
     tempo: 96,
@@ -260,9 +354,18 @@ export const TRACKS: MusicTrack[] = [
     subtitle: 'Eugenio Mininni · pianino va torlar',
     artist: 'Eugenio Mininni',
     src: '/audio/a-new-life.mp3',
+    durationSeconds: 99,
     sourceUrl: 'https://mixkit.co/free-stock-music/tag/cinematic/',
-    licence: 'Mixkit Stock Music Free License',
-    licenceUrl: 'https://mixkit.co/license/#musicFree',
+    licence: MIXKIT_LICENCE,
+    licenceUrl: MIXKIT_URL,
+    credit: '«A New Life» — Eugenio Mininni, Mixkit Stock Music Free License.',
+    rights: recordingRights({
+      holder: 'Eugenio Mininni',
+      licence: MIXKIT_LICENCE,
+      licenceUrl: MIXKIT_URL,
+      sourceUrl: 'https://mixkit.co/free-stock-music/tag/cinematic/',
+      credit: '«A New Life» — Eugenio Mininni, Mixkit Stock Music Free License.',
+    }),
     category: 'cinematic',
     mood: 'Emotsional, iliq',
     tempo: 80,
@@ -310,9 +413,18 @@ export const TRACKS: MusicTrack[] = [
     subtitle: 'Michael Ramir C. · iliq pianino',
     artist: 'Michael Ramir C.',
     src: '/audio/old-letter.mp3',
+    durationSeconds: 165,
     sourceUrl: 'https://mixkit.co/free-stock-music/tag/love/',
-    licence: 'Mixkit Stock Music Free License',
-    licenceUrl: 'https://mixkit.co/license/#musicFree',
+    licence: MIXKIT_LICENCE,
+    licenceUrl: MIXKIT_URL,
+    credit: '«Old Letter» — Michael Ramir C., Mixkit Stock Music Free License.',
+    rights: recordingRights({
+      holder: 'Michael Ramir C.',
+      licence: MIXKIT_LICENCE,
+      licenceUrl: MIXKIT_URL,
+      sourceUrl: 'https://mixkit.co/free-stock-music/tag/love/',
+      credit: '«Old Letter» — Michael Ramir C., Mixkit Stock Music Free License.',
+    }),
     category: 'vintage',
     mood: 'Nostalgik, shirin',
     tempo: 82,
@@ -380,9 +492,18 @@ export const TRACKS: MusicTrack[] = [
     subtitle: 'Eugenio Mininni · akustik gitara',
     artist: 'Eugenio Mininni',
     src: '/audio/wind-leaves.mp3',
+    durationSeconds: 205,
     sourceUrl: 'https://mixkit.co/free-stock-music/tag/wedding/',
-    licence: 'Mixkit Stock Music Free License',
-    licenceUrl: 'https://mixkit.co/license/#musicFree',
+    licence: MIXKIT_LICENCE,
+    licenceUrl: MIXKIT_URL,
+    credit: '«Wind Leaves» — Eugenio Mininni, Mixkit Stock Music Free License.',
+    rights: recordingRights({
+      holder: 'Eugenio Mininni',
+      licence: MIXKIT_LICENCE,
+      licenceUrl: MIXKIT_URL,
+      sourceUrl: 'https://mixkit.co/free-stock-music/tag/wedding/',
+      credit: '«Wind Leaves» — Eugenio Mininni, Mixkit Stock Music Free License.',
+    }),
     category: 'garden',
     mood: 'Yashil, quvnoq',
     tempo: 80,
@@ -741,6 +862,21 @@ export function formatDuration(totalSeconds: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
+/** Real recording length, or one cycle of the synthesised loop. */
+export function trackDurationSeconds(track: MusicTrack): number {
+  return track.durationSeconds ?? loopSeconds(track);
+}
+
+/** `2:21` for a recording, `Cheksiz tsikl` for a synthesis. */
+export function trackLengthLabel(track: MusicTrack): string {
+  return track.durationSeconds ? formatDuration(track.durationSeconds) : track.lengthLabel;
+}
+
+/** Structured rights for every track. Recordings carry explicit facts. */
+export function trackRights(track: MusicTrack): MusicRights {
+  return track.rights ?? SYNTHESIS_RIGHTS;
+}
+
 /**
  * The track a template opens with. The host can always pick another one; this
  * is only the first, most fitting suggestion.
@@ -782,7 +918,21 @@ function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-type Listener = (state: { playing: boolean; trackId: string | null; volume: number }) => void;
+export interface MusicEngineState {
+  playing: boolean;
+  trackId: string | null;
+  volume: number;
+  loading: boolean;
+  error: string | null;
+  /** `recording` for a licensed file, `synth` for the browser instrument. */
+  mode: 'synth' | 'recording';
+  /** True when a running recording is waiting for more data. */
+  buffering: boolean;
+  /** Non-fatal note, for example a synth fallback after a failed file. */
+  notice: string | null;
+}
+
+type Listener = (state: MusicEngineState) => void;
 
 /**
  * A small, allocation-conscious scheduler. It looks ahead 500 ms every 120 ms so
@@ -802,9 +952,28 @@ class MusicEngine {
   private audio: HTMLAudioElement | null = null;
   private fadeTimer: number | null = null;
   private mode: 'synth' | 'recording' = 'synth';
+  private loading = false;
+  private error: string | null = null;
+  /** Bumped on every start/stop so a slow file can never win a newer request. */
+  private requestId = 0;
+  /** A recording element that is still waiting for its first sound. */
+  private pendingAudio: HTMLAudioElement | null = null;
+  private cancelPending: (() => void) | null = null;
+  /** Removes the runtime listeners of the active recording. */
+  private cleanupCurrent: (() => void) | null = null;
+  private buffering = false;
+  private notice: string | null = null;
+
+  constructor() {
+    if (typeof window === 'undefined') return;
+    // Closing or navigating away frees the audio element and the context.
+    const release = () => this.release();
+    window.addEventListener('pagehide', release);
+    window.addEventListener('beforeunload', release);
+  }
 
   get isPlaying(): boolean {
-    return this.timer !== null || (this.audio !== null && !this.audio.paused);
+    return this.timer !== null || (this.audio !== null && !this.audio.paused && !this.audio.ended);
   }
 
   /** `recording` when a licensed file is playing, `synth` otherwise. */
@@ -812,17 +981,42 @@ class MusicEngine {
     return this.mode;
   }
 
+  /** A start is waiting for the browser to allow or load audio. */
+  get isLoading(): boolean {
+    return this.loading;
+  }
+
+  /** Last human-readable start failure, cleared by the next attempt. */
+  get lastError(): string | null {
+    return this.error;
+  }
+
   get currentTrackId(): string | null {
     return this.track?.id ?? null;
   }
 
+  private snapshot(): MusicEngineState {
+    return {
+      playing: this.isPlaying,
+      trackId: this.currentTrackId,
+      volume: this.volume,
+      loading: this.loading,
+      error: this.error,
+      mode: this.mode,
+      buffering: this.buffering,
+      notice: this.notice,
+    };
+  }
+
   subscribe(listener: Listener): () => void {
     this.listeners.add(listener);
+    // A component that mounts mid-start still sees the current state.
+    listener(this.snapshot());
     return () => this.listeners.delete(listener);
   }
 
   private emit(): void {
-    const state = { playing: this.isPlaying, trackId: this.currentTrackId, volume: this.volume };
+    const state = this.snapshot();
     this.listeners.forEach((listener) => listener(state));
   }
 
@@ -877,79 +1071,260 @@ class MusicEngine {
   /** Must be called from a user gesture the first time. */
   async play(trackId: string, volume = this.volume): Promise<boolean> {
     const track = getTrack(trackId);
-    if (!track) return false;
-
-    // A licensed recording wins over the synthesised version.
-    if (track.src) {
-      const started = await this.playRecording(track, volume);
-      if (started) return true;
-      // A missing or blocked file falls back to the synth instead of silence.
+    if (!track) {
+      this.error = 'Trek topilmadi.';
+      this.emit();
+      return false;
     }
 
-    const ctx = this.ensureContext();
-    if (!ctx) return false;
+    // A second start cancels the first: two tracks must never overlap, even
+    // when the first one is still waiting for its file to load.
+    const requestId = ++this.requestId;
+    const safeVolume = Math.min(1, Math.max(0, volume));
+    this.stopInternal();
+    this.loading = true;
+    this.error = null;
+    this.notice = null;
+    this.buffering = false;
+    this.emit();
+
+    // A licensed recording wins over the synthesised version.
+    let recordingReason: string | null = null;
+    if (track.src) {
+      const attempt = await this.startRecording(track, safeVolume, requestId);
+      if (requestId !== this.requestId) return false;
+      if (attempt.ok) {
+        this.loading = false;
+        this.emit();
+        return true;
+      }
+      // A blocked autoplay is a real answer for the visitor, not a missing
+      // file: report it and do not start a second sound behind their back.
+      if (attempt.blocked) {
+        this.loading = false;
+        this.error = attempt.reason ?? 'Brauzer avtomatik ijroni blokladi.';
+        this.emit();
+        return false;
+      }
+      recordingReason = attempt.reason;
+    }
+
+    if (requestId !== this.requestId) return false;
+    let ctx: AudioContext | null = null;
+    try {
+      ctx = this.ensureContext();
+    } catch (error) {
+      reportError(error, { area: 'audio', action: 'create-context' });
+      this.loading = false;
+      this.error = 'Brauzer audio tizimini ishga tushirib bo‘lmadi. Qayta urinib ko‘ring.';
+      this.emit();
+      return false;
+    }
+    if (!ctx) {
+      this.loading = false;
+      this.error = 'Brauzer ovozni qo‘llab-quvvatlamaydi.';
+      this.emit();
+      return false;
+    }
     if (ctx.state === 'suspended') {
       try {
         await ctx.resume();
       } catch {
+        this.loading = false;
+        this.error = 'Brauzer avtomatik ijroni blokladi. Ijro tugmasini yana bir marta bosing.';
+        this.emit();
         return false;
       }
     }
-    this.stopInternal();
+    if (requestId !== this.requestId) return false;
     this.track = track;
-    this.volume = volume;
+    this.volume = safeVolume;
+    this.mode = 'synth';
     if (this.master) {
       // Fade in: no click, no sudden loud first chord.
       this.master.gain.cancelScheduledValues(ctx.currentTime);
       this.master.gain.setValueAtTime(0, ctx.currentTime);
-      this.master.gain.linearRampToValueAtTime(volume, ctx.currentTime + 1.1);
+      this.master.gain.linearRampToValueAtTime(safeVolume, ctx.currentTime + 1.1);
     }
     this.step = 0;
     this.melodyIndex = 0;
-    this.mode = 'synth';
     this.nextNoteAt = ctx.currentTime + 0.2;
     this.timer = window.setInterval(() => this.schedule(), 120);
     this.schedule();
+    this.loading = false;
+    if (recordingReason) {
+      this.notice = 'Yozuv ijro etilmadi — sintez versiya ijro etilmoqda.';
+    }
     this.emit();
     return true;
   }
 
-  /** Plays a licensed file with a fade in, and reports false if it cannot. */
-  private async playRecording(track: MusicTrack, volume: number): Promise<boolean> {
-    this.stopInternal();
+  /**
+   * Starts a licensed file. Resolves only when sound is actually playing, when
+   * the browser blocks it, or when the file fails; a slow file never counts as
+   * playing. Runtime errors after the start are watched as well.
+   */
+  private async startRecording(
+    track: MusicTrack,
+    volume: number,
+    requestId: number,
+  ): Promise<{ ok: boolean; reason: string | null; blocked?: boolean }> {
     const audio = new Audio(track.src);
     audio.loop = true;
     audio.preload = 'auto';
     audio.volume = 0;
+    this.pendingAudio = audio;
 
-    // A big file on a slow link can leave `play()` pending for a long time. Do
-    // not block the button on it: accept the start after a short wait, and fall
-    // back to the synth only when the file really fails.
-    const started = await new Promise<boolean>((resolve) => {
-      let settled = false;
-      const done = (ok: boolean) => {
-        if (settled) return;
-        settled = true;
-        resolve(ok);
-      };
-      audio.addEventListener('playing', () => done(true), { once: true });
-      audio.addEventListener('error', () => done(false), { once: true });
-      window.setTimeout(() => done(true), 2500);
-      void audio.play().then(
-        () => done(true),
-        () => done(false),
-      );
-    });
-    if (!started) {
-      audio.pause();
-      return false;
+    const outcome = await new Promise<{ ok: boolean; reason: string | null; blocked?: boolean }>(
+      (resolve) => {
+        let settled = false;
+        let timeout = 0;
+        const finish = (ok: boolean, reason: string | null = null, blocked = false) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeout);
+          audio.removeEventListener('playing', onPlaying);
+          audio.removeEventListener('error', onError);
+          resolve({ ok, reason, blocked });
+        };
+        const onPlaying = () => finish(true);
+        const onError = () => {
+          const message = 'Audio faylni yuklab bo‘lmadi (tarmoq yoki format xatosi).';
+          reportError(
+            new AppError('media', undefined, {
+              userMessage: message,
+              technical: `Audio element error for track ${track.id}`,
+              retryable: false,
+            }),
+            { area: 'audio', action: 'recording-load' },
+          );
+          finish(false, message);
+        };
+        this.cancelPending = () => finish(false, null);
+        timeout = window.setTimeout(() => {
+          const message = 'Audio fayl juda sekin yuklanmoqda.';
+          reportError(
+            new AppError('timeout', undefined, {
+              userMessage: message,
+              technical: 'Audio recording load timed out after 4500 ms',
+            }),
+            { area: 'audio', action: 'recording-load' },
+          );
+          finish(false, message);
+        }, 4500);
+        audio.addEventListener('playing', onPlaying);
+        audio.addEventListener('error', onError);
+        void audio.play().then(
+          () => {
+            // `play()` can resolve before the first frame is audible; wait for
+            // `playing` unless the decoder is already ready.
+            if (audio.readyState >= 3) finish(true);
+          },
+          (error: unknown) => {
+            const name = error instanceof DOMException ? error.name : '';
+            if (name === 'NotAllowedError') {
+              finish(
+                false,
+                'Brauzer avtomatik ijroni blokladi. Ijro tugmasini yana bir marta bosing.',
+                true,
+              );
+              return;
+            }
+            if (name !== 'AbortError') {
+              reportError(
+                error,
+                { area: 'audio', action: 'recording-play' },
+              );
+            }
+            finish(false, 'Audio faylni ijro etib bo‘lmadi.');
+          },
+        );
+      },
+    );
+    this.cancelPending = null;
+    if (this.pendingAudio === audio) this.pendingAudio = null;
+
+    // A newer start (or a pause) arrived while the file was loading: throw the
+    // stale element away so it cannot begin on top of the new track.
+    if (requestId !== this.requestId) {
+      this.releaseElement(audio);
+      return { ok: false, reason: null };
     }
+    if (!outcome.ok) {
+      this.releaseElement(audio);
+      return outcome;
+    }
+
     this.audio = audio;
     this.mode = 'recording';
+    this.track = track;
     this.volume = volume;
+
+    const onRuntimeError = () => {
+      if (this.audio !== audio) return;
+      const message = 'Yozuv uzilib qoldi. Qayta urinib ko‘ring.';
+      reportError(
+        new AppError('media', undefined, {
+          userMessage: message,
+          technical: `Audio runtime error for track ${track.id}`,
+          retryable: true,
+        }),
+        { area: 'audio', action: 'recording-runtime' },
+      );
+      this.error = message;
+      this.stopInternal();
+      this.emit();
+    };
+    const onBuffering = () => {
+      if (this.audio !== audio) return;
+      this.buffering = true;
+      this.loading = true;
+      this.emit();
+    };
+    const onReady = () => {
+      if (this.audio !== audio) return;
+      this.buffering = false;
+      this.loading = false;
+      this.emit();
+    };
+    audio.addEventListener('error', onRuntimeError);
+    audio.addEventListener('waiting', onBuffering);
+    audio.addEventListener('stalled', onBuffering);
+    audio.addEventListener('playing', onReady);
+    audio.addEventListener('canplay', onReady);
+    this.cleanupCurrent = () => {
+      audio.removeEventListener('error', onRuntimeError);
+      audio.removeEventListener('waiting', onBuffering);
+      audio.removeEventListener('stalled', onBuffering);
+      audio.removeEventListener('playing', onReady);
+      audio.removeEventListener('canplay', onReady);
+    };
+
     this.fadeTo(volume, 1200);
     this.emit();
-    return true;
+    return { ok: true, reason: null };
+  }
+
+  /** Stops an element and releases its network buffer. */
+  private releaseElement(audio: HTMLAudioElement): void {
+    try {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    } catch {
+      /* the element may already be detached */
+    }
+  }
+
+  private clearPending(): void {
+    if (this.cancelPending) {
+      this.cancelPending();
+      this.cancelPending = null;
+    }
+    if (this.pendingAudio) {
+      this.releaseElement(this.pendingAudio);
+      this.pendingAudio = null;
+    }
   }
 
   /** Smooth volume ramp for the recording path. */
@@ -982,22 +1357,32 @@ class MusicEngine {
   }
 
   pause(): void {
+    this.requestId += 1;
+    this.loading = false;
+    this.buffering = false;
+    this.error = null;
+    this.notice = null;
     const ctx = this.ctx;
     if (ctx && this.master) {
       // Fade out before the scheduler stops, so the last chord is not cut.
       this.master.gain.cancelScheduledValues(ctx.currentTime);
       this.master.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
     }
-    const audio = this.audio;
-    if (audio) {
-      this.fadeTo(0, 420);
-      window.setTimeout(() => {
-        audio.pause();
-        audio.src = '';
-        if (this.audio === audio) this.audio = null;
-      }, 460);
-    }
     this.stopInternal();
+    this.emit();
+  }
+
+  /** Frees every resource: used when the page is hidden or closed. */
+  release(): void {
+    this.requestId += 1;
+    this.loading = false;
+    this.buffering = false;
+    this.error = null;
+    this.notice = null;
+    this.stopInternal();
+    if (this.ctx && this.ctx.state === 'running') {
+      void this.ctx.suspend().catch(() => undefined);
+    }
     this.emit();
   }
 
@@ -1010,12 +1395,17 @@ class MusicEngine {
       window.clearInterval(this.fadeTimer);
       this.fadeTimer = null;
     }
+    this.clearPending();
+    if (this.cleanupCurrent) {
+      this.cleanupCurrent();
+      this.cleanupCurrent = null;
+    }
     if (this.audio) {
-      this.audio.pause();
-      this.audio.src = '';
+      this.releaseElement(this.audio);
       this.audio = null;
     }
     this.track = null;
+    this.buffering = false;
   }
 
   private schedule(): void {

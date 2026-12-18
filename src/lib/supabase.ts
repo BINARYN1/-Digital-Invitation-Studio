@@ -12,6 +12,11 @@ const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.
 
 export const isSupabaseConfigured = Boolean(url && anonKey);
 
+/** Public connection facts for storage requests; the anon key is publishable. */
+export function supabaseConfig(): { url: string; anonKey: string } {
+  return { url, anonKey };
+}
+
 /**
  * The browser may only ever hold the publishable key. A `service_role` JWT would
  * bypass every RLS policy, so a key that claims that role is refused instead of

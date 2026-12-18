@@ -1,0 +1,837 @@
+/* ==========================================================================
+   Invitation editor — professional workspace
+   --------------------------------------------------------------------------
+   Loaded only by the editor. It refines the three-column workspace without
+   changing the shared app shell: calm panel cards, a readable rail, a live
+   stage that never crowds the preview, and one-hand mobile editing.
+   ========================================================================== */
+
+.editor.editor {
+  background: var(--surface-2);
+}
+
+/* ---- Top bar ----------------------------------------------------------- */
+
+.editor .editor__bar {
+  height: 68px;
+  padding: 0 16px 0 14px;
+  gap: 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.editor__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.editor .editor__title-input {
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  width: min(38vw, 380px);
+}
+
+.editor .editor__save {
+  font-size: 11px;
+  gap: 7px;
+  color: var(--muted);
+}
+
+.ws-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-save.is-dirty {
+  color: var(--accent);
+}
+
+.ws-save.is-saving {
+  color: var(--muted);
+}
+
+.editor .editor__bar-right {
+  gap: 6px;
+}
+
+.editor .editor__history {
+  padding-right: 6px;
+  margin-right: 2px;
+}
+
+.ws-publish-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- Workspace grid ---------------------------------------------------- */
+
+.editor .editor__body {
+  grid-template-columns: 352px minmax(0, 1fr);
+  background: var(--surface-2);
+}
+
+.editor .editor__panel {
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  position: relative;
+}
+
+/* ---- Section rail ------------------------------------------------------ */
+
+.ws-nav {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.ws-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms var(--ease), color 150ms var(--ease);
+}
+
+.ws-nav__item svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.ws-nav__item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.ws-nav__item.is-active {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+  color: var(--ink);
+}
+
+.ws-nav__item.is-active svg {
+  color: var(--accent);
+}
+
+.ws-nav__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ws-nav__label {
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+}
+
+.ws-nav__hint {
+  font-size: 10px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-nav__item.is-active .ws-nav__hint {
+  color: var(--accent);
+}
+
+.ws-nav__badge {
+  flex-shrink: 0;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Validation banner ------------------------------------------------- */
+
+.ws-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 12px 14px 0;
+  padding: 10px 11px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  background: var(--accent-soft);
+  color: #5a4128;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.ws-alert svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+.ws-alert > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ws-alert strong {
+  font-weight: 500;
+}
+
+.ws-alert span {
+  color: #6d5236;
+}
+
+.ws-alert__link {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 11px;
+  color: var(--accent);
+  border-bottom: 1px solid currentColor;
+  cursor: pointer;
+}
+
+/* ---- Panel groups ------------------------------------------------------ */
+
+.editor .editor__section {
+  padding: 12px;
+  gap: 10px;
+}
+
+.ws-group {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.ws-group__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.ws-group__head::-webkit-details-marker {
+  display: none;
+}
+
+.ws-group__head:hover {
+  background: var(--surface-2);
+}
+
+.ws-group__icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  color: var(--accent);
+  background: var(--paper);
+}
+
+.ws-group__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ws-group__title {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.ws-group__hint {
+  font-size: 10.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-group__chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 180ms var(--ease);
+}
+
+.ws-group[open] > .ws-group__head .ws-group__chevron {
+  transform: rotate(180deg);
+}
+
+.ws-group[open] > .ws-group__head {
+  border-bottom: 1px solid var(--line);
+}
+
+.ws-group__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 13px;
+}
+
+/* Inputs inside groups get a little more air and a clear focus ring. */
+.editor .input,
+.editor .textarea,
+.editor .select {
+  background: var(--surface);
+}
+
+.editor .input:focus,
+.editor .textarea:focus,
+.editor .select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* ---- Typography sample ------------------------------------------------- */
+
+.ws-type-sample {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  padding: 12px 10px;
+  border: 1px dashed var(--line-strong);
+  background: var(--paper);
+  text-align: center;
+}
+
+.ws-type-sample__eyebrow {
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ws-type-sample__names {
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.ws-type-sample__meta {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+/* ---- Selected track ---------------------------------------------------- */
+
+.ws-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.ws-now__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  color: var(--accent);
+}
+
+.ws-now__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-now__text strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ws-now__text span {
+  font-size: 10.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Media dropzone and video ----------------------------------------- */
+
+.ws-drop {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 12px;
+  border: 1px dashed var(--line-strong);
+  background: var(--paper);
+  color: var(--ink-2);
+}
+
+.ws-drop.is-busy {
+  opacity: 0.6;
+}
+
+.ws-drop svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.ws-drop > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-drop strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ws-drop span {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.ws-drop .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.editor .media-slot {
+  grid-template-columns: 104px minmax(0, 1fr);
+  padding: 9px;
+  background: var(--surface);
+}
+
+.editor .media-slot__preview {
+  aspect-ratio: 4 / 5;
+}
+
+.ws-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 1px solid var(--line);
+  object-fit: cover;
+}
+
+.ws-film-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ws-film-file .btn {
+  cursor: pointer;
+}
+
+/* ---- Live stage -------------------------------------------------------- */
+
+.editor .editor__stage {
+  background-color: var(--surface-2);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(22, 19, 15, 0.055) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.editor .editor__stage-bar {
+  height: 46px;
+  background: var(--surface);
+}
+
+.editor .editor__canvas {
+  padding: 30px 24px 40px;
+}
+
+.editor .editor__frame {
+  box-shadow: 0 24px 60px -30px rgba(22, 19, 15, 0.55);
+}
+
+.ws-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ws-live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 16%, transparent);
+}
+
+.editor .editor__stage-hint {
+  color: var(--muted);
+}
+
+/* ---- Quick inspector --------------------------------------------------- */
+
+.editor .editor__inspect {
+  gap: 18px;
+  padding: 16px 14px 24px;
+  background: var(--surface);
+}
+
+.editor .editor__inspect-group {
+  gap: 7px;
+}
+
+.editor__inspect-head .eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+}
+
+.editor .inspect-palette {
+  height: 32px;
+}
+
+/* ---- Publish review ---------------------------------------------------- */
+
+.ws-check {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ws-check__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+}
+
+.ws-check__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+.ws-check__row:last-child {
+  border-bottom: 0;
+}
+
+.ws-check__mark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  margin-top: 1px;
+}
+
+.ws-check__row.is-ok .ws-check__mark {
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+  color: var(--green);
+}
+
+.ws-check__row.is-warn .ws-check__mark {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ws-check__row.is-soft .ws-check__mark {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.ws-check__row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ws-check__row strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.ws-check__row span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ws-check__issues {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ws-check__issues-head {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ws-check__issue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.ws-check__issue-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ws-check__issue-text strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ws-check__issue-text span {
+  font-size: 11px;
+  color: var(--red);
+}
+
+.ws-check__ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--green);
+  background: color-mix(in srgb, var(--green) 7%, transparent);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.ws-check__ok svg {
+  color: var(--green);
+}
+
+/* ---- Wide screens: add the quick column -------------------------------- */
+
+@media (min-width: 1240px) {
+  .editor .editor__body {
+    grid-template-columns: 344px minmax(0, 1fr) 268px;
+  }
+}
+
+/* ---- Tablet ------------------------------------------------------------ */
+
+@media (max-width: 1100px) {
+  .editor .editor__body {
+    grid-template-columns: 316px minmax(0, 1fr);
+  }
+
+  .editor .editor__title-input {
+    width: 34vw;
+  }
+}
+
+/* ---- Phone: preview on top, controls below ----------------------------- */
+
+@media (max-width: 900px) {
+  .editor.editor {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .editor .editor__bar {
+    height: auto;
+    min-height: 58px;
+    padding: 8px 10px;
+    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .editor .editor__bar-left {
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .editor .editor__title {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .editor .editor__title-input {
+    width: 100%;
+    max-width: none;
+    font-size: 16px;
+  }
+
+  .editor .editor__bar-right {
+    width: 100%;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+
+  .editor .editor__bar-right .btn {
+    flex: 1;
+    justify-content: center;
+    max-width: 180px;
+  }
+
+  .editor .editor__save-btn {
+    display: none;
+  }
+
+  .editor .editor__stage {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    order: -1;
+    height: 42svh;
+    max-height: none;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 10px 24px -18px rgba(22, 19, 15, 0.5);
+  }
+
+  .editor .editor__stage-bar {
+    height: 38px;
+    padding: 0 10px;
+  }
+
+  .editor .editor__canvas {
+    padding: 14px 12px 20px;
+  }
+
+  .editor .editor__panel {
+    border-right: 0;
+    overflow: visible;
+  }
+
+  .ws-nav {
+    flex-direction: row;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 8px;
+    scrollbar-width: none;
+  }
+
+  .ws-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ws-nav__item {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 7px 11px;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+  }
+
+  .ws-nav__item.is-active {
+    border-bottom-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .ws-nav__hint {
+    display: none;
+  }
+
+  .ws-nav__text {
+    flex: 0 0 auto;
+  }
+
+  .ws-nav__item svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ws-alert {
+    margin: 10px 12px 0;
+  }
+
+  .editor .editor__section {
+    padding: 12px 12px 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .editor .editor__title-input {
+    width: 58vw;
+  }
+
+  .editor .editor__save {
+    font-size: 10px;
+  }
+
+  .editor .editor__stage {
+    height: 42svh;
+  }
+
+  .ws-drop {
+    flex-wrap: wrap;
+  }
+
+  .ws-drop .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .editor .media-slot {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-group__chevron,
+  .ws-nav__item {
+    transition: none;
+  }
+}

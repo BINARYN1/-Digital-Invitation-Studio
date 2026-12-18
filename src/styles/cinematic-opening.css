@@ -594,3 +594,24 @@ html.lenis body {
 .lenis.lenis-smooth iframe {
   pointer-events: none;
 }
+
+/* Compact phones: the same reveal steps with a shorter scrub and a lighter
+   decorative layer. The still/reduced-motion hero keeps its auto height. */
+@media (max-width: 720px) {
+  .co--compact:not(.co--still) {
+    height: 205svh;
+  }
+
+  .co--compact .co__ghost {
+    opacity: 0.035;
+  }
+
+  .co--compact .co__arch {
+    opacity: 0.42;
+  }
+
+  .co--compact .co__sheet {
+    box-shadow: none;
+  }
+}
+

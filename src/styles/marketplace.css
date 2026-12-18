@@ -20,6 +20,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 36px;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink-2);
@@ -96,12 +97,8 @@
 .mk-hero__facts { animation-delay: 0.45s; }
 
 .mk-hero__copy h1 em {
-  background: linear-gradient(135deg, var(--ink), var(--accent, #6366f1));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-size: 200% auto;
-  animation: shimmer 5s linear infinite;
+  color: var(--accent);
+  font-style: italic;
 }
 
 @keyframes fadeUp {
@@ -812,4 +809,14 @@
 
 .checkin-msg--error {
   color: var(--red);
+}
+
+/* ---------------- Catalog load more ---------------- */
+.tpl-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 32px;
+  text-align: center;
 }

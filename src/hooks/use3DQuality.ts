@@ -37,6 +37,10 @@ export function use3DQuality(enabled = true, mode: QualityMode = 'auto'): Use3DQ
     if (!enabled || mode !== 'auto') return;
     if (!profile.webgl || profile.fallback !== 'none') return;
     if (sampled.current || typeof requestAnimationFrame === 'undefined') return;
+    // A hidden tab and a reduced-motion visitor do not need a frame-rate probe:
+    // rAF is throttled or stopped, and the sample would be meaningless.
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
     let frame = 0;
     let frames = 0;

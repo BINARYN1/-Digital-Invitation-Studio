@@ -234,11 +234,17 @@
 }
 
 /* The decoration sits behind the page, never above it. */
-.xp .xp-bar,
 .xp main,
 .xp .xp-foot {
   position: relative;
   z-index: 1;
+}
+
+/* The bar keeps its own sticky position and its own stacking order. Forcing
+   `position: relative` here made it scroll away and let the hero stage cover
+   the music panel. */
+.xp .xp-bar {
+  z-index: 50;
 }
 
 /* The family's one line under the cover. */

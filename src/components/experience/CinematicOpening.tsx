@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../Icon';
+import { AppError, reportError } from '../../lib/errors';
 import { FamilyMark } from './FamilyMark';
 import '../../styles/cinematic-opening.css';
 
@@ -29,6 +30,8 @@ interface CinematicOpeningProps {
   reduced?: boolean;
 }
 
+const MOBILE_QUERY = '(max-width: 720px)';
+
 /**
  * The main cinematic scene. It no longer owns a timeline: the invitation's
  * clock decides when names, date and venue arrive, and the guest's scroll only
@@ -55,7 +58,49 @@ export function CinematicOpening({
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [filmReady, setFilmReady] = useState(false);
-  const still = reduced || embedded;
+  const [failed, setFailed] = useState(false);
+  const [compact, setCompact] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(MOBILE_QUERY).matches,
+  );
+  const [saveData, setSaveData] = useState(
+    () =>
+      typeof navigator !== 'undefined' &&
+      Boolean((navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData),
+  );
+
+  // A phone uses the portrait film and the shorter compact stage; a data-saver
+  // or reduced-motion visitor gets the poster only (no film fetch, no seek).
+  useEffect(() => {
+    const query = window.matchMedia(MOBILE_QUERY);
+    const syncCompact = () => setCompact(query.matches);
+    syncCompact();
+    query.addEventListener('change', syncCompact);
+
+    const connection = (
+      navigator as unknown as {
+        connection?: {
+          saveData?: boolean;
+          addEventListener?: (type: string, listener: () => void) => void;
+          removeEventListener?: (type: string, listener: () => void) => void;
+        };
+      }
+    ).connection;
+    const syncSaveData = () => setSaveData(Boolean(connection?.saveData));
+    syncSaveData();
+    connection?.addEventListener?.('change', syncSaveData);
+    return () => {
+      query.removeEventListener('change', syncCompact);
+      connection?.removeEventListener?.('change', syncSaveData);
+    };
+  }, []);
+
+  // A new rendition starts on its poster, not on the old frame or a black box.
+  useEffect(() => {
+    setFilmReady(false);
+    setFailed(false);
+  }, [video, poster]);
+
+  const still = reduced || embedded || failed || saveData;
 
   // The film is muted and paused: scrolling moves its playhead, so there is no
   // autoplay to fight the browser's audio rules and no second timer.
@@ -87,22 +132,34 @@ export function CinematicOpening({
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     element?.addEventListener('loadedmetadata', read);
+    element?.addEventListener('loadeddata', read);
     return () => {
       if (frame) cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       element?.removeEventListener('loadedmetadata', read);
+      element?.removeEventListener('loadeddata', read);
     };
-  }, [still]);
+  }, [still, compact, video]);
 
   const step = reduced ? 3 : Math.min(3, Math.max(0, reveal));
 
   return (
     <section
       ref={sectionRef}
-      className={`co co--r${step}${still ? ' co--still' : ''}${active ? ' is-active' : ''}`}
+      className={[
+        'co',
+        `co--r${step}`,
+        still ? 'co--still' : '',
+        compact ? 'co--compact' : '',
+        active ? 'is-active' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       aria-label={kicker || 'Taklifnoma'}
       data-family={family || undefined}
+      data-scene="opening"
+      data-reveal={step}
     >
       <div className="co__stage">
         <span className="co__light" aria-hidden="true" />
@@ -116,20 +173,33 @@ export function CinematicOpening({
             <span className="co__sheet" aria-hidden="true" />
             <div className="co__frame">
               <img className="co__poster" src={poster} alt="" decoding="async" draggable={false} />
-              <video
-                ref={videoRef}
-                className={`co__film${filmReady ? ' is-ready' : ''}`}
-                poster={poster}
-                src={video}
-                muted
-                playsInline
-                loop
-                preload="metadata"
-                tabIndex={-1}
-                aria-hidden="true"
-                onLoadedData={() => setFilmReady(true)}
-                onLoadedMetadata={() => setFilmReady(true)}
-              />
+              {still ? null : (
+                <video
+                  ref={videoRef}
+                  className={`co__film${filmReady ? ' is-ready' : ''}`}
+                  poster={poster}
+                  src={video}
+                  muted
+                  playsInline
+                  loop
+                  preload="metadata"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onLoadedData={() => setFilmReady(true)}
+                  onError={() => {
+                    reportError(
+                      new AppError('media', undefined, {
+                        userMessage: 'Video yuklanmadi.',
+                        technical: 'Cinematic opening video failed to load',
+                        retryable: false,
+                      }),
+                      { area: 'video', action: 'cinematic-opening' },
+                    );
+                    setFailed(true);
+                    setFilmReady(false);
+                  }}
+                />
+              )}
             </div>
             <span className="co__edge" aria-hidden="true" />
           </div>

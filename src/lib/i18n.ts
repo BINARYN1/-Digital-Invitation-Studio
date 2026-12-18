@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { UZ_MONTHS, UZ_WEEKDAYS } from './format';
+import { PAGE_ENTRIES, categoryDescKey, categoryTextKey, pageEntry, type PageKey } from './i18n-pages';
 
 /**
  * Guest-facing translation layer.
@@ -56,7 +58,10 @@ type Dict = {
   share: string;
   musicOn: string;
   musicOff: string;
+  musicPlaying: string;
+  venueTbd: string;
   shareCopied: string;
+  shareFailed: string;
   shareText: string;
   language: string;
   madeWith: string;
@@ -138,7 +143,10 @@ const UZ: Dict = {
   share: 'Taklifnomani ulashish',
   musicOn: 'Musiqa qo‘yish',
   musicOff: 'Musiqani to‘xtatish',
+  musicPlaying: 'Ijro etilmoqda',
+  venueTbd: 'Manzil taklifnomada',
   shareCopied: 'Havola nusxalandi',
+  shareFailed: 'Havolani nusxalab bo‘lmadi',
   shareText: 'Taklifnomani oching',
   language: 'Til',
   madeWith: 'orqali yaratilgan',
@@ -219,7 +227,10 @@ const RU: Dict = {
   share: 'Поделиться приглашением',
   musicOn: 'Включить музыку',
   musicOff: 'Остановить музыку',
+  musicPlaying: 'Играет',
+  venueTbd: 'Место уточняется',
   shareCopied: 'Ссылка скопирована',
+  shareFailed: 'Не удалось скопировать ссылку',
   shareText: 'Откройте приглашение',
   language: 'Язык',
   madeWith: 'создано в',
@@ -299,7 +310,10 @@ const EN: Dict = {
   share: 'Share the invitation',
   musicOn: 'Play music',
   musicOff: 'Stop music',
+  musicPlaying: 'Playing',
+  venueTbd: 'Venue to be announced',
   shareCopied: 'Link copied',
+  shareFailed: 'Could not copy the link',
   shareText: 'Open the invitation',
   language: 'Language',
   madeWith: 'made with',
@@ -341,7 +355,7 @@ const EN: Dict = {
   backHome: 'About the studio',
 };
 
-export type TextKey = keyof Dict;
+export type TextKey = keyof Dict | PageKey;
 
 const DICTIONARIES: Record<Language, Dict> = { uz: UZ, ru: RU, en: EN };
 
@@ -349,15 +363,32 @@ export function isLanguage(value: unknown): value is Language {
   return value === 'uz' || value === 'ru' || value === 'en';
 }
 
-export function t(language: Language, key: TextKey): string {
-  return DICTIONARIES[language][key] ?? DICTIONARIES.uz[key];
+function localeIndex(language: Language): 0 | 1 | 2 {
+  return language === 'uz' ? 0 : language === 'ru' ? 1 : 2;
 }
 
-/** Fills `{name}` and `{seats}` placeholders. */
+export function t(language: Language, key: TextKey): string {
+  if (key in PAGE_ENTRIES) return pageEntry(key as PageKey)[localeIndex(language)];
+  return DICTIONARIES[language][key as keyof Dict] ?? DICTIONARIES.uz[key as keyof Dict];
+}
+
+/** Fills `{name}`, `{seats}`, `{count}` and other placeholders. */
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
     key in values ? String(values[key]) : match,
   );
+}
+
+/** Localised category name (falls back to the catalogue's own name). */
+export function categoryName(language: Language, id: string, fallback = ''): string {
+  const key = categoryTextKey(id);
+  return key ? t(language, key) : fallback;
+}
+
+/** Localised category description. */
+export function categoryDescription(language: Language, id: string, fallback = ''): string {
+  const key = categoryDescKey(id);
+  return key ? t(language, key) : fallback;
 }
 
 export function readLanguage(): Language | null {
@@ -389,11 +420,58 @@ export function localeOf(language: Language): string {
   return LANGUAGES.find((item) => item.code === language)?.locale ?? 'uz-UZ';
 }
 
+/* -------------------------------------------------------------------------- */
+/* Shared live language store                                                 */
+/* -------------------------------------------------------------------------- */
+
+let currentLanguage: Language | null = null;
+const languageListeners = new Set<() => void>();
+let storageBound = false;
+
+function current(): Language {
+  if (typeof window === 'undefined') return 'uz';
+  if (!currentLanguage) currentLanguage = detectLanguage();
+  return currentLanguage;
+}
+
+function emitLanguage(next: Language): void {
+  currentLanguage = next;
+  if (typeof document !== 'undefined') document.documentElement.lang = next;
+  languageListeners.forEach((listener) => listener());
+}
+
+/** Changes the language everywhere without remounting forms or losing input. */
+export function setGlobalLanguage(next: Language): void {
+  if (!isLanguage(next)) return;
+  storeLanguage(next);
+  if (next !== currentLanguage) emitLanguage(next);
+  else if (typeof document !== 'undefined') document.documentElement.lang = next;
+}
+
+function subscribeLanguage(listener: () => void): () => void {
+  languageListeners.add(listener);
+  if (!storageBound && typeof window !== 'undefined') {
+    storageBound = true;
+    window.addEventListener('storage', (event) => {
+      if (event.key !== STORAGE_KEY) return;
+      if (isLanguage(event.newValue)) emitLanguage(event.newValue);
+    });
+  }
+  return () => {
+    languageListeners.delete(listener);
+  };
+}
+
 /** Long date in the guest's language. The ISO value itself is not translated. */
 export function formatDate(iso: string, language: Language): string {
   if (!iso) return '';
   const date = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(date.getTime())) return '';
+  // Some ICU builds render the Uzbek long month as "M02". The studio's own
+  // month list is stable, so Uzbek is not left to the browser's locale data.
+  if (language === 'uz') {
+    return `${date.getDate()} ${UZ_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  }
   return new Intl.DateTimeFormat(localeOf(language), {
     day: 'numeric',
     month: 'long',
@@ -404,26 +482,27 @@ export function formatDate(iso: string, language: Language): string {
 export function formatWeekday(iso: string, language: Language): string {
   const date = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(date.getTime())) return '';
+  if (language === 'uz') return UZ_WEEKDAYS[date.getDay()];
   return new Intl.DateTimeFormat(localeOf(language), { weekday: 'long' }).format(date);
 }
 
 export function formatMonth(monthIndex: number, language: Language): string {
+  if (language === 'uz') return UZ_MONTHS[monthIndex] ?? '';
   const date = new Date(2024, monthIndex, 1);
   return new Intl.DateTimeFormat(localeOf(language), { month: 'long' }).format(date);
 }
 
 /** React binding: persisted choice, shared React state and a live <html lang>. */
 export function useLanguage() {
-  const [language, setLanguageState] = useState<Language>(() => detectLanguage());
+  const language = useSyncExternalStore(subscribeLanguage, current, () => 'uz' as Language);
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (root.lang !== language) root.lang = language;
     storeLanguage(language);
+    if (document.documentElement.lang !== language) document.documentElement.lang = language;
   }, [language]);
 
   const setLanguage = useCallback((next: Language) => {
-    if (isLanguage(next)) setLanguageState(next);
+    setGlobalLanguage(next);
   }, []);
 
   const tr = useCallback((key: TextKey) => t(language, key), [language]);

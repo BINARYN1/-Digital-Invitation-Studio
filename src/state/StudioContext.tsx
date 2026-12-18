@@ -19,20 +19,109 @@ import type {
   ViewRecord,
   WorkspaceProfile,
 } from '../lib/types';
-import { StorageError, loadState, saveState } from '../lib/storage';
-import { createInvitation as buildInvitation, newGuest } from '../lib/invitation';
+import { StorageError, clearState, emptyState, loadState, saveState } from '../lib/storage';
+import {
+  AppError,
+  authErrorMessage,
+  getErrorMessage,
+  isOnline,
+  reportError,
+} from '../lib/errors';
+import { applyThemePreference } from '../lib/theme';
+import { readLanguage, storeLanguage } from '../lib/i18n';
+import {
+  createInvitation as buildInvitation,
+  newGuest,
+  newGuestToken,
+} from '../lib/invitation';
 import { CATEGORIES, TEMPLATES } from '../lib/templates/catalog';
 import { uid, uniqueSlug } from '../lib/id';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
+  fetchOwnRecords,
   listOwnInvitations as listRemoteInvitations,
   pushGuests as pushRemoteGuests,
   pushInvitation as pushRemoteInvitation,
+  removeRemoteGuest,
+  removeRemoteInvitation,
+  type OwnRecords,
 } from '../lib/remote';
 
 export interface CloudAccount {
   id: string;
   email: string;
+}
+
+/** Result of the last server read for one invitation. */
+export interface RecordSyncState {
+  busy: boolean;
+  /** Non-null only when the server answered with an error. */
+  error: string | null;
+  /** ISO time of the last successful read; null when never synced. */
+  at: string | null;
+  /** True when the 500-view response cap was reached. */
+  viewsCapped: boolean;
+}
+
+/**
+ * Replaces the local copy of views and answers with the rows the server
+ * actually has, and merges guests by their personal token so a door check-in
+ * made on this device is not lost. Nothing is invented: an empty answer means
+ * the server has no rows.
+ */
+function mergeOwnRecords(invitation: Invitation, records: OwnRecords): Invitation {
+  const localByToken = new Map(invitation.guests.map((guest) => [guest.token, guest]));
+  const remoteGuestToLocal = new Map<string, string>();
+
+  const guests: Guest[] = records.guests.map((row) => {
+    const local = localByToken.get(row.token);
+    const localId = local?.id ?? row.id;
+    remoteGuestToLocal.set(row.id, localId);
+    return {
+      id: localId,
+      token: row.token,
+      name: row.name,
+      group: row.group_name,
+      seats: row.seats,
+      createdAt: local?.createdAt ?? row.created_at,
+      checkedInAt: local?.checkedInAt ?? null,
+      remoteId: row.id,
+    };
+  });
+  const remoteTokens = new Set(records.guests.map((row) => row.token));
+  const notOnServer = invitation.guests.filter((guest) => !remoteTokens.has(guest.token));
+
+  const views: ViewRecord[] = records.views.map((row) => ({
+    id: `v_${row.id}`,
+    at: row.viewed_at,
+    device: row.device,
+    guestId: row.guest_id ? (remoteGuestToLocal.get(row.guest_id) ?? null) : null,
+    visitorId: row.viewer_key ?? undefined,
+  }));
+
+  const rsvps: Rsvp[] = records.rsvps.map((row) => ({
+    id: `r_${row.id}`,
+    invitationId: invitation.id,
+    guestId: row.guest_id ? (remoteGuestToLocal.get(row.guest_id) ?? null) : null,
+    name: row.name,
+    answer: row.answer,
+    seats: row.seats,
+    message: row.message,
+    createdAt: row.created_at,
+  }));
+  const serverKeys = new Set(rsvps.map((rsvp) => rsvp.guestId ?? rsvp.name.trim().toLowerCase()));
+  const localOnly = invitation.rsvps.filter(
+    (rsvp) => !serverKeys.has(rsvp.guestId ?? rsvp.name.trim().toLowerCase()),
+  );
+
+  return {
+    ...invitation,
+    guests: [...guests, ...notOnServer],
+    views: views.slice(0, 500),
+    rsvps: [...rsvps, ...localOnly].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    ),
+  };
 }
 
 interface StudioContextValue {
@@ -60,9 +149,14 @@ interface StudioContextValue {
   setGuestCheckIn: (invitationId: string, guestId: string, checkedIn: boolean) => void;
   recordRsvp: (invitationId: string, input: Omit<Rsvp, 'id' | 'createdAt' | 'invitationId'>) => void;
   recordView: (invitationId: string, view: Omit<ViewRecord, 'id' | 'at'>) => void;
+  /** Real server rows for one owned invitation, keyed by local invitation id. */
+  recordSync: Record<string, RecordSyncState>;
+  /** Reads views, answers and guests from the server (RLS: owner only). */
+  syncRecords: (invitationId: string) => Promise<string | null>;
   updateProfile: (patch: Partial<WorkspaceProfile>) => void;
   updateSettings: (patch: Partial<PlatformSettings>) => void;
   toggleArchivedTemplate: (templateId: string) => void;
+  addCustomTemplate: (template: Template) => void;
   addCategory: (category: Category) => void;
   updateCategory: (id: string, patch: { name?: string; description?: string }) => void;
   dismissStorageError: () => void;
@@ -75,6 +169,10 @@ interface StudioContextValue {
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (email: string, password: string, fullName: string) => Promise<string | null>;
   signOut: () => Promise<void>;
+  /** Ends every Supabase session for this account (all devices). */
+  signOutEverywhere: () => Promise<string | null>;
+  /** Clears the local workspace and media references without a page reload. */
+  resetWorkspace: () => void;
   pushToCloud: (
     invitationId: string,
     /** Publish immediately without waiting for the debounced state commit. */
@@ -89,7 +187,17 @@ const StudioContext = createContext<StudioContextValue | null>(null);
 export function StudioProvider({ children }: { children: ReactNode }) {
   const initial = useMemo(() => loadState(), []);
   const [state, setState] = useState<PersistedState>(initial.state);
+  // The loaded snapshot is already in storage: do not rewrite it until the
+  // workspace actually changes, so a corrupt/unreadable payload is not
+  // silently overwritten before the user sees the notice.
+  const savedStateRef = useRef(initial.state);
   const [storageError, setStorageError] = useState<StorageError | null>(initial.error);
+
+  useEffect(() => {
+    if (initial.error) {
+      reportError(initial.error, { area: 'storage', action: 'load' });
+    }
+  }, [initial.error]);
   const [saving, setSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
@@ -98,16 +206,36 @@ export function StudioProvider({ children }: { children: ReactNode }) {
 
   const [account, setAccount] = useState<CloudAccount | null>(null);
   const [cloudBusy, setCloudBusy] = useState(false);
+  const [recordSync, setRecordSync] = useState<Record<string, RecordSyncState>>({});
+
+  const noteRecordError = useCallback((invitationId: string, error: string | null, at?: string) => {
+    setRecordSync((current) => ({
+      ...current,
+      [invitationId]: {
+        busy: false,
+        error,
+        at: at ?? current[invitationId]?.at ?? null,
+        viewsCapped: current[invitationId]?.viewsCapped ?? false,
+      },
+    }));
+  }, []);
   const [cloudNote, setCloudNote] = useState<string | null>(null);
 
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      const user = data.session?.user;
-      setAccount(user ? { id: user.id, email: user.email ?? '' } : null);
-    });
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!active) return;
+        const user = data.session?.user;
+        setAccount(user ? { id: user.id, email: user.email ?? '' } : null);
+      })
+      .catch((error: unknown) => {
+        // A failed session restore must not break the local workspace.
+        if (active) setAccount(null);
+        reportError(error, { area: 'auth', action: 'restore-session' });
+      });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       const user = session?.user;
       setAccount(user ? { id: user.id, email: user.email ?? '' } : null);
@@ -120,29 +248,77 @@ export function StudioProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     if (!supabase) return 'Supabase sozlanmagan.';
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return error ? error.message : null;
+    if (!isOnline()) return getErrorMessage(new AppError('offline'));
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      return error ? authErrorMessage(error, { area: 'auth', action: 'sign-in' }) : null;
+    } catch (error) {
+      return getErrorMessage(error, 'Hisobga kirib bo‘lmadi. Qayta urinib ko‘ring.');
+    }
   }, []);
 
   const signUp = useCallback(async (email: string, password: string, fullName: string) => {
     if (!supabase) return 'Supabase sozlanmagan.';
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: fullName } },
-    });
-    if (error) return error.message;
-    if (!data.session) {
-      setCloudNote('Tasdiqlash havolasi emailingizga yuborildi. Havolani bosgach kiring.');
+    if (!isOnline()) return getErrorMessage(new AppError('offline'));
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName } },
+      });
+      if (error) return authErrorMessage(error, { area: 'auth', action: 'sign-up' });
+      if (!data.session) {
+        setCloudNote('Tasdiqlash havolasi emailingizga yuborildi. Havolani bosgach kiring.');
+      }
+      return null;
+    } catch (error) {
+      return getErrorMessage(error, 'Ro‘yxatdan o‘tib bo‘lmadi. Qayta urinib ko‘ring.');
     }
-    return null;
   }, []);
 
   const signOut = useCallback(async () => {
     if (!supabase) return;
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } catch (error) {
+      // Local sign-out still succeeds when the network is down.
+      reportError(error, { area: 'auth', action: 'sign-out' });
+    }
     setAccount(null);
     setCloudNote(null);
+  }, []);
+
+  const signOutEverywhere = useCallback(async () => {
+    if (!supabase) return 'Supabase sozlanmagan.';
+    if (!isOnline()) return getErrorMessage(new AppError('offline'));
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'global' });
+      if (error) return authErrorMessage(error, { area: 'auth', action: 'sign-out-everywhere' });
+      setAccount(null);
+      setCloudNote(null);
+      return null;
+    } catch (error) {
+      return getErrorMessage(error, 'Barcha qurilmalardan chiqib bo‘lmadi.');
+    }
+  }, []);
+
+  const skipUnloadSave = useRef(false);
+  const resetInProgress = useRef(false);
+
+  const resetWorkspace = useCallback(() => {
+    if (timer.current !== null) {
+      window.clearTimeout(timer.current);
+      timer.current = null;
+    }
+    skipUnloadSave.current = true;
+    resetInProgress.current = true;
+    const fresh = emptyState();
+    stateRef.current = fresh;
+    setState(fresh);
+    clearState();
+    setStorageError(null);
+    setSaving(false);
+    setLastSavedAt(null);
   }, []);
 
   /** Uploads one invitation (and its guest links) to the hosted database. */
@@ -150,6 +326,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     async (invitationId: string, overrides?: Partial<Invitation>) => {
       if (!supabase) return 'Supabase sozlanmagan.';
       if (!account) return 'Avval hisobingizga kiring.';
+      if (!isOnline()) return getErrorMessage(new AppError('offline'));
       const invitation = stateRef.current.invitations.find(
         (item) => item.id === invitationId,
       );
@@ -168,7 +345,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         setCloudNote('Bulutga saqlandi — havola boshqa qurilmada ham ochiladi.');
         return null;
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Bulutga saqlanmadi.';
+        const message = getErrorMessage(error, 'Bulutga saqlanmadi.');
         setCloudNote(message);
         return message;
       } finally {
@@ -182,6 +359,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const pullFromCloud = useCallback(async () => {
     if (!supabase) return 'Supabase sozlanmagan.';
     if (!account) return 'Avval hisobingizga kiring.';
+    if (!isOnline()) return getErrorMessage(new AppError('offline'));
     setCloudBusy(true);
     try {
       const remote = await listRemoteInvitations();
@@ -211,7 +389,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       setCloudNote(`${remote.length} ta taklifnoma bulutdan olindi.`);
       return null;
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Bulutdan olinmadi.';
+      const message = getErrorMessage(error, 'Bulutdan olinmadi.');
       setCloudNote(message);
       return message;
     } finally {
@@ -221,18 +399,95 @@ export function StudioProvider({ children }: { children: ReactNode }) {
 
   const clearCloudNote = useCallback(() => setCloudNote(null), []);
 
+  /**
+   * Reads the real analytics of one invitation from the server. The owner's RLS
+   * policy returns only their rows; a guest cannot call this for someone else.
+   */
+  const syncRecords = useCallback(
+    async (invitationId: string) => {
+      if (!supabase) return 'Supabase sozlanmagan.';
+      if (!account) return 'Server ma’lumotlari uchun hisobingizga kiring.';
+      if (!isOnline()) {
+        const offlineMessage = getErrorMessage(new AppError('offline'));
+        noteRecordError(invitationId, offlineMessage);
+        return offlineMessage;
+      }
+      const invitation = stateRef.current.invitations.find((item) => item.id === invitationId);
+      if (!invitation) return 'Loyiha topilmadi.';
+      if (!invitation.remoteId) return 'Bu loyiha hali bulutga yuborilmagan.';
+      const remoteId = invitation.remoteId;
+      setRecordSync((current) => ({
+        ...current,
+        [invitationId]: {
+          busy: true,
+          error: null,
+          at: current[invitationId]?.at ?? null,
+          viewsCapped: current[invitationId]?.viewsCapped ?? false,
+        },
+      }));
+      try {
+        const records = await fetchOwnRecords(remoteId);
+        setState((current) => ({
+          ...current,
+          invitations: current.invitations.map((item) =>
+            item.id === invitationId ? mergeOwnRecords(item, records) : item,
+          ),
+        }));
+        setRecordSync((current) => ({
+          ...current,
+          [invitationId]: {
+            busy: false,
+            error: null,
+            at: new Date().toISOString(),
+            viewsCapped: records.viewsCapped,
+          },
+        }));
+        return null;
+      } catch (error) {
+        const message = getErrorMessage(error, 'Server ma’lumotlari olinmadi.');
+        noteRecordError(invitationId, message);
+        return message;
+      }
+    },
+    [account, noteRecordError],
+  );
+
+  // Theme preference is applied to the whole document; `system` follows the OS.
+  useEffect(() => {
+    const preference = state.settings.theme ?? 'system';
+    const apply = () => {
+      applyThemePreference(preference);
+    };
+    apply();
+    if (preference !== 'system' || typeof window === 'undefined') return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
+  }, [state.settings.theme]);
+
+  // On first use, seed the guest-page language from the saved account preference.
+  useEffect(() => {
+    if (!readLanguage()) storeLanguage(stateRef.current.settings.language);
+  }, []);
+
   // Debounced autosave: every mutation reaches storage ~450 ms after typing stops.
   useEffect(() => {
+    if (resetInProgress.current) return;
+    if (state === savedStateRef.current) return;
     if (timer.current !== null) window.clearTimeout(timer.current);
     setSaving(true);
     timer.current = window.setTimeout(() => {
       try {
         saveState(state);
+        savedStateRef.current = state;
         setLastSavedAt(new Date().toISOString());
         setStorageError(null);
       } catch (error) {
+        reportError(error, { area: 'storage', action: 'autosave' });
         setStorageError(
-          error instanceof StorageError ? error : new StorageError('unavailable', 'Saqlashda xatolik.'),
+          error instanceof StorageError
+            ? error
+            : new StorageError('unavailable', getErrorMessage(error, 'Saqlashda xatolik.')),
         );
       } finally {
         setSaving(false);
@@ -245,8 +500,14 @@ export function StudioProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const handler = (event: BeforeUnloadEvent) => {
+      if (skipUnloadSave.current) {
+        skipUnloadSave.current = false;
+        return;
+      }
+      if (state === savedStateRef.current) return;
       try {
         saveState(state);
+        savedStateRef.current = state;
       } catch {
         event.preventDefault();
       }
@@ -260,11 +521,15 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     if (timer.current !== null) window.clearTimeout(timer.current);
     try {
       saveState(stateRef.current);
+      savedStateRef.current = stateRef.current;
       setLastSavedAt(new Date().toISOString());
       setStorageError(null);
     } catch (error) {
+      reportError(error, { area: 'storage', action: 'manual-save' });
       setStorageError(
-        error instanceof StorageError ? error : new StorageError('unavailable', 'Saqlashda xatolik.'),
+        error instanceof StorageError
+          ? error
+          : new StorageError('unavailable', getErrorMessage(error, 'Saqlashda xatolik.')),
       );
     } finally {
       setSaving(false);
@@ -291,35 +556,54 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     return invitation;
   }, []);
 
-  const deleteInvitation = useCallback((id: string) => {
-    setState((current) => ({
-      ...current,
-      invitations: current.invitations.filter((invitation) => invitation.id !== id),
-      favorites: current.favorites.filter((favorite) => favorite !== id),
-    }));
-  }, []);
+  const deleteInvitation = useCallback(
+    (id: string) => {
+      const invitation = stateRef.current.invitations.find((item) => item.id === id);
+      setState((current) => ({
+        ...current,
+        invitations: current.invitations.filter((item) => item.id !== id),
+        favorites: current.favorites.filter((favorite) => favorite !== id),
+      }));
+      // A hosted project must not come back on the next cloud pull.
+      if (supabase && account && invitation?.remoteId) {
+        void removeRemoteInvitation(invitation.remoteId).catch((error) => {
+          setCloudNote(`Loyiha bulutdan o‘chirilmadi: ${getErrorMessage(error)}`);
+        });
+      }
+    },
+    [account],
+  );
 
   const duplicateInvitation = useCallback((id: string) => {
-    let copy: Invitation | null = null;
-    setState((current) => {
-      const source = current.invitations.find((invitation) => invitation.id === id);
-      if (!source) return current;
-      const now = new Date().toISOString();
-      copy = {
-        ...source,
-        id: uid('inv_'),
-        slug: uniqueSlug(`${source.content.firstName} ${source.content.secondName} nusxa`),
-        title: `${source.title} (nusxa)`,
-        status: 'draft',
-        publishedAt: null,
-        createdAt: now,
-        updatedAt: now,
-        rsvps: [],
-        views: [],
-        guests: source.guests.map((guest) => ({ ...guest, id: uid('g_') })),
-      };
-      return { ...current, invitations: [copy, ...current.invitations] };
-    });
+    const current = stateRef.current;
+    const source = current.invitations.find((invitation) => invitation.id === id);
+    if (!source) return null;
+    const now = new Date().toISOString();
+    const copy: Invitation = {
+      ...source,
+      // The copy is a new project: it has no cloud row yet, and every guest
+      // link gets a fresh token so it cannot overwrite or resolve to a guest
+      // of the original invitation.
+      remoteId: undefined,
+      id: uid('inv_'),
+      slug: uniqueSlug(`${source.content.firstName} ${source.content.secondName} nusxa`),
+      title: `${source.title} (nusxa)`,
+      status: 'draft',
+      publishedAt: null,
+      archivedAt: null,
+      createdAt: now,
+      updatedAt: now,
+      rsvps: [],
+      views: [],
+      guests: source.guests.map((guest) => ({
+        ...guest,
+        id: uid('g_'),
+        token: newGuestToken(),
+        remoteId: undefined,
+        checkedInAt: null,
+      })),
+    };
+    setState((latest) => ({ ...latest, invitations: [copy, ...latest.invitations] }));
     return copy;
   }, []);
 
@@ -363,25 +647,43 @@ export function StudioProvider({ children }: { children: ReactNode }) {
             : invitation,
         ),
       }));
+      // A personal link only works on another phone when the guest row is on
+      // the server. RLS allows this insert because the invitation is the user's.
+      const invitation = stateRef.current.invitations.find((item) => item.id === invitationId);
+      if (supabase && account && invitation?.remoteId) {
+        void pushRemoteGuests(invitation.remoteId, [...invitation.guests, guest]).catch((error) => {
+          noteRecordError(invitationId, getErrorMessage(error, 'Mehmon bulutga yuborilmadi.'));
+        });
+      }
       return guest;
     },
-    [],
+    [account, noteRecordError],
   );
 
-  const removeGuest = useCallback((invitationId: string, guestId: string) => {
-    setState((current) => ({
-      ...current,
-      invitations: current.invitations.map((invitation) =>
-        invitation.id === invitationId
-          ? {
-              ...invitation,
-              guests: invitation.guests.filter((guest) => guest.id !== guestId),
-              rsvps: invitation.rsvps.filter((rsvp) => rsvp.guestId !== guestId),
-            }
-          : invitation,
-      ),
-    }));
-  }, []);
+  const removeGuest = useCallback(
+    (invitationId: string, guestId: string) => {
+      const invitation = stateRef.current.invitations.find((item) => item.id === invitationId);
+      const removed = invitation?.guests.find((guest) => guest.id === guestId);
+      setState((current) => ({
+        ...current,
+        invitations: current.invitations.map((item) =>
+          item.id === invitationId
+            ? {
+                ...item,
+                guests: item.guests.filter((guest) => guest.id !== guestId),
+                rsvps: item.rsvps.filter((rsvp) => rsvp.guestId !== guestId),
+              }
+            : item,
+        ),
+      }));
+      if (supabase && account && invitation?.remoteId && removed) {
+        void removeRemoteGuest(invitation.remoteId, removed.token).catch((error) => {
+          noteRecordError(invitationId, getErrorMessage(error, 'Mehmon serverdan o‘chirilmadi.'));
+        });
+      }
+    },
+    [account, noteRecordError],
+  );
 
   /** Door check-in: marks a guest as arrived, or undoes it. */
   const setGuestCheckIn = useCallback(
@@ -453,6 +755,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
                   at: new Date().toISOString(),
                   device: view.device,
                   guestId: view.guestId,
+                  visitorId: view.visitorId,
                 },
                 ...invitation.views,
               ].slice(0, 500),
@@ -476,6 +779,13 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       archivedTemplates: current.archivedTemplates.includes(templateId)
         ? current.archivedTemplates.filter((id) => id !== templateId)
         : [...current.archivedTemplates, templateId],
+    }));
+  }, []);
+
+  const addCustomTemplate = useCallback((template: Template) => {
+    setState((current) => ({
+      ...current,
+      customTemplates: [...(current.customTemplates ?? []), template],
     }));
   }, []);
 
@@ -513,8 +823,11 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   );
 
   const templates = useMemo(
-    () => TEMPLATES.filter((template) => !state.archivedTemplates.includes(template.id)),
-    [state.archivedTemplates],
+    () => [
+      ...TEMPLATES.filter((template) => !state.archivedTemplates.includes(template.id)),
+      ...(state.customTemplates ?? []),
+    ],
+    [state.archivedTemplates, state.customTemplates],
   );
 
   const categories = useMemo(
@@ -550,9 +863,12 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       setGuestCheckIn,
       recordRsvp,
       recordView,
+      recordSync,
+      syncRecords,
       updateProfile,
       updateSettings,
       toggleArchivedTemplate,
+      addCustomTemplate,
       addCategory,
       updateCategory,
       dismissStorageError,
@@ -564,6 +880,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signOut,
+      signOutEverywhere,
+      resetWorkspace,
       pushToCloud,
       pullFromCloud,
       clearCloudNote,
@@ -587,9 +905,12 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       setGuestCheckIn,
       recordRsvp,
       recordView,
+      recordSync,
+      syncRecords,
       updateProfile,
       updateSettings,
       toggleArchivedTemplate,
+      addCustomTemplate,
       addCategory,
       updateCategory,
       dismissStorageError,
@@ -600,6 +921,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signOut,
+      signOutEverywhere,
+      resetWorkspace,
       pushToCloud,
       pullFromCloud,
       clearCloudNote,

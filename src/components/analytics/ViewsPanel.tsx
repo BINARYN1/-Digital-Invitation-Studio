@@ -10,6 +10,14 @@ interface ViewsPanelProps {
   guestNames: Record<string, string>;
   /** Answers, used for the invitation's RSVP conversion. */
   rsvps: { answer: 'yes' | 'no' | 'maybe' }[];
+  /** A server read is in flight; an empty chart is not a zero yet. */
+  loading?: boolean;
+  /** Server read failed; the numbers below are the last known ones. */
+  error?: string | null;
+  /** ISO time of the last successful server read. */
+  syncedAt?: string | null;
+  /** The server stopped at its 500-row response cap. */
+  viewsCapped?: boolean;
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -25,7 +33,15 @@ function dayKey(date: Date): string {
  * numbers and no IP addresses. "Unique" means one random session id (or one
  * guest link), so a reload does not inflate the count.
  */
-export function ViewsPanel({ views, guestNames, rsvps }: ViewsPanelProps) {
+export function ViewsPanel({
+  views,
+  guestNames,
+  rsvps,
+  loading = false,
+  error = null,
+  syncedAt = null,
+  viewsCapped = false,
+}: ViewsPanelProps) {
   const [range, setRange] = useState<7 | 14 | 30>(14);
 
   const data = useMemo(() => {
@@ -113,6 +129,20 @@ export function ViewsPanel({ views, guestNames, rsvps }: ViewsPanelProps) {
             Oxirgi {range} kun · IP manzil saqlanmaydi, faqat qurilma turi va vaqt · {data.attending}{' '}
             tasdiq
           </span>
+          {loading ? (
+            <span className="small views-panel__source" role="status">
+              <span className="spinner" /> Server ma’lumotlari yuklanmoqda…
+            </span>
+          ) : error ? (
+            <span className="small views-panel__source" role="alert">
+              Server ma’lumotlari olinmadi: {error}
+            </span>
+          ) : syncedAt ? (
+            <span className="small views-panel__source">
+              Serverdan: {relativeTime(syncedAt)}
+              {viewsCapped ? ' · oxirgi 500 tashrif ko‘rsatilgan' : ''}
+            </span>
+          ) : null}
           <div className="seg views-panel__range" role="group" aria-label="Davr">
             {([7, 14, 30] as const).map((value) => (
               <button

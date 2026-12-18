@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Seo } from '../components/Seo';
 import { Icon } from '../components/Icon';
 import { Modal } from '../components/Modal';
@@ -7,7 +7,10 @@ import { useStudio } from '../state/StudioContext';
 import { LocalWorkspace } from '../components/admin/LocalWorkspace';
 import { AdminChart } from '../components/admin/AdminChart';
 import { relativeTime } from '../lib/format';
+import { detectLanguage, fill, t as translate, useLanguage } from '../lib/i18n';
 import { isSupabaseConfigured } from '../lib/supabase';
+import { ErrorBoundary } from '../components/ErrorBoundary';
+import { AppError, getErrorMessage, isOnline, reportError } from '../lib/errors';
 import type { PlatformSettings } from '../lib/types';
 import {
   AdminError,
@@ -49,17 +52,17 @@ type Tab =
   | 'settings'
   | 'local';
 
-const TABS: { id: Tab; label: string; icon: Parameters<typeof Icon>[0]['name'] }[] = [
-  { id: 'overview', label: 'Umumiy', icon: 'grid' },
-  { id: 'analytics', label: 'Analitika', icon: 'eye' },
-  { id: 'users', label: 'Foydalanuvchilar', icon: 'users' },
-  { id: 'invitations', label: 'Taklifnomalar', icon: 'envelope' },
+const TABS: { id: Tab; label: 'admTabOverview'|'admTabAnalytics'|'admTabUsers'|'admTabInvitations'|'admTabTemplates'|'admTabCategories'|'admTabHealth'|'admTabSettings'|'admTabLocal'|'RSVP'; icon: Parameters<typeof Icon>[0]['name'] }[] = [
+  { id: 'overview', label: 'admTabOverview', icon: 'grid' },
+  { id: 'analytics', label: 'admTabAnalytics', icon: 'eye' },
+  { id: 'users', label: 'admTabUsers', icon: 'users' },
+  { id: 'invitations', label: 'admTabInvitations', icon: 'envelope' },
   { id: 'rsvps', label: 'RSVP', icon: 'heart' },
-  { id: 'templates', label: 'Shablonlar', icon: 'book' },
-  { id: 'categories', label: 'Kategoriyalar', icon: 'list' },
-  { id: 'health', label: 'Tizim holati', icon: 'settings' },
-  { id: 'settings', label: 'Sozlamalar', icon: 'lock' },
-  { id: 'local', label: 'Mahalliy', icon: 'laptop' },
+  { id: 'templates', label: 'admTabTemplates', icon: 'book' },
+  { id: 'categories', label: 'admTabCategories', icon: 'list' },
+  { id: 'health', label: 'admTabHealth', icon: 'settings' },
+  { id: 'settings', label: 'admTabSettings', icon: 'lock' },
+  { id: 'local', label: 'admTabLocal', icon: 'laptop' },
 ];
 
 const RANGES: AdminRange[] = [7, 30, 90];
@@ -83,14 +86,38 @@ interface CategoryRecord {
 function errorText(error: unknown): string {
   if (error instanceof AdminError) return error.message;
   if (error instanceof Error) return error.message;
-  return "Noma'lum xato.";
+  return translate(detectLanguage(), 'admUnknownError');
 }
 
 export function AdminPage() {
+  const { language, tr } = useLanguage();
   const { settings, updateSettings } = useStudio();
+  const [search, setSearch] = useSearchParams();
+  const tabParam = search.get('tab');
+  const tab: Tab = TABS.some((item) => item.id === tabParam) ? (tabParam as Tab) : 'overview';
+  const rangeParam = Number(search.get('range'));
+  const range: AdminRange = RANGES.includes(rangeParam as AdminRange)
+    ? (rangeParam as AdminRange)
+    : 30;
+  const setTab = useCallback(
+    (next: Tab) => {
+      const params = new URLSearchParams(search);
+      if (next === 'overview') params.delete('tab');
+      else params.set('tab', next);
+      setSearch(params);
+    },
+    [search, setSearch],
+  );
+  const setRange = useCallback(
+    (next: AdminRange) => {
+      const params = new URLSearchParams(search);
+      if (next === 30) params.delete('range');
+      else params.set('range', String(next));
+      setSearch(params);
+    },
+    [search, setSearch],
+  );
   const [access, setAccess] = useState<Access | null>(null);
-  const [tab, setTab] = useState<Tab>('overview');
-  const [range, setRange] = useState<AdminRange>(30);
   const [reloadKey, setReloadKey] = useState(0);
 
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -121,7 +148,8 @@ export function AdminPage() {
     try {
       setAccess(await readAccess());
     } catch (caught) {
-      setError(errorText(caught));
+      reportError(caught, { area: 'admin', action: 'read-access' });
+      setError(getErrorMessage(caught, tr('admAccessError')));
     } finally {
       setBusy(false);
     }
@@ -139,6 +167,7 @@ export function AdminPage() {
       setBusy(true);
       setError(null);
       try {
+        if (!isOnline()) throw new AppError('offline');
         if (target === 'overview' || target === 'analytics') {
           const data = await fetchOverview(range);
           setOverview(data);
@@ -161,6 +190,7 @@ export function AdminPage() {
         }
         if (target === 'health') setHealth(await probeHealth());
       } catch (caught) {
+        reportError(caught, { area: 'admin', action: `load:${target}` });
         setError(errorText(caught));
         if (caught instanceof AdminError && caught.kind === 'unauthorised') {
           void refreshAccess();
@@ -195,6 +225,7 @@ export function AdminPage() {
       setNotice(success);
       setReloadKey((value) => value + 1);
     } catch (caught) {
+      reportError(caught, { area: 'admin', action: 'mutation' });
       setError(errorText(caught));
     } finally {
       setBusy(false);
@@ -211,27 +242,27 @@ export function AdminPage() {
     }
   };
 
-  const rangeLabel = `${range} kun`;
+  const rangeLabel = fill(tr('admDays'), { count: range });
 
   return (
     <>
-      <Seo title="Admin — Taklifnoma Studio" />
+      <Seo title={tr('admSeoTitle')} noindex />
 
       <header className="page page-head page-head--row adm-head">
         <div>
-          <span className="eyebrow">Boshqaruv paneli</span>
+          <span className="eyebrow">{tr('admEyebrow')}</span>
           <h1 className="display display--lg">Admin</h1>
           <p className="lede">
             {isAdmin
-              ? `${access?.email ?? 'Admin'} · server ma'lumotlari · ${rangeLabel}`
+              ? fill(tr('admSubtitle'), { email: access?.email ?? 'Admin', range })
               : access
-                ? 'Server ruxsati yo‘q — pastdagi tushuntirishni o‘qing.'
-                : 'Ruxsat va server holati tekshirilmoqda.'}
+                ? tr('admNoAccess')
+                : tr('admCheckingAccess')}
           </p>
         </div>
         <div className="adm-head__actions">
           {isAdmin ? (
-            <div className="seg adm-range" role="group" aria-label="Sana oralig'i">
+            <div className="seg adm-range" role="group" aria-label={tr('admRangeLabel')}>
               {RANGES.map((value) => (
                 <button
                   key={value}
@@ -239,7 +270,7 @@ export function AdminPage() {
                   className={`seg__item${range === value ? ' is-active' : ''}`}
                   onClick={() => setRange(value)}
                 >
-                  {value} kun
+                  {fill(tr('admDays'), { count: value })}
                 </button>
               ))}
             </div>
@@ -251,12 +282,41 @@ export function AdminPage() {
             disabled={busy}
           >
             <Icon name="undo" size={14} />
-            Yangilash
+            {tr('admRefresh')}
           </button>
         </div>
       </header>
 
       <div className="page adm">
+        {!access && busy ? (
+          <div className="adm-loading" role="status" aria-live="polite">
+            <span className="spinner" />
+            <span>{tr('admCheckingAccessLong')}</span>
+          </div>
+        ) : null}
+        {!access && !busy ? (
+          <section className="adm-gate" aria-labelledby="adm-gate-title">
+            <span className="adm-gate__icon">
+              <Icon name="alert" size={20} />
+            </span>
+            <h2 id="adm-gate-title" className="display display--md">
+              {tr('admGateFailed')}
+            </h2>
+            <p className="small">{error ?? tr('admGateNoResponse')}</p>
+            <div className="adm-gate__actions">
+              <button
+                type="button"
+                className="btn btn--sm"
+                onClick={() => void refreshAccess()}
+              >
+                {tr('setRecheck')}
+              </button>
+              <button type="button" className="btn btn--sm btn--secondary" onClick={() => setTab('local')}>
+                {tr('admLocalTools')}
+              </button>
+            </div>
+          </section>
+        ) : null}
         {access && access.state !== 'admin' ? (
           <section className="adm-gate" aria-labelledby="adm-gate-title">
             <span className="adm-gate__icon">
@@ -264,64 +324,61 @@ export function AdminPage() {
             </span>
             <h2 id="adm-gate-title" className="display display--md">
               {access.state === 'signed-out'
-                ? 'Server hisobiga kiring'
+                ? tr('admSignInServer')
                 : access.state === 'unconfigured'
-                  ? 'Server ulanmagan'
+                  ? tr('admServerOff')
                   : access.state === 'missing-schema'
-                    ? 'Server sxemasi topilmadi'
+                    ? tr('admSchemaMissing')
                     : access.state === 'customer'
-                      ? "Bu bo'lim faqat admin uchun"
-                      : "Ruxsatni tekshirib bo'lmadi"}
+                      ? tr('admAdminOnly')
+                      : tr('admGateFailed')}
             </h2>
             <p className="small">{access.note}</p>
             <ul className="adm-gate__facts">
               <li>
                 <Icon name="check" size={13} />
-                Rol serverdagi <code>profiles.role</code> ustunidan o‘qiladi.
+                {tr('admGateFactRole')}
               </li>
               <li>
                 <Icon name="check" size={13} />
-                Har bir admin funksiyasi bazada <code>is_admin()</code> bilan tekshiriladi.
+                {tr('admGateFactRpc')}
               </li>
               <li>
                 <Icon name="check" size={13} />
-                Boshqa foydalanuvchining loyihasi RLS tufayli ko‘rinmaydi.
+                {tr('admGateFactRls')}
               </li>
             </ul>
             <div className="adm-gate__actions">
               {access.state === 'signed-out' ? (
-                <Link to="/kirish" className="btn btn--sm">
+                              <Link
+                to="/kirish?next=/admin" className="btn btn--sm">
                   <Icon name="users" size={14} />
-                  Hisobga kirish
+                  {tr('setSignIn')}
                 </Link>
               ) : null}
               {access.state === 'missing-schema' || access.state === 'unconfigured' ? (
-                <a className="btn btn--sm btn--secondary" href="/admin" onClick={(event) => event.preventDefault()}>
-                  <Icon name="book" size={14} />
-                  supabase/migrations
-                </a>
+                <code className="adm-gate__path">supabase/migrations</code>
               ) : null}
               <button type="button" className="btn btn--sm btn--secondary" onClick={() => void refreshAccess()}>
-                Qayta tekshirish
+                {tr('setRecheck')}
               </button>
             </div>
             <p className="field__hint">
-              Admin qilish:{' '}
+              {tr('admMakeAdmin')} 
               <code>update public.profiles set role = 'admin' where id = 'USER_UUID';</code>
             </p>
             <p className="field__hint">
-              Server sozlanmagan bo‘lsa ham «Mahalliy» bo‘limi shu brauzerdagi ish maydonini
-              boshqaradi. U server ma’lumoti emas.
+              {tr('admGateLocalNote')}
             </p>
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => setTab('local')}>
-              Mahalliy vositalar
+              {tr('admLocalTools')}
             </button>
           </section>
         ) : null}
 
         {isAdmin ? (
           <div className="adm-shell">
-            <nav className="adm-nav" aria-label="Admin bo'limlari">
+            <nav className="adm-nav" aria-label={tr('admTabsAria')}>
               {TABS.map((item) => (
                 <button
                   key={item.id}
@@ -334,12 +391,18 @@ export function AdminPage() {
                   }}
                 >
                   <Icon name={item.icon} size={15} />
-                  {item.label}
+                  {item.label === 'RSVP' ? 'RSVP' : tr(item.label)}
                 </button>
               ))}
             </nav>
 
             <div className="adm-body">
+              <ErrorBoundary
+                variant="section"
+                context={`admin-tab:${tab}`}
+                title={tr('admGateFailed')}
+                resetKeys={[tab, reloadKey]}
+              >
               {error ? (
                 <div className="adm-flag adm-flag--error" role="alert">
                   <Icon name="alert" size={15} />
@@ -427,7 +490,7 @@ export function AdminPage() {
                         sortOrder: categories.length + 1,
                       });
                       setCategoryDraft({ id: '', name: '', description: '' });
-                    }, 'Kategoriya saqlandi.')
+                    }, tr('admSaved'))
                   }
                 />
               ) : null}
@@ -444,11 +507,16 @@ export function AdminPage() {
               ) : null}
 
               {tab === 'local' ? <LocalWorkspace /> : null}
+              </ErrorBoundary>
             </div>
           </div>
         ) : null}
 
-        {!isAdmin && tab === 'local' && access ? <LocalWorkspace /> : null}
+        {!isAdmin && tab === 'local' && access ? (
+          <ErrorBoundary variant="section" context="admin-local-tools" resetKeys={[tab]}>
+            <LocalWorkspace />
+          </ErrorBoundary>
+        ) : null}
       </div>
 
       <Modal
@@ -470,7 +538,7 @@ export function AdminPage() {
               </div>
               <div>
                 <dt>Holat</dt>
-                <dd>{selectedUser.status === 'active' ? 'Faol' : "To'xtatilgan"}</dd>
+                <dd>{selectedUser.status === 'active' ? tr('admActive') : tr('admSuspended')}</dd>
               </div>
               <div>
                 <dt>Telefon</dt>
@@ -478,13 +546,13 @@ export function AdminPage() {
               </div>
               <div>
                 <dt>Ro'yxatdan o'tgan</dt>
-                <dd>{relativeTime(selectedUser.created_at)}</dd>
+                <dd>{relativeTime(selectedUser.created_at, language)}</dd>
               </div>
               <div>
                 <dt>Oxirgi faollik</dt>
                 <dd>
                   {selectedUser.last_activity
-                    ? relativeTime(selectedUser.last_activity)
+                    ? relativeTime(selectedUser.last_activity, language)
                     : "Faollik yo'q"}
                 </dd>
               </div>
@@ -530,10 +598,10 @@ export function AdminPage() {
               </div>
               <div>
                 <dt>Holat</dt>
-                <dd>{selectedInvitation.status === 'published' ? 'Nashr etilgan' : 'Qoralama'}</dd>
+                <dd>{selectedInvitation.status === 'published' ? tr('admPublished') : tr('admDraft')}</dd>
               </div>
               <div>
-                <dt>Jami ko'rish</dt>
+                <dt>{tr('admTotalViews')}</dt>
                 <dd>{selectedInvitation.views}</dd>
               </div>
               <div>
@@ -573,7 +641,7 @@ export function AdminPage() {
                 <ul className="adm-timeline">
                   {invitationAnalytics.recent_views.slice(0, 8).map((view) => (
                     <li key={view.id}>
-                      <span>{new Date(view.at).toLocaleString('uz-UZ')}</span>
+                      <span>{new Date(view.at).toLocaleString(language === 'ru' ? 'ru-RU' : language === 'en' ? 'en-GB' : 'uz-UZ')}</span>
                       <span className="small">{view.device}</span>
                     </li>
                   ))}
@@ -586,13 +654,13 @@ export function AdminPage() {
               <p className="small">Analitika yuklanmoqda…</p>
             )}
             <a
-              href={`/i/${selectedInvitation.slug}`}
+              href={`/i/${encodeURIComponent(selectedInvitation.slug)}`}
               target="_blank"
               rel="noreferrer"
               className="btn btn--secondary btn--sm"
             >
               <Icon name="external" size={14} />
-              Mehmon sahifasi
+              {tr('admGuestPage')}
             </a>
           </div>
         ) : null}
@@ -619,7 +687,7 @@ export function AdminPage() {
               void run(async () => {
                 await updateTemplate(editingTemplate.id, { name, description, featured });
                 setEditingTemplate(null);
-              }, 'Shablon ma’lumoti saqlandi.');
+              }, tr('admSaved'));
             }}
           >
             <div className="field">
@@ -676,7 +744,7 @@ export function AdminPage() {
                   const moved = await migrateTemplate(editingTemplate?.id ?? '', target);
                   setEditingTemplate(null);
                   setNotice(`${moved} ta loyiha ko'chirildi.`);
-                }, 'Ko‘chirish bajarildi.');
+                }, tr('admSaved'));
               }}
             >
               Ko&apos;chirish
@@ -685,7 +753,12 @@ export function AdminPage() {
         }
       >
         <p className="lede">Barcha loyihalar tanlangan shablonga o‘tadi.</p>
-        <select className="select" value={migrateTo} onChange={(event) => setMigrateTo(event.target.value)}>
+        <select
+          className="select"
+          aria-label="Shablonni tanlang"
+          value={migrateTo}
+          onChange={(event) => setMigrateTo(event.target.value)}
+        >
           <option value="">Shablonni tanlang</option>
           {templates
             .filter((template) => template.id !== editingTemplate?.id)
@@ -721,11 +794,12 @@ function Stat({ label, value, note }: StatProps) {
 }
 
 function UnknownNote({ text }: { text: string }) {
+  const { tr } = useLanguage();
   return (
     <div className="adm-unknown" role="status">
       <Icon name="alert" size={15} />
       <div>
-        <strong>Ma’lumot olinmadi</strong>
+        <strong>{tr('admNoData')}</strong>
         <span className="small">{text}</span>
       </div>
     </div>
@@ -878,6 +952,7 @@ function AnalyticsTab({
   unknown: boolean;
   range: AdminRange;
 }) {
+  const { tr } = useLanguage();
   if (!overview) {
     return unknown ? <UnknownNote text="Analitika server javobisiz qoldi." /> : <div className="adm-skeleton">Yuklanmoqda…</div>;
   }
@@ -912,7 +987,7 @@ function AnalyticsTab({
                 <th>Yangi hisob</th>
                 <th>Yangi loyiha</th>
                 <th>Nashr</th>
-                <th>Ko‘rish</th>
+                <th>{tr('edPreview')}</th>
                 <th>Unikal</th>
                 <th>RSVP</th>
               </tr>
@@ -950,6 +1025,7 @@ function UsersTab({
   onSearch: () => void;
   onSelect: (user: AdminUserRow) => void;
 }) {
+  const { tr, language } = useLanguage();
   return (
     <section className="panel adm-panel">
       <div className="panel__head adm-toolbar">
@@ -983,9 +1059,9 @@ function UsersTab({
             <tr>
               <th>Hisob</th>
               <th>Rol</th>
-              <th>Holat</th>
+              <th>{tr('admStatus')}</th>
               <th>Loyihalar</th>
-              <th>Ko‘rish</th>
+              <th>{tr('edPreview')}</th>
               <th>Oxirgi faollik</th>
               <th />
             </tr>
@@ -1000,7 +1076,7 @@ function UsersTab({
                 <td>{user.role === 'admin' ? 'Admin' : 'Foydalanuvchi'}</td>
                 <td>
                   <span className={`tag ${user.status === 'active' ? 'tag--green' : ''}`}>
-                    {user.status === 'active' ? 'Faol' : "To'xtatilgan"}
+                    {user.status === 'active' ? tr('admActive') : tr('admSuspended')}
                   </span>
                 </td>
                 <td className="tabular">
@@ -1008,7 +1084,7 @@ function UsersTab({
                 </td>
                 <td className="tabular">{user.views}</td>
                 <td>
-                  {user.last_activity ? relativeTime(user.last_activity) : "Yo'q"}
+                  {user.last_activity ? relativeTime(user.last_activity, language) : "Yo'q"}
                 </td>
                 <td>
                   <button type="button" className="btn btn--ghost btn--sm" onClick={() => onSelect(user)}>
@@ -1048,6 +1124,7 @@ function InvitationsTab({
   onSearch: () => void;
   onSelect: (row: AdminInvitationRow) => void;
 }) {
+  const { tr, language } = useLanguage();
   return (
     <section className="panel adm-panel">
       <div className="panel__head adm-toolbar">
@@ -1081,8 +1158,8 @@ function InvitationsTab({
             <tr>
               <th>Taklifnoma</th>
               <th>Egasi</th>
-              <th>Holat</th>
-              <th>Ko‘rish</th>
+              <th>{tr('admStatus')}</th>
+              <th>{tr('edPreview')}</th>
               <th>Unikal</th>
               <th>RSVP</th>
               <th>Yangilangan</th>
@@ -1102,7 +1179,7 @@ function InvitationsTab({
                 </td>
                 <td>
                   <span className={`tag ${row.status === 'published' ? 'tag--green' : ''}`}>
-                    {row.status === 'published' ? 'Nashr' : 'Qoralama'}
+                    {row.status === 'published' ? tr('admPublished') : tr('admDraft')}
                   </span>
                 </td>
                 <td className="tabular">{row.views}</td>
@@ -1110,7 +1187,7 @@ function InvitationsTab({
                 <td className="tabular">
                   {row.rsvps} / {row.attending}
                 </td>
-                <td>{relativeTime(row.updated_at)}</td>
+                <td>{relativeTime(row.updated_at, language)}</td>
                 <td>
                   <button type="button" className="btn btn--ghost btn--sm" onClick={() => onSelect(row)}>
                     Analitika
@@ -1133,6 +1210,7 @@ function InvitationsTab({
 }
 
 function RsvpTab({ rows }: { rows: RsvpRow[] }) {
+  const { language, tr } = useLanguage();
   const counts = useMemo(() => {
     const yes = rows.filter((row) => row.answer === 'yes');
     return {
@@ -1179,13 +1257,13 @@ function RsvpTab({ rows }: { rows: RsvpRow[] }) {
                   </td>
                   <td className="tabular">{row.seats}</td>
                   <td className="small">{row.message || '—'}</td>
-                  <td>{relativeTime(row.created_at)}</td>
+                  <td>{relativeTime(row.created_at, language)}</td>
                 </tr>
               ))}
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="small">
-                    Javoblar yo‘q.
+                    {tr('admNoReplies')}
                   </td>
                 </tr>
               ) : null}
@@ -1208,6 +1286,7 @@ function TemplatesTab({
   onEdit: (row: TemplateRecord) => void;
   onToggleArchive: (row: TemplateRecord) => void;
 }) {
+  const { tr } = useLanguage();
   const rows = [...templates].sort((a, b) => {
     const aUse = usageOf(a.id)?.invitations ?? 0;
     const bUse = usageOf(b.id)?.invitations ?? 0;
@@ -1229,7 +1308,7 @@ function TemplatesTab({
               <th>Shablon</th>
               <th>Loyihalar</th>
               <th>Nashr</th>
-              <th>Holat</th>
+              <th>{tr('admStatus')}</th>
               <th>Tanlangan</th>
               <th />
             </tr>
@@ -1247,7 +1326,7 @@ function TemplatesTab({
                   <td className="tabular">{usage?.published ?? 0}</td>
                   <td>
                     <span className={`tag ${row.archived ? '' : 'tag--green'}`}>
-                      {row.archived ? 'Arxiv' : 'Faol'}
+                      {row.archived ? tr('admArchived') : tr('admActive')}
                     </span>
                     {row.featured ? (
                       <span className="tag" style={{ marginLeft: 6 }}>
@@ -1264,7 +1343,7 @@ function TemplatesTab({
                     <div className="table__actions">
                       <button type="button" className="btn btn--ghost btn--sm" onClick={() => onEdit(row)}>
                         <Icon name="edit" size={13} />
-                        Tahrir
+                        {tr('admEdit')}
                       </button>
                       <button
                         type="button"
@@ -1429,17 +1508,18 @@ function SettingsTab({
   onChange: (patch: Partial<PlatformSettings>) => void;
   onRefresh: () => void;
 }) {
+  const { tr } = useLanguage();
   return (
     <div className="adm-grid adm-grid--two">
       <section className="panel adm-panel">
         <div className="panel__head">
-          <h2 className="panel__title">Platforma sozlamalari</h2>
-          <span className="small">Shu brauzerdagi ish maydoniga tegishli</span>
+          <h2 className="panel__title">{tr('admTabSettings')}</h2>
+          <span className="small">{tr('admLocalOwnerDevice')}</span>
         </div>
         <div className="panel__body">
           <div className="field">
             <label className="field__label" htmlFor="adm-studio">
-              Studiya nomi
+              {tr('setStudioLabel')}
             </label>
             <input
               id="adm-studio"
@@ -1450,7 +1530,7 @@ function SettingsTab({
           </div>
           <div className="field">
             <label className="field__label" htmlFor="adm-email">
-              Aloqa email
+              {tr('setContactEmailLabel')}
             </label>
             <input
               id="adm-email"
@@ -1462,7 +1542,7 @@ function SettingsTab({
           </div>
           <div className="field">
             <label className="field__label" htmlFor="adm-motion">
-              Harakat siyosati
+              {tr('setMotionLabel')}
             </label>
             <select
               id="adm-motion"
@@ -1470,9 +1550,9 @@ function SettingsTab({
               value={settings.motion}
               onChange={(event) => onChange({ motion: event.target.value as typeof settings.motion })}
             >
-              <option value="system">Tizim sozlamasi</option>
-              <option value="reduced">Kamaytirilgan</option>
-              <option value="full">To‘liq</option>
+              <option value="system">{tr('setMotionSystem')}</option>
+              <option value="reduced">{tr('setMotionReduced')}</option>
+              <option value="full">{tr('setMotionFull')}</option>
             </select>
           </div>
         </div>
@@ -1506,7 +1586,7 @@ function SettingsTab({
             </li>
           </ul>
           <button type="button" className="btn btn--secondary btn--sm" onClick={onRefresh}>
-            Ruxsatni qayta o‘qish
+            {tr('setRecheck')}
           </button>
           <p className="field__hint">
             Migratsiyalar: <code>supabase/migrations/0001_init.sql</code>,{' '}

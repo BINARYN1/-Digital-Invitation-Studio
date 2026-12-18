@@ -1,146 +1,271 @@
 /**
- * AI assistant integration.
+ * AI writing assistant client.
  *
- * The browser never holds a provider key. Text generation is routed through an
- * OpenAI-compatible endpoint that the operator configures with `VITE_AI_ENDPOINT`
- * (for example a serverless function that injects the key server-side). When the
- * variable is absent every AI action is disabled and the UI explains what to set —
- * the app never fabricates an AI response.
+ * The browser never holds a provider key and never sends free-form model
+ * prompts. Every request goes to the same-origin proxy `/api/ai` (or the
+ * `VITE_AI_ENDPOINT` override), which keeps the key on the server and builds
+ * the prompt from a small structured task. When the proxy is not available
+ * the UI says so and the manual text fields keep working.
  */
 
-export type AiTask =
-  | 'message'
-  | 'improve'
-  | 'template'
-  | 'palette'
-  | 'description'
-  | 'translate-uz'
-  | 'translate-ru'
-  | 'translate-en';
+import { getErrorMessage, isOnline, reportError } from './errors';
 
-interface AiConfig {
-  endpoint: string;
-  model: string;
+export type AiTask = 'message' | 'rewrite' | 'fix' | 'translate';
+export type AiLanguage = 'uz' | 'ru' | 'en';
+export type AiStyle = 'formal' | 'sincere' | 'romantic' | 'traditional';
+export type AiLength = 'short' | 'medium' | 'long';
+
+export const AI_TASKS: ReadonlyArray<{ id: AiTask; label: string }> = [
+  { id: 'message', label: 'Yangi matn' },
+  { id: 'rewrite', label: 'Qayta yozish' },
+  { id: 'fix', label: 'Imloni tuzatish' },
+  { id: 'translate', label: 'Tarjima' },
+];
+
+export const AI_LANGUAGES: ReadonlyArray<{ id: AiLanguage; label: string }> = [
+  { id: 'uz', label: 'O‘zbekcha' },
+  { id: 'ru', label: 'Русский' },
+  { id: 'en', label: 'English' },
+];
+
+export const AI_STYLES: ReadonlyArray<{ id: AiStyle; label: string }> = [
+  { id: 'formal', label: 'Rasmiy' },
+  { id: 'sincere', label: 'Samimiy' },
+  { id: 'romantic', label: 'Romantik' },
+  { id: 'traditional', label: 'An’anaviy' },
+];
+
+export const AI_LENGTHS: ReadonlyArray<{ id: AiLength; label: string; hint: string }> = [
+  { id: 'short', label: 'Qisqa', hint: '20–35 so‘z' },
+  { id: 'medium', label: 'O‘rta', hint: '45–70 so‘z' },
+  { id: 'long', label: 'Keng', hint: '80–120 so‘z' },
+];
+
+export interface AiContext {
+  eventTitle: string;
+  names: string;
+  hosts: string;
+  dateISO: string;
+  timeText: string;
+  venue: string;
 }
 
-const endpoint = (import.meta.env.VITE_AI_ENDPOINT as string | undefined)?.trim() ?? '';
-const model = (import.meta.env.VITE_AI_MODEL as string | undefined)?.trim() ?? 'gpt-4o-mini';
-
-export function aiConfig(): AiConfig {
-  return { endpoint, model };
+export interface AiRequest {
+  task: AiTask;
+  /** Output language for message/rewrite/fix; for translate this is the target language. */
+  language: AiLanguage;
+  targetLanguage?: AiLanguage;
+  style: AiStyle;
+  length: AiLength;
+  category: string;
+  /** Existing text for rewrite, fix and translate. Not sent for a new message. */
+  text?: string;
+  context: AiContext;
 }
 
-export function isAiConfigured(): boolean {
-  return endpoint.length > 0;
-}
+export type AiErrorKind =
+  | 'not-configured'
+  | 'network'
+  | 'timeout'
+  | 'rate-limit'
+  | 'invalid'
+  | 'response';
 
 export class AiError extends Error {
-  readonly kind: 'not-configured' | 'network' | 'response';
-  constructor(kind: AiError['kind'], message: string) {
+  readonly kind: AiErrorKind;
+  constructor(kind: AiErrorKind, message: string) {
     super(message);
     this.name = 'AiError';
     this.kind = kind;
   }
 }
 
-interface AiContext {
-  eventTitle: string;
-  category: string;
-  names: string;
-  tone: 'iliq' | 'rasmiy' | 'qisqa' | 'she\'riy';
-  existing?: string;
+const CUSTOM_ENDPOINT = (import.meta.env.VITE_AI_ENDPOINT as string | undefined)?.trim() ?? '';
+const FALLBACK_ENDPOINT = '/api/ai';
+const REQUEST_TIMEOUT_MS = 25_000;
+const STATUS_TIMEOUT_MS = 6_000;
+
+function endpoint(): string {
+  return CUSTOM_ENDPOINT || FALLBACK_ENDPOINT;
 }
 
-const TASK_PROMPTS: Record<AiTask, (ctx: AiContext) => string> = {
-  message: (ctx) =>
-    `Write a ${
-      ctx.tone === 'she\'riy' ? 'short, poetic' : ctx.tone === 'rasmiy' ? 'formal and concise' : ctx.tone === 'qisqa' ? 'very short' : 'warm and personal'
-    } invitation message in Uzbek (Latin script) for a ${ctx.category} event titled "${ctx.eventTitle}". Names: ${ctx.names}. Maximum 60 words. No emoji, no markdown, no quotes around the text.`,
-  improve: (ctx) =>
-    `Improve the following Uzbek invitation message for clarity and elegance while keeping the same facts and approximate length. Return only the improved text, no commentary.\n\n${ctx.existing ?? ''}`,
-  template: (ctx) =>
-    `Suggest which style of digital invitation composition suits a ${ctx.category} event titled "${ctx.eventTitle}" for ${ctx.names}. Answer in one short paragraph in Uzbek, mentioning layout style, colour mood and typography.`,
-  palette: (ctx) =>
-    `Suggest one refined colour palette (4 hex values with names) for a ${ctx.category} invitation. Avoid gradients. Answer briefly in Uzbek.`,
-  description: (ctx) =>
-    `Write a 2-sentence factual description in Uzbek for a ${ctx.category} event titled "${ctx.eventTitle}" at which ${ctx.names} are the hosts. No emoji, no markdown.`,
-  'translate-uz': (ctx) =>
-    `Translate the following invitation message into Uzbek (Latin script). Return only the translation.\n\n${ctx.existing ?? ''}`,
-  'translate-ru': (ctx) =>
-    `Translate the following invitation message into natural Russian. Return only the translation.\n\n${ctx.existing ?? ''}`,
-  'translate-en': (ctx) =>
-    `Translate the following invitation message into natural English. Return only the translation.\n\n${ctx.existing ?? ''}`,
-};
+export function aiConfig(): { endpoint: string; usesServerProxy: boolean } {
+  return { endpoint: endpoint(), usesServerProxy: !CUSTOM_ENDPOINT };
+}
 
-export async function runAiTask(task: AiTask, ctx: AiContext): Promise<string> {
-  if (!isAiConfigured()) {
-    throw new AiError(
-      'not-configured',
-      "AI provayderi ulanmagan. `VITE_AI_ENDPOINT` o'zgaruvchisini sozlang (README → AI bo'limi).",
-    );
+export interface AiStatus {
+  /** True only when the server confirmed it has a provider key and can answer. */
+  available: boolean;
+  configured: boolean;
+  endpoint: string;
+  provider: string | null;
+  model: string | null;
+  reason: string | null;
+}
+
+function unavailable(reason: string, provider: string | null = null, model: string | null = null): AiStatus {
+  return { available: false, configured: false, endpoint: endpoint(), provider, model, reason };
+}
+
+/**
+ * Asks the proxy whether it can reach a provider. Never throws.
+ * A custom `VITE_AI_ENDPOINT` that only implements POST (the old contract)
+ * is treated as configured when GET returns 404/405.
+ */
+export async function checkAiStatus(): Promise<AiStatus> {
+  if (!isOnline()) {
+    return unavailable('Internet aloqasi yo‘q. Matnni qo‘lda yozishda davom eting.');
   }
-
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 30_000);
-
+  const timer = window.setTimeout(() => controller.abort(), STATUS_TIMEOUT_MS);
   try {
-    const response = await fetch(endpoint, {
+    const response = await fetch(endpoint(), {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+    if (response.ok) {
+      const data: unknown = await response.json().catch(() => null);
+      const record = data && typeof data === 'object' ? (data as Record<string, unknown>) : null;
+      if (record && typeof record.configured === 'boolean') {
+        const configured = record.configured;
+        return {
+          available: configured,
+          configured,
+          endpoint: endpoint(),
+          provider: typeof record.provider === 'string' ? record.provider : null,
+          model: typeof record.model === 'string' ? record.model : null,
+          reason: configured
+            ? null
+            : typeof record.reason === 'string'
+              ? record.reason
+              : 'AI serveri sozlanmagan.',
+        };
+      }
+      if (CUSTOM_ENDPOINT) {
+        return {
+          available: true,
+          configured: true,
+          endpoint: endpoint(),
+          provider: 'maxsus proksi',
+          model: null,
+          reason: null,
+        };
+      }
+      return unavailable('AI serveri kutilmagan javob qaytardi. README → «AI yordamchi».');
+    }
+    if (CUSTOM_ENDPOINT && (response.status === 404 || response.status === 405)) {
+      return {
+        available: true,
+        configured: true,
+        endpoint: endpoint(),
+        provider: 'maxsus proksi',
+        model: null,
+        reason: null,
+      };
+    }
+    return unavailable(
+      response.status === 404
+        ? 'AI serveri topilmadi (HTTP 404). Proksi joylashtirilganini yoki VITE_AI_ENDPOINT ni tekshiring.'
+        : `AI serveri javob bermadi (HTTP ${response.status}). Matnni qo‘lda yozishda davom eting.`,
+    );
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      return unavailable('AI serveri javobini kutish vaqti tugadi. Matnni qo‘lda yozishda davom eting.');
+    }
+    // Status check runs when the assistant opens; keep the console quiet for
+    // expected offline/network cases and let the UI show the explanation.
+    return unavailable(
+      getErrorMessage(error, 'AI serveriga ulanib bo‘lmadi. Matnni qo‘lda yozishda davom eting.'),
+    );
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+async function errorFromResponse(response: Response): Promise<AiError> {
+  let record: Record<string, unknown> | null = null;
+  try {
+    const data: unknown = await response.json();
+    if (data && typeof data === 'object') record = data as Record<string, unknown>;
+  } catch {
+    // Non-JSON error page (static host, gateway): use the status below.
+  }
+  const serverMessage = typeof record?.error === 'string' ? record.error : '';
+  if (response.status === 503 && record?.code === 'not-configured') {
+    return new AiError('not-configured', serverMessage || 'AI kaliti serverda o‘rnatilmagan.');
+  }
+  if (response.status === 504) {
+    return new AiError('timeout', serverMessage || 'AI javobi kutish vaqti tugadi. Qayta urinib ko‘ring.');
+  }
+  if (response.status === 429) {
+    return new AiError('rate-limit', serverMessage || 'AI xizmati hozir band. Birozdan so‘ng urinib ko‘ring.');
+  }
+  if (response.status === 400 || response.status === 413) {
+    return new AiError('invalid', serverMessage || 'So‘rov noto‘g‘ri. Maydonlarni tekshiring.');
+  }
+  if (serverMessage) return new AiError('response', serverMessage);
+  if (response.status === 404) {
+    return new AiError('response', 'AI serveri topilmadi (HTTP 404). Proksi sozlamasini tekshiring.');
+  }
+  return new AiError('response', `AI xizmati javob bermadi (HTTP ${response.status}).`);
+}
+
+/** Sends one structured writing task to the server proxy and returns plain text. */
+export async function runAiTask(request: AiRequest): Promise<string> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(endpoint(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       signal: controller.signal,
       body: JSON.stringify({
-        model,
-        task,
-        messages: [
-          {
-            role: 'system',
-            content:
-              'You are a writing assistant for a premium Uzbek digital invitation studio. Follow the user instruction exactly and reply with the requested text only.',
-          },
-          { role: 'user', content: TASK_PROMPTS[task](ctx) },
-        ],
+        task: request.task,
+        language: request.language,
+        targetLanguage: request.targetLanguage ?? request.language,
+        style: request.style,
+        length: request.length,
+        category: request.category,
+        text: request.task === 'message' ? '' : (request.text ?? ''),
+        context: request.context,
       }),
     });
 
-    if (!response.ok) {
-      throw new AiError('response', `AI xizmati javob bermadi (HTTP ${response.status}).`);
-    }
+    if (!response.ok) throw await errorFromResponse(response);
 
-    const data: unknown = await response.json();
-    const text = extractText(data);
-    if (!text) throw new AiError('response', "AI javobi bo'sh keldi.");
+    const data: unknown = await response.json().catch(() => null);
+    const record = data && typeof data === 'object' ? (data as Record<string, unknown>) : null;
+    const text = typeof record?.content === 'string' ? record.content.trim() : '';
+    if (!text) throw new AiError('invalid', 'AI javobi bo‘sh keldi. Qayta urinib ko‘ring.');
     return text;
   } catch (error) {
-    if (error instanceof AiError) throw error;
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      throw new AiError('network', "AI so'rovi vaqti tugadi. Qayta urinib ko'ring.");
+    let failure: AiError;
+    if (error instanceof AiError) failure = error;
+    else if (error instanceof DOMException && error.name === 'AbortError') {
+      failure = new AiError('timeout', 'AI so‘rovi 25 soniyada javob bermadi. Qayta urinib ko‘ring.');
+    } else {
+      failure = new AiError(
+        'network',
+        isOnline()
+          ? 'AI serveriga ulanib bo‘lmadi. Matnni qo‘lda yozishda davom eting.'
+          : 'Internet aloqasi yo‘q. Matnni qo‘lda yozishda davom eting.',
+      );
     }
-    throw new AiError('network', "AI xizmatiga ulanib bo'lmadi. Endpoint manzilini tekshiring.");
+    // Configuration gaps and invalid input are shown in the UI; unexpected
+    // network/server failures get one sanitized developer report.
+    if (failure.kind !== 'not-configured' && failure.kind !== 'invalid') {
+      reportError(failure, { area: 'ai', action: 'generate' });
+    }
+    throw failure;
   } finally {
-    window.clearTimeout(timeout);
+    window.clearTimeout(timer);
   }
 }
 
-function extractText(data: unknown): string {
-  if (typeof data === 'string') return data.trim();
-  if (typeof data !== 'object' || data === null) return '';
-  const record = data as Record<string, unknown>;
-  if (typeof record.content === 'string') return record.content.trim();
-  if (typeof record.text === 'string') return record.text.trim();
-  const choices = record.choices;
-  if (Array.isArray(choices) && choices.length > 0) {
-    const first = choices[0] as Record<string, unknown>;
-    const message = first.message as Record<string, unknown> | undefined;
-    if (message && typeof message.content === 'string') return message.content.trim();
-    if (typeof first.text === 'string') return first.text.trim();
-  }
-  return '';
-}
-
-/** Documents the expected proxy contract in the UI and README. */
-export const AI_ENDPOINT_CONTRACT = `POST {VITE_AI_ENDPOINT}
-Content-Type: application/json
-
-{ "model": "gpt-4o-mini", "task": "message", "messages": [ { "role": "user", "content": "..." } ] }
-
-→ 200 { "content": "..." }   (OpenAI-style { choices: [...] } also accepted)`;
+/** Documents the proxy contract for operators in README and the settings UI. */
+export const AI_ENDPOINT_CONTRACT = `GET  /api/ai  → { configured, provider, model, reason }
+POST /api/ai  { task, language, style, length, category, text, context }
+              → 200 { content: "..." }
+Server environment: AI_API_KEY (or OPENAI_API_KEY), AI_MODEL, AI_API_URL`;

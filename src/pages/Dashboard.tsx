@@ -1,35 +1,94 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStudio } from '../state/StudioContext';
 import { Seo } from '../components/Seo';
 import { Icon } from '../components/Icon';
 import { TemplateThumb } from '../components/invitation/TemplateThumb';
 import { TemplatePreview } from '../components/invitation/TemplatePreview';
-import { getCategory, getTemplate } from '../lib/templates/catalog';
+import { getTemplate } from '../lib/templates/catalog';
 import { formatLongDate, relativeTime } from '../lib/format';
+import { categoryName, fill, useLanguage } from '../lib/i18n';
 import { isPublishable, validateInvitation } from '../lib/invitation';
 import { Modal } from '../components/Modal';
 import type { Invitation } from '../lib/types';
 import '../styles/dashboard-start.css';
 
-type Filter = 'all' | 'draft' | 'published' | 'favorites';
+type Filter = 'all' | 'draft' | 'published' | 'archived' | 'favorites';
+type SortKey = 'updated' | 'created' | 'name' | 'event';
+
+const FILTERS: { id: Filter; key: Parameters<typeof import('../lib/i18n').t>[1] }[] = [
+  { id: 'all', key: 'commonAll' },
+  { id: 'draft', key: 'commonDraft' },
+  { id: 'published', key: 'commonPublished' },
+  { id: 'archived', key: 'commonArchived' },
+  { id: 'favorites', key: 'cardFeatured' },
+];
+
+const SORTS: { id: SortKey; key: Parameters<typeof import('../lib/i18n').t>[1] }[] = [
+  { id: 'updated', key: 'dashSortUpdated' },
+  { id: 'created', key: 'dashSortCreated' },
+  { id: 'name', key: 'tplSortName' },
+  { id: 'event', key: 'dashSortEvent' },
+];
+
+function SkeletonGrid() {
+  return (
+    <div className="proj-grid skel-grid" aria-hidden="true">
+      {Array.from({ length: 6 }, (_, index) => (
+        <div key={index} className="skel-card">
+          <div className="skel-card__cover" />
+          <div className="skel-card__body">
+            <span className="skel-line skel-line--lg" />
+            <span className="skel-line" />
+            <span className="skel-line skel-line--sm" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function DashboardPage() {
+  const { language, tr } = useLanguage();
+  const statusLabel = (invitation: Invitation) =>
+    invitation.archivedAt
+      ? tr('dashStatusArchived')
+      : invitation.status === 'published'
+        ? tr('commonPublished')
+        : tr('commonDraft');
   const {
     invitations,
     favorites,
     deleteInvitation,
     duplicateInvitation,
     setStatus,
+    updateInvitation,
     categories,
     templates,
     createInvitation,
+    account,
+    cloudReady,
+    cloudBusy,
+    cloudNote,
+    clearCloudNote,
+    pullFromCloud,
+    pushToCloud,
+    syncRecords,
+    recordSync,
   } = useStudio();
   const navigate = useNavigate();
   const [filter, setFilter] = useState<Filter>('all');
+  const [query, setQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [sort, setSort] = useState<SortKey>('updated');
   const [pendingDelete, setPendingDelete] = useState<Invitation | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [eventType, setEventType] = useState<string>('nikoh');
+  const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [pullBusy, setPullBusy] = useState(false);
+  const pulledOnce = useRef(false);
+  const hadLocalOnMount = useRef(invitations.length > 0);
 
   // Recommendations are a deterministic rule: templates of the chosen event
   // type. They are labelled as recommendations — no AI is claimed here.
@@ -41,13 +100,19 @@ export function DashboardPage() {
   const latestDraft = useMemo(
     () =>
       [...invitations]
-        .filter((invitation) => invitation.status === 'draft')
+        .filter((invitation) => !invitation.archivedAt && invitation.status === 'draft')
         .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())[0],
     [invitations],
   );
   const draftIssues = latestDraft ? Object.keys(validateInvitation(latestDraft)).length : 0;
   const readyDrafts = useMemo(
-    () => invitations.filter((invitation) => invitation.status === 'draft' && isPublishable(invitation)),
+    () =>
+      invitations.filter(
+        (invitation) =>
+          !invitation.archivedAt &&
+          invitation.status === 'draft' &&
+          isPublishable(invitation),
+      ),
     [invitations],
   );
 
@@ -58,75 +123,244 @@ export function DashboardPage() {
     navigate(`/editor/${created.id}`);
   };
 
-  const filtered = useMemo(() => {
-    const list = [...invitations].sort(
-      (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+  const remoteInvitations = useMemo(
+    () => invitations.filter((invitation) => Boolean(invitation.remoteId)),
+    [invitations],
+  );
+
+  // A device with an empty workspace reads its hosted projects once per
+  // session. With local projects present nothing is overwritten automatically.
+  useEffect(() => {
+    if (!cloudReady || !account || pulledOnce.current) return;
+    if (hadLocalOnMount.current) return;
+    pulledOnce.current = true;
+    setPullBusy(true);
+    void pullFromCloud().finally(() => setPullBusy(false));
+  }, [cloudReady, account, pullFromCloud]);
+
+  // Real server numbers: read the owner's rows once per signed-in session.
+  useEffect(() => {
+    if (!cloudReady || !account || remoteInvitations.length === 0) return;
+    let active = true;
+    void (async () => {
+      for (const invitation of remoteInvitations) {
+        if (!active) return;
+        await syncRecords(invitation.id);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+    // Synced rows merge into the same invitations and must not start a loop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [account?.id, cloudReady, remoteInvitations.length]);
+
+  const cloudLoading =
+    pullBusy || (Boolean(account) && cloudBusy && invitations.length === 0);
+  const showSkeleton = cloudLoading && invitations.length === 0;
+
+  const syncAll = async () => {
+    setSyncBusy(true);
+    for (const invitation of remoteInvitations) {
+      await syncRecords(invitation.id);
+    }
+    setSyncBusy(false);
+  };
+
+  const syncStates = Object.values(recordSync);
+  const syncError = syncStates.find((state) => state.error)?.error ?? null;
+  const lastSync = syncStates
+    .map((state) => state.at)
+    .filter((value): value is string => Boolean(value))
+    .sort()
+    .pop();
+
+  /**
+   * Publishing is two steps: the local record flips at once, then the hosted
+   * row is updated so `/i/<slug>` works on another phone. A server failure is
+   * reported instead of showing a link that is still private.
+   */
+  const publish = async (invitation: Invitation) => {
+    if (!isPublishable(invitation)) {
+      setNotice(
+        fill(tr('dashNoticeIncomplete'), { title: invitation.title }),
+      );
+      return;
+    }
+    setNotice(null);
+    const publishedAt = new Date().toISOString();
+    setStatus(invitation.id, 'published');
+    if (!cloudReady || !account) {
+      setNotice(
+        fill(tr('dashNoticeLocal'), { title: invitation.title }),
+      );
+      return;
+    }
+    setPublishingId(invitation.id);
+    const error = await pushToCloud(invitation.id, { status: 'published', publishedAt });
+    setPublishingId(null);
+    setNotice(
+      error
+        ? fill(tr('dashNoticeCloudFail'), { title: invitation.title, error })
+        : fill(tr('dashNoticePublished'), { title: invitation.title }),
     );
-    if (filter === 'draft') return list.filter((invitation) => invitation.status === 'draft');
-    if (filter === 'published') return list.filter((invitation) => invitation.status === 'published');
-    if (filter === 'favorites') return list.filter((invitation) => favorites.includes(invitation.id));
+  };
+
+  const duplicate = (invitation: Invitation) => {
+    const copy = duplicateInvitation(invitation.id);
+    setNotice(
+      copy
+        ? fill(tr('dashNoticeDuplicated'), { title: copy.title })
+        : tr('dashNoticeDuplicateFail'),
+    );
+  };
+
+  const toggleArchive = (invitation: Invitation) => {
+    const next = invitation.archivedAt ? null : new Date().toISOString();
+    updateInvitation(invitation.id, (item) => ({ ...item, archivedAt: next }));
+    setNotice(
+      next
+        ? fill(tr('dashNoticeArchived'), { title: invitation.title })
+        : fill(tr('dashNoticeRestored'), { title: invitation.title }),
+    );
+  };
+
+  const confirmDelete = () => {
+    if (!pendingDelete) return;
+    const title = pendingDelete.title;
+    deleteInvitation(pendingDelete.id);
+    setPendingDelete(null);
+    setNotice(fill(tr('dashNoticeDeleted'), { title }));
+  };
+
+  const usedCategories = useMemo(() => {
+    const ids = new Set<string>(
+      invitations.map((invitation) => getTemplate(invitation.templateId)?.category ?? 'boshqa'),
+    );
+    return categories.filter((category) => ids.has(category.id));
+  }, [invitations, categories]);
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    let list = invitations.filter((invitation) => {
+      const archived = Boolean(invitation.archivedAt);
+      if (filter === 'archived') return archived;
+      if (archived) return false;
+      if (filter === 'draft') return invitation.status === 'draft';
+      if (filter === 'published') return invitation.status === 'published';
+      if (filter === 'favorites') return favorites.includes(invitation.id);
+      return true;
+    });
+
+    if (categoryFilter !== 'all') {
+      list = list.filter((invitation) => {
+        const template = getTemplate(invitation.templateId);
+        return (template?.category ?? 'boshqa') === categoryFilter;
+      });
+    }
+
+    if (needle) {
+      list = list.filter((invitation) => {
+        const template = getTemplate(invitation.templateId);
+        const haystack = [
+          invitation.title,
+          invitation.content.eventTitle,
+          invitation.content.firstName,
+          invitation.content.secondName,
+          invitation.content.venue,
+          invitation.content.address,
+          invitation.slug,
+          template?.name ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(needle);
+      });
+    }
+
+    const byUpdated = (a: Invitation, b: Invitation) =>
+      new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+    if (sort === 'created') {
+      list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    } else if (sort === 'name') {
+      list.sort((a, b) => a.title.localeCompare(b.title, 'uz'));
+    } else if (sort === 'event') {
+      list.sort((a, b) =>
+        (a.content.dateISO || '9999').localeCompare(b.content.dateISO || '9999'),
+      );
+    } else {
+      list.sort(byUpdated);
+    }
     return list;
-  }, [invitations, filter, favorites]);
+  }, [invitations, filter, favorites, categoryFilter, query, sort]);
 
   const stats = useMemo(() => {
-    const views = invitations.reduce((sum, invitation) => sum + invitation.views.length, 0);
-    const rsvps = invitations.reduce((sum, invitation) => sum + invitation.rsvps.length, 0);
-    const guests = invitations.reduce((sum, invitation) => sum + invitation.guests.length, 0);
+    const active = invitations.filter((invitation) => !invitation.archivedAt);
+    const views = active.reduce((sum, invitation) => sum + invitation.views.length, 0);
+    const rsvps = active.reduce((sum, invitation) => sum + invitation.rsvps.length, 0);
+    const guests = active.reduce((sum, invitation) => sum + invitation.guests.length, 0);
     return {
-      total: invitations.length,
-      published: invitations.filter((invitation) => invitation.status === 'published').length,
-      drafts: invitations.filter((invitation) => invitation.status === 'draft').length,
+      total: active.length,
+      published: active.filter((invitation) => invitation.status === 'published').length,
+      drafts: active.filter((invitation) => invitation.status === 'draft').length,
+      archived: invitations.length - active.length,
       views,
       rsvps,
       guests,
     };
   }, [invitations]);
 
-  const confirmDelete = () => {
-    if (!pendingDelete) return;
-    deleteInvitation(pendingDelete.id);
-    setPendingDelete(null);
+  const clearFilters = () => {
+    setQuery('');
+    setCategoryFilter('all');
+    setFilter('all');
+    setSort('updated');
   };
+
+  const message = notice ?? cloudNote;
 
   return (
     <>
-      <Seo title="Loyihalarim — Taklifnoma Studio" />
+      <Seo title={tr('dashSeo')} noindex />
 
       <header className="page page-head page-head--row">
         <div>
-          <span className="eyebrow">Ish maydoni</span>
-          <h1 className="display display--lg">Loyihalarim</h1>
-          <p className="lede">
-            Barcha taklifnomalar brauzeringizda saqlanadi. Havolani nashr etganingizda mehmonlar
-            uni o&apos;z telefonida ochadi.
-          </p>
+          <span className="eyebrow">{tr("dashEyebrow")}</span>
+          <h1 className="display display--lg">{tr("dashTitle")}</h1>
+          <p className="lede">{tr(account && cloudReady ? 'dashLedeCloud' : 'dashLede')}</p>
         </div>
-        <Link to="/shablonlar" className="btn">
-          <Icon name="plus" size={15} />
-          Yangi taklifnoma
-        </Link>
+        <div className="dash-head-actions">
+          <span className="dash-mode">
+            <span
+              className={`status-dot${account && cloudReady ? ' status-dot--live' : ''}`}
+              aria-hidden="true"
+            />
+            {account && cloudReady ? fill(tr('dashCloudAccount'), { email: account.email }) : tr('dashLocalMode')}
+          </span>
+          <Link to="/shablonlar" className="btn dash-new">
+            <Icon name="plus" size={16} />
+            {tr('dashNew')}
+          </Link>
+        </div>
       </header>
 
       <div className="page">
         <section className="start" aria-labelledby="start-title">
           <div className="start__head">
             <div>
-              <span className="eyebrow">Boshlash</span>
+              <span className="eyebrow">{tr("dashStartEyebrow")}</span>
               <h2 id="start-title" className="display display--md">
-                Qanday tadbir uchun taklifnoma?
+                {tr('dashStartTitle')}
               </h2>
-              <p className="small">
-                Turni tanlang — shu turdagi shablonlardan boshlaymiz. Tanlangach muharrir darhol
-                ochiladi.
-              </p>
+              <p className="small">{tr('dashStartText')}</p>
             </div>
             <Link to="/shablonlar" className="btn btn--secondary btn--sm">
-              Butun katalog
+              {tr('dashAllCatalog')}
               <Icon name="arrow-right" size={14} />
             </Link>
           </div>
 
-          <div className="start__types" role="group" aria-label="Tadbir turi">
+          <div className="start__types" role="group" aria-label={tr("dashEventType")}>
             {categories.map((category) => (
               <button
                 key={category.id}
@@ -135,7 +369,7 @@ export function DashboardPage() {
                 aria-pressed={eventType === category.id}
                 onClick={() => setEventType(category.id)}
               >
-                {category.name}
+                {categoryName(language, category.id, category.name)}
               </button>
             ))}
           </div>
@@ -148,7 +382,7 @@ export function DashboardPage() {
                   type="button"
                   className="start__tpl"
                   onClick={() => startWith(template.id)}
-                  aria-label={`${template.name} shabloni bilan boshlash`}
+                  aria-label={fill(tr('dashStartWith'), { name: template.name })}
                 >
                   <span className="start__thumb">
                     <TemplatePreview template={template} />
@@ -163,9 +397,7 @@ export function DashboardPage() {
             </div>
           ) : (
             <div className="start__empty">
-              <p className="small">
-                Bu turda hozircha shablon yo‘q — boshqa turni tanlang yoki butun katalogni ko‘ring.
-              </p>
+              <p className="small">{tr('dashStartEmpty')}</p>
             </div>
           )}
         </section>
@@ -173,33 +405,29 @@ export function DashboardPage() {
         {latestDraft ? (
           <section className="resume" aria-labelledby="resume-title">
             <div className="resume__body">
-              <span className="eyebrow">Davom etish</span>
+              <span className="eyebrow">{tr("dashResumeEyebrow")}</span>
               <h2 id="resume-title" className="resume__title">
                 {latestDraft.title}
               </h2>
               <p className="small">
-                Oxirgi o‘zgarish: {relativeTime(latestDraft.updatedAt)} ·{' '}
-                {draftIssues === 0
-                  ? 'nashr etishga tayyor'
-                  : `${draftIssues} ta maydon to‘ldirilishi kerak`}
+                {fill(tr('dashLastEdit'), { time: relativeTime(latestDraft.updatedAt, language) })} ·{' '}
+                {draftIssues === 0 ? tr('dashResumeReady') : fill(tr('dashResumeIssues'), { count: draftIssues })}
               </p>
             </div>
             <div className="resume__actions">
               <Link to={`/editor/${latestDraft.id}`} className="btn btn--sm">
                 <Icon name="edit" size={14} />
-                Tahrirlash
+                {tr('commonEdit')}
               </Link>
               {draftIssues === 0 ? (
                 <button
                   type="button"
                   className="btn btn--secondary btn--sm"
-                  onClick={() => {
-                    setStatus(latestDraft.id, 'published');
-                    setNotice(`«${latestDraft.title}» nashr etildi.`);
-                  }}
+                  onClick={() => void publish(latestDraft)}
+                  disabled={publishingId === latestDraft.id}
                 >
                   <Icon name="check" size={14} />
-                  Nashr etish
+                  {tr('dashPublish')}
                 </button>
               ) : null}
             </div>
@@ -210,9 +438,9 @@ export function DashboardPage() {
           <section className="ready" aria-labelledby="ready-title">
             <div className="ready__head">
               <h2 id="ready-title" className="ready__title">
-                Nashrga tayyor
+                {tr('dashReadyTitle')}
               </h2>
-              <span className="small">{readyDrafts.length} ta qoralama</span>
+              <span className="small">{fill(tr('dashReadyCount'), { count: readyDrafts.length })}</span>
             </div>
             <ul className="ready__list">
               {readyDrafts.slice(0, 3).map((invitation) => (
@@ -221,12 +449,10 @@ export function DashboardPage() {
                   <button
                     type="button"
                     className="btn btn--sm btn--secondary"
-                    onClick={() => {
-                      setStatus(invitation.id, 'published');
-                      setNotice(`«${invitation.title}» nashr etildi.`);
-                    }}
+                    onClick={() => void publish(invitation)}
+                    disabled={publishingId === invitation.id}
                   >
-                    Nashr etish
+                    {publishingId === invitation.id ? tr('dashPublishing') : tr('dashPublish')}
                   </button>
                 </li>
               ))}
@@ -236,187 +462,325 @@ export function DashboardPage() {
 
         <div className="dash-stats">
           <div className="dash-stat">
-            <span className="dash-stat__label">Jami</span>
+            <span className="dash-stat__label">{tr("dashStatsTotal")}</span>
             <strong className="dash-stat__value">{stats.total}</strong>
-            <span className="dash-stat__note">Loyihalar</span>
+            <span className="dash-stat__note">
+              {tr('dashProjects')}{stats.archived > 0 ? ` ${fill(tr('dashArchivedCount'), { count: stats.archived })}` : ''}
+            </span>
           </div>
           <div className="dash-stat">
-            <span className="dash-stat__label">Nashr etilgan</span>
+            <span className="dash-stat__label">{tr("dashPublished")}</span>
             <strong className="dash-stat__value">{stats.published}</strong>
-            <span className="dash-stat__note">Ochiq havolalar</span>
+            <span className="dash-stat__note">{tr("dashOpenLinks")}</span>
           </div>
           <div className="dash-stat">
-            <span className="dash-stat__label">Qoralama</span>
+            <span className="dash-stat__label">{tr("dashDraft")}</span>
             <strong className="dash-stat__value">{stats.drafts}</strong>
-            <span className="dash-stat__note">Ishlanmoqda</span>
+            <span className="dash-stat__note">{tr("dashInProgress")}</span>
           </div>
           <div className="dash-stat">
-            <span className="dash-stat__label">Ko&apos;rishlar</span>
+            <span className="dash-stat__label">{tr("dashViews")}</span>
             <strong className="dash-stat__value">{stats.views}</strong>
             <span className="dash-stat__note">
-              {stats.rsvps} RSVP · {stats.guests} mehmon
+              {fill(tr('dashRsvpGuests'), { rsvp: stats.rsvps, guests: stats.guests })}
             </span>
           </div>
         </div>
 
-        <div className="dash-bar">
-          <div className="seg">
-            {(
-              [
-                { id: 'all', label: 'Barchasi' },
-                { id: 'draft', label: 'Qoralamalar' },
-                { id: 'published', label: 'Nashr etilgan' },
-                { id: 'favorites', label: 'Sevimlilar' },
-              ] as { id: Filter; label: string }[]
-            ).map((tab) => (
+        {cloudReady && account && remoteInvitations.length > 0 ? (
+          <p className="small dash-sync" role="status">
+            <Icon name={syncError ? 'alert' : 'check'} size={14} />{' '}
+            {syncError
+              ? `Server ma'lumotlari olinmadi: ${syncError}`
+              : lastSync
+                ? `Ko'rishlar va RSVP serverdan olindi · ${relativeTime(lastSync)}`
+                : 'Server ma\'lumotlari yuklanmoqda…'}
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={() => void syncAll()}
+              disabled={syncBusy}
+            >
+              {syncBusy ? tr('dashRefreshing') : tr('commonRefresh')}
+            </button>
+          </p>
+        ) : null}
+
+        <div className="dash-tools">
+          <div className="seg" role="group" aria-label={tr("dashFilterAria")}>
+            {FILTERS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 className={`seg__item${filter === tab.id ? ' is-active' : ''}`}
+                aria-pressed={filter === tab.id}
                 onClick={() => setFilter(tab.id)}
               >
-                {tab.label}
+                {tr(tab.key)}
+                {tab.id === 'archived' && stats.archived > 0 ? ` (${stats.archived})` : ''}
               </button>
             ))}
           </div>
-          <span className="small">{filtered.length} ta yozuv</span>
+
+          <div className="dash-tools__row">
+            <label className="dash-search" htmlFor="dash-search">
+              <Icon name="search" size={15} />
+              <span className="visually-hidden">{tr("dashSearchHidden")}</span>
+              <input
+                id="dash-search"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={tr("dashSearchPlaceholder")}
+                autoComplete="off"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={tr("dashClearSearch")}
+                  onClick={() => setQuery('')}
+                >
+                  <Icon name="close" size={14} />
+                </button>
+              ) : null}
+            </label>
+
+            <label className="dash-select">
+              <span>{tr('commonCategory')}</span>
+              <select
+                value={categoryFilter}
+                onChange={(event) => setCategoryFilter(event.target.value)}
+              >
+                <option value="all">{tr("commonAll")}</option>
+                {usedCategories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {categoryName(language, category.id, category.name)}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="dash-select">
+              <span>{tr('dashSort')}</span>
+              <select value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
+                {SORTS.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {tr(option.key)}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <span className="dash-count small" aria-live="polite">
+              {fill(tr('dashCount'), { count: filtered.length })}
+            </span>
+          </div>
         </div>
 
-        {notice ? (
-          <div className="inline-notice" role="alert">
+        {message ? (
+          <div className="inline-notice" role="status" aria-live="polite">
             <Icon name="alert" size={15} />
-            <span>{notice}</span>
+            <span>{message}</span>
             <button
               type="button"
               className="icon-btn"
-              aria-label="Yopish"
-              onClick={() => setNotice(null)}
+              aria-label={tr("dashCloseMessage")}
+              onClick={() => {
+                setNotice(null);
+                clearCloudNote();
+              }}
             >
               <Icon name="close" size={14} />
             </button>
           </div>
         ) : null}
 
-        {filtered.length === 0 ? (
-          <div className="empty">
+        {showSkeleton ? (
+          <SkeletonGrid />
+        ) : filtered.length === 0 ? (
+          <div className="empty dash-empty">
             <Icon name="envelope" size={24} />
             <h2 className="display display--md">
-              {filter === 'all' ? 'Hali taklifnoma yaratilmagan' : "Bu bo'limda yozuv yo'q"}
+              {invitations.length === 0
+                ? tr('dashEmptyNewTitle')
+                : tr('dashEmptyFilterTitle')}
             </h2>
             <p className="small">
-              Shablon tanlang — matn, surat va musiqani bir necha daqiqada sozlaysiz.
+              {invitations.length === 0
+                ? tr('dashEmptyNewText')
+                : tr('dashEmptyFilterText')}
             </p>
-            <Link to="/shablonlar" className="btn">
-              Shablonlardan boshlash
-              <Icon name="arrow-right" size={15} />
-            </Link>
+            {invitations.length === 0 ? (
+              <Link to="/shablonlar" className="btn">
+                {tr('dashStartTemplates')}
+                <Icon name="arrow-right" size={15} />
+              </Link>
+            ) : (
+              <button type="button" className="btn btn--secondary" onClick={clearFilters}>
+                {tr('dashClearFilters')}
+              </button>
+            )}
           </div>
         ) : (
-          <ul className="inv-list">
+          <ul className="proj-grid">
             {filtered.map((invitation) => {
               const template = getTemplate(invitation.templateId);
-              const category = getCategory(template?.category ?? 'boshqa');
+              const categoryName = template
+                ? categories.find((item) => item.id === template.category)?.name ??
+                  template.category
+                : tr('dashOther');
+              const archived = Boolean(invitation.archivedAt);
+              const previewHref =
+                invitation.status === 'published'
+                  ? `/i/${encodeURIComponent(invitation.slug)}`
+                  : `/i/${encodeURIComponent(invitation.slug)}?preview=1`;
+              const attending = invitation.rsvps
+                .filter((rsvp) => rsvp.answer === 'yes')
+                .reduce((sum, rsvp) => sum + rsvp.seats, 0);
               return (
-                <li key={invitation.id} className="inv-row">
-                  <div className="inv-row__thumb">
+                <li
+                  key={invitation.id}
+                  className={`proj-card${archived ? ' proj-card--archived' : ''}`}
+                >
+                  <Link
+                    className="proj-card__cover"
+                    to={`/editor/${invitation.id}`}
+                    aria-label={`${invitation.title} — tahrirlash`}
+                  >
                     <TemplateThumb
-                      template={template ?? { id: invitation.templateId, category: 'boshqa', layout: invitation.design.layout, palette: invitation.design.palette, font: invitation.design.font, photo: 'cover', name: '', description: '', traits: [], threeD: 'none', createdAt: '' }}
+                      template={
+                        template ?? {
+                          id: invitation.templateId,
+                          category: 'boshqa',
+                          layout: invitation.design.layout,
+                          palette: invitation.design.palette,
+                          font: invitation.design.font,
+                          photo: 'cover',
+                          name: '',
+                          description: '',
+                          traits: [],
+                          threeD: 'none',
+                          createdAt: '',
+                        }
+                      }
                       firstName={invitation.content.firstName}
                       secondName={invitation.content.secondName}
                       dateISO={invitation.content.dateISO}
                     />
-                  </div>
-
-                  <div className="inv-row__main">
-                    <div className="inv-row__title">
-                      <Link to={`/editor/${invitation.id}`}>{invitation.title}</Link>
-                      <span className={`tag ${invitation.status === 'published' ? 'tag--green' : ''}`}>
-                        <span
-                          className={`status-dot${invitation.status === 'published' ? ' status-dot--live' : ''}`}
-                        />
-                        {invitation.status === 'published' ? 'Nashr etilgan' : 'Qoralama'}
-                      </span>
-                    </div>
-                    <span className="inv-row__meta">
-                      {category.name} · {formatLongDate(invitation.content.dateISO)} ·{' '}
-                      {invitation.content.venue || 'Manzil kiritilmagan'}
+                    <span
+                      className={`proj-card__status${
+                        !archived && invitation.status === 'published'
+                          ? ' proj-card__status--live'
+                          : ''
+                      }${archived ? ' proj-card__status--archived' : ''}`}
+                    >
+                      <span className="status-dot" aria-hidden="true" />
+                      {statusLabel(invitation)}
                     </span>
-                    <span className="inv-row__sub">
-                      O&apos;zgartirilgan: {relativeTime(invitation.updatedAt)}
-                    </span>
+                  </Link>
+
+                  <div className="proj-card__body">
+                    <div className="proj-card__head">
+                      <h3 className="proj-card__title">
+                        <Link to={`/editor/${invitation.id}`}>{invitation.title}</Link>
+                      </h3>
+                      <span className="proj-card__cat">{categoryName}</span>
+                    </div>
+                    <p className="proj-card__meta">
+                      {formatLongDate(invitation.content.dateISO, language)} ·{' '}
+                      {invitation.content.venue || tr('dashNoVenue')}
+                    </p>
+
+                    <dl className="proj-card__stats">
+                      <div>
+                        <dt>{tr('commonView')}</dt>
+                        <dd>{invitation.views.length}</dd>
+                      </div>
+                      <div>
+                        <dt>{tr('dashGuestsLabel')}</dt>
+                        <dd>{invitation.guests.length}</dd>
+                      </div>
+                      <div>
+                        <dt>{tr('dashAttending')}</dt>
+                        <dd>{attending}</dd>
+                      </div>
+                    </dl>
+
+                    <p className="proj-card__edited">
+                      <Icon name="clock" size={12} />
+                      {fill(tr('dashLastEdit'), { time: relativeTime(invitation.updatedAt, language) })}
+                    </p>
                   </div>
 
-                  <div className="inv-row__stats">
-                    <div>
-                      <span className="inv-row__num">{invitation.views.length}</span>
-                      <span className="inv-row__cap">Ko&apos;rish</span>
+                  <div className="proj-card__actions">
+                    <div className="proj-card__primary">
+                      <Link
+                        to={`/editor/${invitation.id}`}
+                        className="btn btn--sm btn--secondary proj-card__edit"
+                      >
+                        <Icon name="edit" size={14} />
+                        {tr('commonEdit')}
+                      </Link>
+                      {!archived && invitation.status === 'draft' ? (
+                        <button
+                          type="button"
+                          className="btn btn--sm proj-card__publish"
+                          onClick={() => void publish(invitation)}
+                          disabled={publishingId === invitation.id}
+                        >
+                          <Icon name="check" size={14} />
+                          {publishingId === invitation.id ? tr('dashPublishing') : tr('dashPublish')}
+                        </button>
+                      ) : null}
                     </div>
-                    <div>
-                      <span className="inv-row__num">{invitation.guests.length}</span>
-                      <span className="inv-row__cap">Mehmon</span>
-                    </div>
-                    <div>
-                      <span className="inv-row__num">
-                        {invitation.rsvps.filter((rsvp) => rsvp.answer === 'yes').length}
-                      </span>
-                      <span className="inv-row__cap">Keladi</span>
-                    </div>
-                  </div>
-
-                  <div className="inv-row__actions">
-                    <Link to={`/editor/${invitation.id}`} className="icon-btn" title="Tahrirlash">
-                      <Icon name="edit" size={16} />
-                    </Link>
-                    <Link
-                      to={`/boshqaruv/mehmonlar/${invitation.id}`}
-                      className="icon-btn"
-                      title="Mehmonlar"
-                    >
-                      <Icon name="users" size={16} />
-                    </Link>
-                    <a
-                      href={`/i/${invitation.slug}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="icon-btn"
-                      title="Ko'rish"
-                    >
-                      <Icon name="eye" size={16} />
-                    </a>
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      title="Nusxa olish"
-                      onClick={() => duplicateInvitation(invitation.id)}
-                    >
-                      <Icon name="copy" size={16} />
-                    </button>
-                    {invitation.status === 'draft' ? (
+                    <div className="proj-card__icons">
+                      <Link
+                        to={`/boshqaruv/mehmonlar/${invitation.id}`}
+                        className="icon-btn"
+                        aria-label={fill(tr('dashGuestsAria'), { title: invitation.title })}
+                        title={tr('dashGuestsLabel')}
+                      >
+                        <Icon name="users" size={16} />
+                      </Link>
+                      <a
+                        href={previewHref}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="icon-btn"
+                        aria-label={fill(tr('dashViewAria'), { title: invitation.title })}
+                        title={tr('commonView')}
+                      >
+                        <Icon name="eye" size={16} />
+                      </a>
                       <button
                         type="button"
-                        className="btn btn--sm btn--secondary"
-                        onClick={() => {
-                          if (!isPublishable(invitation)) {
-                            setNotice(
-                              `«${invitation.title}» loyihasida majburiy maydonlar bo'sh. Tahrirlab to'ldiring, keyin nashr eting.`,
-                            );
-                            return;
-                          }
-                          setNotice(null);
-                          setStatus(invitation.id, 'published');
-                        }}
+                        className="icon-btn"
+                        aria-label={`${invitation.title} — ${tr('dashDuplicate')}`}
+                        title={tr('dashDuplicate')}
+                        onClick={() => duplicate(invitation)}
                       >
-                        Nashr etish
+                        <Icon name="copy" size={16} />
                       </button>
-                    ) : null}
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      title="O'chirish"
-                      onClick={() => setPendingDelete(invitation)}
-                    >
-                      <Icon name="trash" size={16} />
-                    </button>
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        aria-label={`${invitation.title} — ${archived ? tr('dashUnarchive') : tr('dashArchive')}`}
+                        title={archived ? tr('dashUnarchive') : tr('dashArchive')}
+                        onClick={() => toggleArchive(invitation)}
+                      >
+                        <Icon name="archive" size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-btn proj-card__delete"
+                        aria-label={fill(tr('dashDeleteAria'), { title: invitation.title })}
+                        title={tr('commonDelete')}
+                        onClick={() => setPendingDelete(invitation)}
+                      >
+                        <Icon name="trash" size={16} />
+                      </button>
+                    </div>
                   </div>
                 </li>
               );
@@ -428,22 +792,27 @@ export function DashboardPage() {
       <Modal
         open={Boolean(pendingDelete)}
         onClose={() => setPendingDelete(null)}
-        title="Loyihani o'chirish"
+        title={tr("dashDeleteTitle")}
         size="sm"
         footer={
           <>
-            <button type="button" className="btn btn--secondary" onClick={() => setPendingDelete(null)}>
-              Bekor qilish
+            <button
+              type="button"
+              className="btn btn--secondary"
+              onClick={() => setPendingDelete(null)}
+            >
+              {tr('commonCancel')}
             </button>
             <button type="button" className="btn" onClick={confirmDelete}>
-              O&apos;chirish
+              <Icon name="trash" size={14} />
+              {tr('commonDelete')}
             </button>
           </>
         }
       >
         <p className="lede">
-          «{pendingDelete?.title}» loyihasi, uning mehmonlari va RSVP javoblari butunlay
-          o&apos;chiriladi. Bu amalni qaytarib bo&apos;lmaydi.
+          {fill(tr('dashDeleteText'), { title: pendingDelete?.title ?? '' })}{' '}
+          {pendingDelete?.remoteId ? tr('dashDeleteCloud') : tr('dashDeleteIrreversible')}
         </p>
       </Modal>
     </>

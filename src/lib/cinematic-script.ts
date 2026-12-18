@@ -25,6 +25,34 @@ export interface FamilyScript {
   closing: string;
 }
 
+/**
+ * One cue sheet for the scrubbed film hero. Values are percentages of the
+ * scroll timeline (0–100), shared by the hero's video seek, curtains, text
+ * and actions, so no part of the scene invents its own clock.
+ *
+ * The last action settles at 78% and the remaining 22% holds the finished
+ * card so the film and the copy never drift apart at the bottom of the hero.
+ */
+export const FILM_CUES = {
+  curtain: { start: 0, end: 20 },
+  seal: { start: 2, end: 10 },
+  cue: { start: 0, end: 6 },
+  kicker: { start: 14, end: 24 },
+  nameA: { start: 20, end: 31 },
+  amp: { start: 25, end: 32 },
+  nameB: { start: 27, end: 38 },
+  rule: { start: 33, end: 41 },
+  date: { start: 38, end: 47 },
+  venue: { start: 44, end: 53 },
+  message: { start: 52, end: 62 },
+  count: { start: 63, end: 71 },
+  actions: { start: 69, end: 78 },
+  film: { start: 0, end: 100 },
+} as const;
+
+export type FilmCue = keyof typeof FILM_CUES;
+export const FILM_TIMELINE_END = 100;
+
 export const FAMILY_SCRIPTS: FamilyScript[] = [
   {
     family: 1,
@@ -100,11 +128,18 @@ export function scriptFor(family: number): FamilyScript | null {
 /**
  * Reorders the enabled sections to the family's own reading order. Sections the
  * host switched off stay off; sections the script does not mention keep their
- * place at the end, so a new block is never lost.
+ * place at the end, so a new block is never lost. Duplicate ids are dropped so
+ * the same scene can never be mounted twice.
  */
 export function orderForScript<T extends { id: SectionId }>(sections: T[], script: FamilyScript): T[] {
   const rank = new Map(script.order.map((id, index) => [id, index]));
-  return [...sections].sort((a, b) => {
+  const seen = new Set<SectionId>();
+  const unique = sections.filter((section) => {
+    if (seen.has(section.id)) return false;
+    seen.add(section.id);
+    return true;
+  });
+  return unique.sort((a, b) => {
     const ra = rank.get(a.id) ?? 99;
     const rb = rank.get(b.id) ?? 99;
     return ra - rb;

@@ -1,10 +1,11 @@
 import type { Invitation } from '../../lib/types';
-import { resolveTemplatePhoto } from '../../lib/invitation';
-import { resolveCinematic } from '../../lib/cinematic';
 import { experienceVariant } from '../../lib/experience';
+import { previewVisual } from '../../lib/templates/preview';
 
 import { Icon } from '../Icon';
+import { SafeImage } from '../media/SafeImage';
 import { formatDate, useLanguage } from '../../lib/i18n';
+import { nameSize } from '../../lib/typography';
 
 interface CinematicIntroProps {
   invitation: Invitation;
@@ -31,10 +32,10 @@ export function CinematicIntro({
   leaving,
 }: CinematicIntroProps) {
   const { language, tr } = useLanguage();
-  const cinematic = resolveCinematic(invitation);
-  // The welcome cover and the film that follows it must share one image, so
-  // the guest never sees the picture change the moment they tap “open”.
-  const cover = cinematic.enabled ? cinematic.poster : resolveTemplatePhoto(invitation, 'cover');
+  // One resolver keeps the catalogue cover, the welcome cover and the film
+  // after it on the same image.
+  const visual = previewVisual(invitation);
+  const cover = visual.poster;
   const variant = experienceVariant(invitation);
   const { content } = invitation;
 
@@ -53,7 +54,13 @@ export function CinematicIntro({
       data-font={invitation.design.font}
     >
       <div className="intro__media" aria-hidden="true">
-        <img src={cover} alt="" />
+        <SafeImage
+          src={cover}
+          fallbackSrc={visual.fallbackPoster}
+          alt=""
+          loading="eager"
+          decoding="async"
+        />
         <span className="intro__veil" />
         <span className="intro__grain" />
       </div>
@@ -65,10 +72,10 @@ export function CinematicIntro({
             type="button"
             className={`intro__music${musicPlaying ? ' is-on' : ''}`}
             onClick={onMusic}
-            aria-label={musicPlaying ? 'Musiqani to‘xtatish' : 'Musiqa qo‘yish'}
+            aria-label={musicPlaying ? tr('musicOff') : tr('musicOn')}
           >
             <Icon name="music" size={15} />
-            <span>{musicPlaying ? 'Ijro etilmoqda' : 'Musiqa'}</span>
+            <span>{musicPlaying ? tr('musicPlaying') : tr('musicOn')}</span>
           </button>
         ) : null}
       </div>
@@ -79,7 +86,7 @@ export function CinematicIntro({
           <Icon name="heart" size={15} />
         </span>
         <p className="intro__kicker">{tr('introKicker')}</p>
-        <h1 className="intro__names">
+        <h1 className="intro__names" data-name-size={nameSize(content.firstName, content.secondName)}>
           <span>{content.firstName}</span>
           {content.secondName ? (
             <>
@@ -106,7 +113,7 @@ export function CinematicIntro({
       <div className="intro__foot">
         <span>{content.eventTitle}</span>
         <span aria-hidden="true">·</span>
-        <span>{content.venue || 'Manzil taklifnomada'}</span>
+        <span>{content.venue || tr('venueTbd')}</span>
       </div>
     </div>
   );

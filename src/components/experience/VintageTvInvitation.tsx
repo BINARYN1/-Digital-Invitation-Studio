@@ -11,7 +11,7 @@ import '../../styles/vintage-tv.css';
 interface VintageTvProps {
   invitation: Invitation;
   guest?: Guest;
-  onRsvp?: (input: RsvpInput) => Promise<void> | void;
+  onRsvp?: (input: RsvpInput) => Promise<{ queued?: boolean } | void> | { queued?: boolean } | void;
   hasMusic?: boolean;
   musicPlaying?: boolean;
   onToggleMusic?: () => void;
@@ -200,7 +200,11 @@ export function VintageTvInvitation({
         </div>
       </header>
 
-      {shareNote ? <div className="vtv__toast">{shareNote}</div> : null}
+      {shareNote ? (
+        <div className="vtv__toast" role="status" aria-live="polite">
+          {shareNote}
+        </div>
+      ) : null}
 
       <div className="vtv__stage">
         {stage === 'welcome' ? (
@@ -443,7 +447,17 @@ export function VintageTvInvitation({
             </div>
 
             {rsvpOpen && onRsvp ? (
-              <div className="vtv__rsvp" role="dialog" aria-modal="false" aria-label="RSVP">
+              <div
+                className="vtv__rsvp"
+                role="dialog"
+                aria-label="RSVP"
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    event.stopPropagation();
+                    setRsvpOpen(false);
+                  }
+                }}
+              >
                 <div className="vtv__rsvp-head">
                   <span className="vtv__reveal-label">RSVP</span>
                   <button

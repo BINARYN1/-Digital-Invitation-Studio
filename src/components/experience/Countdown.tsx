@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { plural } from '../../lib/format';
+import { fill, useLanguage } from '../../lib/i18n';
 
 interface CountdownProps {
   /** Epoch milliseconds of the event start, or null when the date is invalid. */
@@ -12,6 +12,7 @@ function pad(value: number): string {
 
 /** Live countdown with tabular digits; pauses on the second the event starts. */
 export function Countdown({ target }: CountdownProps) {
+  const { tr } = useLanguage();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -26,8 +27,8 @@ export function Countdown({ target }: CountdownProps) {
   if (diff <= 0) {
     return (
       <div className="xp-count xp-count--past">
-        <span className="xp-eyebrow">Bugun</span>
-        <p className="xp-count__past">Tadbir bo&apos;lib o&apos;tdi — tashrifingiz uchun rahmat.</p>
+        <span className="xp-eyebrow">{tr('countdownToday')}</span>
+        <p className="xp-count__past">{tr('countdownPassed')}</p>
       </div>
     );
   }
@@ -39,16 +40,16 @@ export function Countdown({ target }: CountdownProps) {
   const seconds = total % 60;
 
   const units = [
-    { label: 'kun', value: String(days) },
-    { label: 'soat', value: pad(hours) },
-    { label: 'daqiqa', value: pad(minutes) },
-    { label: 'soniya', value: pad(seconds) },
+    { label: tr('countdownDay'), value: String(days) },
+    { label: tr('countdownHour'), value: pad(hours) },
+    { label: tr('countdownMinute'), value: pad(minutes) },
+    { label: tr('countdownSecond'), value: pad(seconds) },
   ];
 
   return (
     <div className="xp-count" role="timer" aria-live="off">
       <span className="xp-count__label">
-        {days > 0 ? `Tadbirgacha ${plural(days, 'kun', 'kun')}` : 'Tadbirga juda oz qoldi'}
+        {days > 0 ? fill(tr('countdownBefore'), { count: days }) : tr('countdownSoon')}
       </span>
       <div className="xp-count__grid">
         {units.map((unit) => (

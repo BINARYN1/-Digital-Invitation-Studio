@@ -1315,10 +1315,12 @@ code {
 .cover2d__note {
   max-width: 34ch;
   margin: 0;
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.55;
   text-align: center;
-  color: rgba(244, 239, 230, 0.52);
+  /* The 2D fallback note is the only explanation a guest sees, so it must
+     pass contrast on the dark stage. */
+  color: rgba(244, 239, 230, 0.78);
 }
 
 .cover2d--motion .cover2d__card {

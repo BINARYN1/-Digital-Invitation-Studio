@@ -1,11 +1,14 @@
 import {
   Suspense,
+  cloneElement,
+  isValidElement,
   lazy,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
+  type ReactElement,
   type ReactNode,
 } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -31,6 +34,7 @@ import {
   PALETTE_SUGGESTIONS,
   isPublishable,
   validateInvitation,
+  defaultDesign,
 } from '../lib/invitation';
 import { PALETTE_LIST, FONTS, getCategory, getTemplate } from '../lib/templates/catalog';
 import {
@@ -40,12 +44,32 @@ import {
   sectionsOf,
   toggleSection,
 } from '../lib/templates/blueprint';
-import { MUSIC_CATEGORIES, TRACKS, musicEngine, recommendedTrackFor } from '../lib/music';
-import { prepareImage, cropToAspect } from '../lib/image';
+import {
+  MUSIC_CATEGORIES,
+  TRACKS,
+  musicEngine,
+  recommendedTrackFor,
+  trackLengthLabel,
+  trackRights,
+} from '../lib/music';
+import { MediaLibrary } from '../components/editor/MediaLibrary';
+import { ErrorBoundary } from '../components/ErrorBoundary';
+import { getErrorMessage, reportError, withRetry } from '../lib/errors';
+import { migrateLegacyDataUrl } from '../lib/media';
 import { DesignControls } from '../components/editor/DesignControls';
-import { dataUrlToBlob, uploadMedia } from '../lib/remote';
-import { qrDataUrl, downloadDataUrl } from '../lib/qr';
-import { AI_ENDPOINT_CONTRACT, aiConfig, isAiConfigured, runAiTask, type AiTask } from '../lib/ai';
+import { PersonalizationPanel } from '../components/editor/PersonalizationPanel';
+import { uploadMedia } from '../lib/remote';
+import {
+  copyText,
+  downloadDataUrl,
+  downloadSvg,
+  qrDataUrl,
+  qrSvg,
+  safePublicInvitationUrl,
+  telegramShareUrl,
+  whatsappShareUrl,
+} from '../lib/qr';
+import { AiAssistant } from '../components/editor/AiAssistant';
 import type {
   Invitation,
   InvitationContent,
@@ -56,18 +80,55 @@ import type {
 } from '../lib/types';
 import { defaultQuiz, isVintageTvId } from '../lib/templates/experiences';
 import { formatLongDate } from '../lib/format';
+import { fill, useLanguage } from '../lib/i18n';
+import type { IconName } from '../components/Icon';
 import '../styles/editor-extra.css';
+import '../styles/workspace.css';
 
 type EditorTab = 'content' | 'design' | 'program' | 'media' | 'music' | 'share';
 
-const TABS: { id: EditorTab; label: string }[] = [
-  { id: 'content', label: 'Kontent' },
-  { id: 'design', label: 'Dizayn' },
-  { id: 'program', label: 'Dastur' },
-  { id: 'media', label: 'Media' },
-  { id: 'music', label: 'Musiqa' },
-  { id: 'share', label: 'Ulashish' },
+const TABS: { id: EditorTab; label: 'edTabContent'|'edTabDesign'|'edTabProgram'|'edTabMedia'|'edTabMusic'|'edTabShare'; icon: IconName; hint: 'edHintContent'|'edHintDesign'|'edHintProgram'|'edHintMedia'|'edHintMusic'|'edHintShare' }[] = [
+  { id: 'content', label: 'edTabContent', icon: 'type', hint: 'edHintContent' },
+  { id: 'design', label: 'edTabDesign', icon: 'palette', hint: 'edHintDesign' },
+  { id: 'program', label: 'edTabProgram', icon: 'list', hint: 'edHintProgram' },
+  { id: 'media', label: 'edTabMedia', icon: 'image', hint: 'edHintMedia' },
+  { id: 'music', label: 'edTabMusic', icon: 'music', hint: 'edHintMusic' },
+  { id: 'share', label: 'edTabShare', icon: 'share', hint: 'edHintShare' },
 ];
+
+/**
+ * One collapsible card in the editing panel. Each group covers a single idea,
+ * so a tab never shows a wall of fields at once.
+ */
+function Panel({
+  title,
+  icon,
+  hint,
+  defaultOpen = true,
+  children,
+}: {
+  title: string;
+  icon: IconName;
+  hint?: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <details className="ws-group" open={defaultOpen}>
+      <summary className="ws-group__head">
+        <span className="ws-group__icon">
+          <Icon name={icon} size={14} />
+        </span>
+        <span className="ws-group__titles">
+          <span className="ws-group__title">{title}</span>
+          {hint ? <span className="ws-group__hint">{hint}</span> : null}
+        </span>
+        <Icon name="chevron-down" size={15} className="ws-group__chevron" />
+      </summary>
+      <div className="ws-group__body">{children}</div>
+    </details>
+  );
+}
 
 interface FieldProps {
   label: string;
@@ -78,19 +139,37 @@ interface FieldProps {
 }
 
 function Field({ label, htmlFor, hint, error, children }: FieldProps) {
+  const errorId = htmlFor ? `${htmlFor}-error` : undefined;
+  const hintId = htmlFor ? `${htmlFor}-hint` : undefined;
+  const describedBy = error ? errorId : hint ? hintId : undefined;
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+        'aria-invalid': error ? true : undefined,
+        'aria-describedby': describedBy,
+      })
+    : children;
   return (
     <div className="field">
       <label className="field__label" htmlFor={htmlFor}>
         {label}
       </label>
-      {children}
-      {error ? <span className="field__error">{error}</span> : null}
-      {hint && !error ? <span className="field__hint">{hint}</span> : null}
+      {control}
+      {error ? (
+        <span className="field__error" id={errorId} role="alert">
+          {error}
+        </span>
+      ) : null}
+      {hint && !error ? (
+        <span className="field__hint" id={hintId}>
+          {hint}
+        </span>
+      ) : null}
     </div>
   );
 }
 
 export function EditorPage() {
+  const { language, tr } = useLanguage();
   const { id } = useParams<{ id: string }>();
   const {
     findInvitation,
@@ -101,6 +180,7 @@ export function EditorPage() {
     invitations,
     templates,
     account,
+    cloudReady,
     pushToCloud,
     saveNow,
   } = useStudio();
@@ -111,18 +191,20 @@ export function EditorPage() {
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [showScene, setShowScene] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
+  const [checkOpen, setCheckOpen] = useState(false);
+  const [publishCloud, setPublishCloud] = useState<'idle' | 'saving' | 'saved' | 'failed' | 'local'>('idle');
+  const [publishCloudError, setPublishCloudError] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [galleryBusy, setGalleryBusy] = useState(false);
   const [qr, setQr] = useState<string | null>(null);
   const [playingId, setPlayingId] = useState<string | null>(null);
-  const [aiOpen, setAiOpen] = useState(false);
-  const [aiTask, setAiTask] = useState<AiTask>('message');
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const [aiResult, setAiResult] = useState<string | null>(null);
+  const [musicPendingId, setMusicPendingId] = useState<string | null>(null);
+  const [musicError, setMusicError] = useState<string | null>(null);
+  const [musicNotice, setMusicNotice] = useState<string | null>(null);
   const [dragSection, setDragSection] = useState<SectionId | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const reduced = useReducedMotion();
 
   const { value: draft, commit, undo, redo, canUndo, canRedo } = useHistory<Invitation | null>(
@@ -141,10 +223,29 @@ export function EditorPage() {
   }, [draft, source]);
 
   const errors: ValidationErrors = useMemo(
-    () => (draft ? validateInvitation(draft) : {}),
-    [draft],
+    () => (draft ? validateInvitation(draft, language) : {}),
+    [draft, language],
   );
   const errorCount = Object.keys(errors).length;
+
+  /** Missing fields, with the tab and input that fix each one. */
+  const issueList = useMemo(() => {
+    if (!draft) return [];
+    const meta: Record<string, { label: string; tab: EditorTab; target: string }> = {
+      title: { label: tr('edTitleLabel'), tab: 'content', target: 'invitation-title' },
+      eventTitle: { label: tr('edEventName'), tab: 'content', target: 'eventTitle' },
+      firstName: { label: tr('edFirstName'), tab: 'content', target: 'firstName' },
+      dateISO: { label: tr('edDate'), tab: 'content', target: 'dateISO' },
+      timeText: { label: tr('edTime'), tab: 'content', target: 'timeText' },
+      venue: { label: tr('edVenueName'), tab: 'content', target: 'venue' },
+      message: { label: tr('edMessageLabel'), tab: 'content', target: 'message' },
+    };
+    return (Object.keys(errors) as (keyof ValidationErrors)[]).map((key) => ({
+      key: String(key),
+      message: errors[key] as string,
+      ...(meta[key] ?? { label: String(key), tab: 'content' as EditorTab, target: 'eventTitle' }),
+    }));
+  }, [errors, draft, tr]);
 
   const flash = useCallback((message: string) => {
     setToast(message);
@@ -157,6 +258,20 @@ export function EditorPage() {
       if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
       musicEngine.pause();
     },
+    [],
+  );
+
+  // The engine is the only source of truth for playback state. When a file
+  // fails mid-play or the browser blocks it, the buttons and the message
+  // follow the real result instead of a local guess.
+  useEffect(
+    () =>
+      musicEngine.subscribe((state) => {
+        setMusicPendingId((current) => (state.loading ? current : null));
+        if (!state.loading) setPlayingId(state.playing ? state.trackId : null);
+        setMusicError(state.error);
+        setMusicNotice(state.notice);
+      }),
     [],
   );
 
@@ -192,6 +307,18 @@ export function EditorPage() {
     }, 90);
   }, []);
 
+  /** Jump from the publish checklist to the field that needs work. */
+  const goToIssue = useCallback((tab: EditorTab, target: string) => {
+    setCheckOpen(false);
+    setActiveTab(tab);
+    window.setTimeout(() => {
+      const element = document.getElementById(target) as HTMLElement | null;
+      if (!element) return;
+      element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      element.focus({ preventScroll: true });
+    }, 140);
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const modifier = event.metaKey || event.ctrlKey;
@@ -204,26 +331,40 @@ export function EditorPage() {
       } else if (key === 's') {
         event.preventDefault();
         saveNow();
-        flash('Saqlandi.');
+        flash(tr('edSavedFlash'));
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [undo, redo, flash, saveNow]);
 
-  const slug = draft?.slug ?? '';
+  const publicUrl = draft ? safePublicInvitationUrl(draft.slug) : null;
+  const shareReady = Boolean(draft && draft.status === 'published' && publicUrl);
+
+  // Keep the editor copy in step with a cloud row created after publishing,
+  // otherwise the next edit would write a project without its remote id.
+  useEffect(() => {
+    if (!source?.remoteId || !draft || draft.remoteId === source.remoteId) return;
+    commit({ ...draft, remoteId: source.remoteId }, { immediate: true });
+  }, [source?.remoteId, draft, commit]);
   useEffect(() => {
     let active = true;
-    if (!slug) return;
-    qrDataUrl(`${window.location.origin}/i/${slug}`, 320)
+    if (!publicUrl || !shareReady) {
+      setQr(null);
+      return;
+    }
+    qrDataUrl(publicUrl, 512)
       .then((value) => {
         if (active) setQr(value);
       })
-      .catch(() => setQr(null));
+      .catch((error: unknown) => {
+        reportError(error, { area: 'editor', action: 'qr-preview' });
+        setQr(null);
+      });
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [publicUrl, shareReady]);
 
   /** Bounded styling controls write into `design.custom`. */
   const setDesignCustom = useCallback(
@@ -253,24 +394,95 @@ export function EditorPage() {
     [update],
   );
 
-  const setGallery = useCallback(
-    (gallery: string[]) => setContent('gallery', gallery),
-    [setContent],
-  );
+  const legacyMediaTried = useRef(false);
+
+  // Move old base64 images out of the invitation JSON into the media library
+  // (IndexedDB, or Supabase Storage when signed in). Runs once per editor mount.
+  useEffect(() => {
+    if (!draft || legacyMediaTried.current) return;
+    const photoEntries = Object.entries(draft.design.photos).filter(([, value]) =>
+      value.startsWith('data:image/'),
+    ) as Array<[PhotoKey, string]>;
+    const galleryEntries = (draft.content.gallery ?? [])
+      .map((value, index) => ({ value, index }))
+      .filter((entry) => entry.value.startsWith('data:image/'));
+    if (photoEntries.length === 0 && galleryEntries.length === 0) {
+      legacyMediaTried.current = true;
+      return;
+    }
+    legacyMediaTried.current = true;
+    let cancelled = false;
+    void (async () => {
+      const nextPhotos = { ...draft.design.photos };
+      const nextGallery = [...(draft.content.gallery ?? [])];
+      let moved = 0;
+      let cloudWarning = false;
+      const migrateOptions = {
+        accountId: account?.id ?? null,
+        invitationId: draft.id,
+        onCloudError: () => {
+          cloudWarning = true;
+        },
+      };
+      for (const [key, value] of photoEntries) {
+        try {
+          const ref = await migrateLegacyDataUrl(value, `${draft.id}-${key}`, migrateOptions);
+          if (cancelled) return;
+          nextPhotos[key] = ref;
+          moved += 1;
+        } catch {
+          // Leave an unreadable legacy value in place; validation will flag it.
+        }
+      }
+      for (const entry of galleryEntries) {
+        try {
+          const ref = await migrateLegacyDataUrl(
+            entry.value,
+            `${draft.id}-gallery-${entry.index + 1}`,
+            migrateOptions,
+          );
+          if (cancelled) return;
+          nextGallery[entry.index] = ref;
+          moved += 1;
+        } catch {
+          // Same as above.
+        }
+      }
+      if (cancelled || moved === 0) return;
+      update((invitation) => ({
+        ...invitation,
+        design: { ...invitation.design, photos: nextPhotos },
+        content: { ...invitation.content, gallery: nextGallery },
+      }));
+      flash(
+        `${moved} ta eski surat media kutubxonaga ko‘chirildi${
+          cloudWarning ? ' (ba’zilari bulutga yuklanmadi)' : ''
+        }.`,
+      );
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [draft, account?.id, update, flash]);
 
   if (!draft) {
     return (
       <div className="page page-head">
-        <Seo title="Loyiha topilmadi — Taklifnoma Studio" />
+        <Seo title={tr('edSeoNotFound')} noindex />
         <span className="eyebrow">Loyiha</span>
         <h1 className="display display--lg">Loyiha topilmadi</h1>
         <p className="lede">
           Bu loyiha o&apos;chirilgan yoki havola noto&apos;g&apos;ri. Loyihalar ro&apos;yxatidan
           yangisini tanlang.
         </p>
-        <Link to="/boshqaruv" className="btn" style={{ marginTop: 20 }}>
-          Loyihalarim
-        </Link>
+        <div className="notfound__actions" style={{ justifyContent: 'flex-start' }}>
+          <Link to="/boshqaruv" className="btn">
+            Loyihalarim
+          </Link>
+          <Link to="/shablonlar" className="btn btn--secondary">
+            Shablonlar
+          </Link>
+        </div>
       </div>
     );
   }
@@ -278,136 +490,159 @@ export function EditorPage() {
   const template = getTemplate(draft.templateId) ?? templates[0];
   const category = template ? getCategory(template.category) : getCategory('boshqa');
   const isVintageTv = isVintageTvId(draft.templateId);
+  const selectedTrack = TRACKS.find((track) => track.id === draft.music.trackId) ?? null;
   const quizDraft: QuizConfig = draft.content.quiz ?? defaultQuiz();
-  const publicUrl = `${window.location.origin}/i/${draft.slug}`;
   const invitationErrors = errors;
+  const shareTitle = draft.content.eventTitle
+    ? `${draft.title} — ${draft.content.eventTitle}` : draft.title;
+  const whatsappHref = publicUrl && shareReady ? whatsappShareUrl(publicUrl, shareTitle) : null;
+  const telegramHref = publicUrl && shareReady ? telegramShareUrl(publicUrl, shareTitle) : null;
+
+  const copyPublicLink = () => {
+    if (!publicUrl || !shareReady) {
+      flash(tr('edShareNotReady'));
+      return;
+    }
+    void copyText(publicUrl).then((ok) => {
+      flash(ok ? tr('edShareCopied') : tr('edShareCopyFailed'));
+    });
+  };
+
+  const downloadQrSvg = () => {
+    if (!publicUrl || !shareReady) return;
+    void qrSvg(publicUrl, 512)
+      .then((svg) => {
+        downloadSvg(svg, `${draft.slug}-qr.svg`);
+        flash(tr('edShareQrSvg'));
+      })
+      .catch(() => flash(tr('edShareQrFailed')));
+  };
+
+  const cloudPublished = Boolean(account && cloudReady && draft.remoteId);
+  const localOnly = draft.status === 'published' && !cloudPublished && publishCloud !== 'saved';
+
+  // If the host publishes locally and then signs in, upload that published
+  // invitation once so the link really opens on the guest's phone.
+  useEffect(() => {
+    if (!account || !cloudReady || !draft) return;
+    if (draft.status !== 'published' || draft.remoteId) return;
+    if (publishCloud !== 'local' && publishCloud !== 'idle') return;
+    setPublishCloud('saving');
+    setPublishCloudError(null);
+    void pushToCloud(draft.id, {
+      status: 'published',
+      publishedAt: draft.publishedAt ?? new Date().toISOString(),
+    }).then((message) => {
+      if (message) {
+        setPublishCloud('failed');
+        setPublishCloudError(message);
+      } else {
+        setPublishCloud('saved');
+      }
+    });
+  }, [account, cloudReady, draft, publishCloud, pushToCloud]);
 
   const handlePublish = () => {
+    if (!safePublicInvitationUrl(draft.slug)) {
+      flash(tr('edShareBadSlug'));
+      return;
+    }
     if (!isPublishable(draft)) {
-      setActiveTab('content');
-      flash("Nashr etishdan oldin majburiy maydonlarni to'ldiring.");
+      setCheckOpen(true);
       return;
     }
     const publishedAt = new Date().toISOString();
     setStatus(draft.id, 'published');
     commit({ ...draft, status: 'published', publishedAt });
+    setCheckOpen(false);
     setPublishOpen(true);
+    setPublishCloudError(null);
     // A signed-in host gets a really reachable link: push the published row so
     // another device can open it. A failure is shown, never hidden.
-    if (account) {
+    if (account && cloudReady) {
+      setPublishCloud('saving');
       void pushToCloud(draft.id, { status: 'published', publishedAt }).then((message) => {
-        if (message) flash(`Havola bulutga yuklanmadi: ${message}`);
+        if (message) {
+          setPublishCloud('failed');
+          setPublishCloudError(message);
+          flash(fill(tr('edLinkCloudFail'), { error: message }));
+        } else {
+          setPublishCloud('saved');
+        }
       });
+    } else {
+      setPublishCloud('local');
     }
   };
 
   const handleUnpublish = () => {
     setStatus(draft.id, 'draft');
     commit({ ...draft, status: 'draft', publishedAt: null });
-    flash('Havola vaqtincha yopildi.');
-  };
-
-  const uploadPhoto = async (file: File, slot: PhotoKey) => {
-    try {
-      const dataUrl = await prepareImage(file, 1400, 0.8);
-      // Signed in: the photo goes to Supabase Storage so guests on other
-      // devices can see it. Failure falls back to the local copy.
-      let src = dataUrl;
-      let stored = false;
-      if (account) {
-        try {
-          const blob = dataUrlToBlob(dataUrl);
-          src = await uploadMedia(
-            account.id,
-            `${draft?.id ?? 'inv'}-${slot}-${Date.now()}.jpg`,
-            blob,
-          );
-          stored = true;
-        } catch {
-          src = dataUrl;
-        }
-      }
-      update((invitation) => ({
-        ...invitation,
-        design: { ...invitation.design, photos: { ...invitation.design.photos, [slot]: src } },
-      }));
-      setUploadError(null);
-      flash(stored ? 'Rasm bulutga yuklandi.' : 'Rasm yuklandi.');
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : "Rasm yuklanmadi.");
+    setPublishCloud('idle');
+    setPublishCloudError(null);
+    flash(tr('edLinkClosed'));
+    // Closing a hosted link must also close it in the cloud, not only here.
+    if (account && cloudReady && draft.remoteId) {
+      void pushToCloud(draft.id, { status: 'draft', publishedAt: null }).then((message) => {
+        if (message) flash(fill(tr('edLinkCloudFail'), { error: message }));
+      });
     }
   };
 
-  const addGalleryPhotos = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
-    const existing = draft?.content.gallery ?? [];
-    const room = 8 - existing.length;
-    if (room <= 0) {
-      setUploadError('Galereyaga ko‘pi bilan 8 ta surat sig‘adi.');
+  const onTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const keys = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'];
+    if (!keys.includes(event.key)) return;
+    event.preventDefault();
+    let next = index;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+      next = (index + 1) % TABS.length;
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+      next = (index - 1 + TABS.length) % TABS.length;
+    } else if (event.key === 'Home') {
+      next = 0;
+    } else if (event.key === 'End') {
+      next = TABS.length - 1;
+    }
+    setActiveTab(TABS[next].id);
+    tabRefs.current[next]?.focus();
+  };
+
+  const uploadFilm = async (file: File) => {
+    if (!draft) return;
+    if (!/^video\/(mp4|webm)$/.test(file.type)) {
+      setUploadError(tr('edUploadErrorMp4'));
       return;
     }
-    setGalleryBusy(true);
-    setUploadError(null);
-    const added: string[] = [];
-    for (const file of Array.from(files).slice(0, room)) {
-      try {
-        const dataUrl = await prepareImage(file, 1400, 0.8);
-        added.push(await cropToAspect(dataUrl, 4 / 5, 1000));
-      } catch (error) {
-        setUploadError(error instanceof Error ? error.message : 'Surat yuklanmadi.');
-      }
+    if (file.size > 60 * 1024 * 1024) {
+      setUploadError(tr('edUploadErrorSize'));
+      return;
     }
-    if (added.length > 0) setGallery([...existing, ...added]);
-    setGalleryBusy(false);
-  };
-
-  const replaceGalleryPhoto = async (file: File | undefined, index: number) => {
-    if (!file) return;
-    setGalleryBusy(true);
-    setUploadError(null);
-    try {
-      const dataUrl = await prepareImage(file, 1400, 0.8);
-      const cropped = await cropToAspect(dataUrl, 4 / 5, 1000);
-      const gallery = [...(draft?.content.gallery ?? [])];
-      gallery[index] = cropped;
-      setGallery(gallery);
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'Surat almashtirilmadi.');
-    } finally {
-      setGalleryBusy(false);
+    if (!account) {
+      setUploadError(tr('edUploadErrorSignIn'));
+      return;
     }
-  };
-
-  const moveGalleryPhoto = (index: number, direction: -1 | 1) => {
-    const gallery = [...(draft?.content.gallery ?? [])];
-    const target = index + direction;
-    if (target < 0 || target >= gallery.length) return;
-    const [item] = gallery.splice(index, 1);
-    gallery.splice(target, 0, item);
-    setGallery(gallery);
-  };
-
-  const removeGalleryPhoto = (index: number) => {
-    setGallery((draft?.content.gallery ?? []).filter((_, i) => i !== index));
-  };
-
-  const cropSlot = async (slot: PhotoKey) => {
-    const current = draft?.design.photos[slot];
-    if (!current) return;
     setUploadError(null);
+    setGalleryBusy(true);
     try {
-      const aspect = slot === 'secondary' ? 4 / 3 : slot === 'portrait' ? 4 / 5 : 3 / 4;
-      const cropped = await cropToAspect(current, aspect, 1200);
+      const extension = file.type === 'video/webm' ? 'webm' : 'mp4';
+      const url = await withRetry(
+        () =>
+          uploadMedia(account.id, `film-${draft.id}-${Date.now()}.${extension}`, file),
+        { attempts: 2, baseDelayMs: 900, context: { area: 'media', action: 'upload-film' } },
+      );
       update((invitation) => ({
         ...invitation,
         design: {
           ...invitation.design,
-          photos: { ...invitation.design.photos, [slot]: cropped },
+          film: { ...(invitation.design.film ?? { caption: '' }), src: url },
         },
       }));
-      flash('Surat kadrga moslandi.');
-    } catch {
-      setUploadError('Suratni kesib bo‘lmadi.');
+      flash(tr('edUploaded'));
+    } catch (error) {
+      reportError(error, { area: 'media', action: 'upload-film' });
+      setUploadError(getErrorMessage(error, tr('edUploadError')));
+    } finally {
+      setGalleryBusy(false);
     }
   };
 
@@ -417,82 +652,85 @@ export function EditorPage() {
       setPlayingId(null);
       return;
     }
+    if (musicPendingId === trackId) {
+      musicEngine.pause();
+      setMusicPendingId(null);
+      return;
+    }
+    setMusicPendingId(trackId);
+    setMusicError(null);
     const started = await musicEngine.play(trackId, draft.music.volume);
-    setPlayingId(started ? trackId : null);
-    if (!started) flash("Brauzer ovozni blokladi. Yana bir marta bosing.");
-  };
-
-  const runAi = async (task: AiTask) => {
-    setAiTask(task);
-    setAiLoading(true);
-    setAiError(null);
-    setAiResult(null);
-    try {
-      const text = await runAiTask(task, {
-        eventTitle: draft.content.eventTitle,
-        category: category.name,
-        names: `${draft.content.firstName} ${draft.content.secondName}`.trim(),
-        tone: 'iliq',
-        existing:
-          task === 'improve'
-            ? draft.content.message
-            : task === 'translate-ru'
-              ? draft.content.messageRu || draft.content.message
-              : task === 'translate-en'
-                ? draft.content.messageEn || draft.content.message
-                : task === 'translate-uz'
-                  ? draft.content.message
-                  : draft.content.message,
-      });
-      setAiResult(text);
-    } catch (error) {
-      setAiError(error instanceof Error ? error.message : "AI xatosi.");
-    } finally {
-      setAiLoading(false);
+    setMusicPendingId(null);
+    if (!started) {
+      setPlayingId(null);
+      setMusicError(musicEngine.lastError ?? "Bu trekni hozir ijro etib bo'lmadi.");
     }
   };
 
-  const applyAi = () => {
-    if (!aiResult) return;
-    if (aiTask === 'message' || aiTask === 'improve') setContent('message', aiResult);
-    else if (aiTask === 'translate-ru') setContent('messageRu', aiResult);
-    else if (aiTask === 'translate-en') setContent('messageEn', aiResult);
-    else if (aiTask === 'translate-uz') setContent('message', aiResult);
-    flash('Matn maydonga qo`llandi.');
-    setAiOpen(false);
-  };
+  const cloudNotice = localOnly ? (
+    <div className="ws-alert" role="status">
+      <Icon name="alert" size={15} />
+      <div>
+        <strong>{tr('edPublishLocalTitle')}</strong>
+        <span>
+          {publishCloud === 'saving'
+            ? tr('edPublishCloudSaving')
+            : publishCloud === 'failed'
+              ? fill(tr('edPublishCloudFailed'), { error: publishCloudError ?? '' })
+              : !account
+                ? tr('edPublishLocalText')
+                : !cloudReady
+                  ? tr('edPublishCloudUnconfigured')
+                  : tr('edPublishNotUploaded')}
+        </span>
+      </div>
+      {!account ? (
+        <Link to="/kirish" className="ws-alert__link">
+          {tr('edPublishSignIn')}
+        </Link>
+      ) : null}
+    </div>
+  ) : null;
 
   return (
     <div className="editor">
-      <Seo title={`${draft.title} — Taklifnoma Studio`} />
+      <Seo title={`${draft.title} — Taklifnoma Studio`} noindex />
 
       <header className="editor__bar">
         <div className="editor__bar-left">
-          <Link to="/boshqaruv" className="icon-btn" aria-label="Loyihalarga qaytish">
+          <Link to="/boshqaruv" className="icon-btn" aria-label={tr('edBackProjects')}>
             <Icon name="arrow-left" size={17} />
           </Link>
           <div className="editor__title">
             <input
+              id="invitation-title"
               className="editor__title-input"
               value={draft.title}
               onChange={(event) =>
                 update((invitation) => ({ ...invitation, title: event.target.value }))
               }
-              aria-label="Loyiha nomi"
+              aria-label={tr('edTitleAria')}
+              aria-invalid={Boolean(errors.title)}
             />
             <span className="editor__save">
               <span
-                className={`status-dot${draft.status === 'published' ? ' status-dot--live' : ''}`}
-              />
-              {draft.status === 'published' ? 'Nashr etilgan' : 'Qoralama'}
+                className={`ws-save${saving ? ' is-saving' : dirty ? ' is-dirty' : ''}`}
+                role="status"
+                aria-live="polite"
+              >
+                <Icon name={saving ? 'clock' : dirty ? 'edit' : 'check'} size={12} />
+                <span>
+                  {saving
+                    ? tr('edSaving')
+                    : dirty
+                      ? tr('edUnsaved')
+                      : lastSavedAt
+                        ? fill(tr('edSavedAt'), { time: new Date(lastSavedAt).toLocaleTimeString(language === 'ru' ? 'ru-RU' : language === 'en' ? 'en-GB' : 'uz-UZ', { hour: '2-digit', minute: '2-digit' }) })
+                        : tr('edAutosave')}
+                </span>
+              </span>
               <span className="editor__save-sep">·</span>
-              {saving
-                ? 'Saqlanmoqda…'
-                : dirty
-                  ? 'Saqlanmagan o‘zgarish'
-                  : lastSavedAt
-                    ? 'Saqlandi'
-                    : 'Avtomatik saqlash'}
+              <span>{draft.status === 'published' ? tr('edPublished') : tr('edDraft')}</span>
             </span>
           </div>
         </div>
@@ -503,13 +741,13 @@ export function EditorPage() {
             className="btn btn--secondary btn--sm editor__save-btn"
             onClick={() => {
               saveNow();
-              flash('Saqlandi.');
+              flash(tr('edSavedFlash'));
             }}
             disabled={!dirty && Boolean(lastSavedAt)}
-            title="Qo‘lda saqlash (Ctrl+S)"
+            title={tr('edSaveTitle')}
           >
             <Icon name="check" size={14} />
-            Saqlash
+            <span>{tr('edSave')}</span>
           </button>
           <div className="editor__history">
             <button
@@ -517,8 +755,8 @@ export function EditorPage() {
               className="icon-btn"
               onClick={undo}
               disabled={!canUndo}
-              aria-label="Orqaga qaytarish"
-              title="Bekor qilish (Ctrl+Z)"
+              aria-label={tr('edUndo')}
+              title={tr('edUndoTitle')}
             >
               <Icon name="undo" size={16} />
             </button>
@@ -527,23 +765,28 @@ export function EditorPage() {
               className="icon-btn"
               onClick={redo}
               disabled={!canRedo}
-              aria-label="Qayta bajarish"
-              title="Qayta bajarish"
+              aria-label={tr('edRedo')}
+              title={tr('edRedo')}
             >
               <Icon name="redo" size={16} />
             </button>
           </div>
-          <a href={`/i/${draft.slug}?preview=1`} target="_blank" rel="noreferrer" className="btn btn--secondary btn--sm">
+          <a href={`/i/${encodeURIComponent(draft.slug)}?preview=1`} target="_blank" rel="noreferrer" className="btn btn--secondary btn--sm">
             <Icon name="eye" size={14} />
-            Ko&apos;rish
+            {tr('edPreview')}
           </a>
           {draft.status === 'published' ? (
             <button type="button" className="btn btn--secondary btn--sm" onClick={handleUnpublish}>
-              Yopish
+              {tr('edUnpublish')}
             </button>
           ) : (
-            <button type="button" className="btn btn--sm" onClick={handlePublish}>
-              Nashr etish
+            <button
+              type="button"
+              className="btn btn--sm ws-publish-btn"
+              onClick={() => setCheckOpen(true)}
+            >
+              <Icon name="share" size={14} />
+              {tr('edPublish')}
             </button>
           )}
         </div>
@@ -551,31 +794,54 @@ export function EditorPage() {
 
       <div className="editor__body">
         <aside className="editor__panel scroll-thin">
-          <div className="seg seg--panel">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                className={`seg__item${activeTab === tab.id ? ' is-active' : ''}`}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          <nav className="ws-nav" aria-label={tr('edPublishAria')}>
+            {TABS.map((tab, index) => {
+              const tabIssues = issueList.filter((issue) => issue.tab === tab.id).length;
+              return (
+                <button
+                  key={tab.id}
+                  ref={(node) => {
+                    tabRefs.current[index] = node;
+                  }}
+                  type="button"
+                  className={`ws-nav__item${activeTab === tab.id ? ' is-active' : ''}`}
+                  aria-current={activeTab === tab.id ? 'page' : undefined}
+                  tabIndex={activeTab === tab.id ? 0 : -1}
+                  onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(event) => onTabKeyDown(event, index)}
+                >
+                  <Icon name={tab.icon} size={16} />
+                  <span className="ws-nav__text">
+                    <span className="ws-nav__label">{tr(tab.label)}</span>
+                    <span className="ws-nav__hint">{tr(tab.hint)}</span>
+                  </span>
+                  {tabIssues > 0 ? <span className="ws-nav__badge">{tabIssues}</span> : null}
+                </button>
+              );
+            })}
+          </nav>
+
+          <p className="field__hint" style={{ margin: '10px 14px 0' }}>
+            {tr('edOnboarding')}
+          </p>
 
           {errorCount > 0 ? (
-            <div className="editor__alert" role="status">
+            <div className="ws-alert" role="status">
               <Icon name="alert" size={15} />
-              <span>
-                {errorCount} ta maydon to&apos;ldirilmagan. Nashr etish uchun ularni to&apos;ldiring.
-              </span>
+              <div>
+                <strong>{fill(tr('edErrorCount'), { count: errorCount })}</strong>
+                <span>{tr('edFillBeforePublish')}</span>
+              </div>
+              <button type="button" className="ws-alert__link" onClick={() => setCheckOpen(true)}>
+                {tr('edCheck')}
+              </button>
             </div>
           ) : null}
 
           {activeTab === 'content' ? (
             <div className="editor__section">
-              <Field label="Tadbir nomi" htmlFor="eventTitle" error={invitationErrors.eventTitle}>
+              <Panel title={tr('edMainInfo')} icon="type" hint={tr('edMainInfoHint')}>
+              <Field label={tr('edEventName')} htmlFor="eventTitle" error={invitationErrors.eventTitle}>
                 <input
                   id="eventTitle"
                   className={`input${invitationErrors.eventTitle ? ' input--error' : ''}`}
@@ -585,7 +851,7 @@ export function EditorPage() {
               </Field>
 
               <div className="grid-2">
-                <Field label="Birinchi ism" htmlFor="firstName" error={invitationErrors.firstName}>
+                <Field label={tr('edFirstName')} htmlFor="firstName" error={invitationErrors.firstName}>
                   <input
                     id="firstName"
                     className={`input${invitationErrors.firstName ? ' input--error' : ''}`}
@@ -593,7 +859,7 @@ export function EditorPage() {
                     onChange={(event) => setContent('firstName', event.target.value)}
                   />
                 </Field>
-                <Field label="Ikkinchi ism" htmlFor="secondName">
+                <Field label={tr('edSecondName')} htmlFor="secondName">
                   <input
                     id="secondName"
                     className="input"
@@ -604,7 +870,7 @@ export function EditorPage() {
               </div>
 
               <div className="grid-2">
-                <Field label="Birinchi oila" htmlFor="firstParents">
+                <Field label={tr('edFirstFamily')} htmlFor="firstParents">
                   <input
                     id="firstParents"
                     className="input"
@@ -612,7 +878,7 @@ export function EditorPage() {
                     onChange={(event) => setContent('firstParents', event.target.value)}
                   />
                 </Field>
-                <Field label="Ikkinchi oila" htmlFor="secondParents">
+                <Field label={tr('edSecondFamily')} htmlFor="secondParents">
                   <input
                     id="secondParents"
                     className="input"
@@ -621,9 +887,11 @@ export function EditorPage() {
                   />
                 </Field>
               </div>
+              </Panel>
 
+              <Panel title={tr('edDateTime')} icon="calendar" hint={tr('edDateTimeHint')}>
               <div className="grid-2">
-                <Field label="Sana" htmlFor="dateISO" error={invitationErrors.dateISO}>
+                <Field label={tr('edDate')} htmlFor="dateISO" error={invitationErrors.dateISO}>
                   <input
                     id="dateISO"
                     type="date"
@@ -632,7 +900,7 @@ export function EditorPage() {
                     onChange={(event) => setContent('dateISO', event.target.value)}
                   />
                 </Field>
-                <Field label="Vaqt" htmlFor="timeText" error={invitationErrors.timeText}>
+                <Field label={tr('edTime')} htmlFor="timeText" error={invitationErrors.timeText}>
                   <input
                     id="timeText"
                     className={`input${invitationErrors.timeText ? ' input--error' : ''}`}
@@ -643,7 +911,7 @@ export function EditorPage() {
                 </Field>
               </div>
 
-              <Field label="Joy nomi" htmlFor="venue" error={invitationErrors.venue}>
+              <Field label={tr('edVenueName')} htmlFor="venue" error={invitationErrors.venue}>
                 <input
                   id="venue"
                   className={`input${invitationErrors.venue ? ' input--error' : ''}`}
@@ -652,7 +920,7 @@ export function EditorPage() {
                 />
               </Field>
 
-              <Field label="Manzil" htmlFor="address" hint="Shahar, ko'cha va uy raqami">
+              <Field label={tr('edAddress')} htmlFor="address" hint={tr('edAddressHint')}>
                 <input
                   id="address"
                   className="input"
@@ -660,12 +928,14 @@ export function EditorPage() {
                   onChange={(event) => setContent('address', event.target.value)}
                 />
               </Field>
+              </Panel>
 
+              <Panel title={tr('edMessageTitle')} icon="list" hint={tr('edMessageHint')}>
               <Field
-                label="Taklif matni"
+                label={tr('edMessageLabel')}
                 htmlFor="message"
                 error={invitationErrors.message}
-                hint={`${draft.content.message.length}/900 belgi`}
+                hint={fill(tr('edChars'), { count: draft.content.message.length })}
               >
                 <textarea
                   id="message"
@@ -677,7 +947,7 @@ export function EditorPage() {
               </Field>
 
               <div className="grid-2">
-                <Field label="Marosim" htmlFor="ceremony" hint="Masalan: Nikoh marosimi">
+                <Field label={tr('edCeremony')} htmlFor="ceremony" hint={tr('edCeremonyHint')}>
                   <input
                     id="ceremony"
                     className="input"
@@ -685,7 +955,7 @@ export function EditorPage() {
                     onChange={(event) => setContent('ceremony', event.target.value)}
                   />
                 </Field>
-                <Field label="Ziyofat" htmlFor="reception" hint="Masalan: Kechki ziyofat">
+                <Field label={tr('edReception')} htmlFor="reception" hint={tr('edReceptionHint')}>
                   <input
                     id="reception"
                     className="input"
@@ -696,9 +966,9 @@ export function EditorPage() {
               </div>
 
               <Field
-                label="Yakuniy so‘z"
+                label={tr('edFinalWord')}
                 htmlFor="closing"
-                hint="Sahifa oxirida ko‘rinadigan qisqa minnatdorchilik."
+                hint={tr('edFinalWordHint')}
               >
                 <textarea
                   id="closing"
@@ -708,6 +978,7 @@ export function EditorPage() {
                   onChange={(event) => setContent('closing', event.target.value)}
                 />
               </Field>
+              </Panel>
 
               {isVintageTv ? (
                 <div className="quiz-editor">
@@ -729,7 +1000,7 @@ export function EditorPage() {
                     bo‘sh javob ko‘rsatilmaydi.
                   </p>
 
-                  <Field label="Kirish matni" htmlFor="quiz-intro">
+                  <Field label={tr('edQuizIntro')} htmlFor="quiz-intro">
                     <textarea
                       id="quiz-intro"
                       className="textarea"
@@ -812,87 +1083,44 @@ export function EditorPage() {
                 </div>
               ) : null}
 
-              <button
-                type="button"
-                className="ai-trigger"
-                onClick={() => setAiOpen((value) => !value)}
+              <ErrorBoundary
+                variant="section"
+                context="editor-ai-assistant"
+                title={tr('edAiError')}
+                resetKeys={[draft.id]}
               >
-                <Icon name="sparkles" size={16} />
-                <span>AI yordamchi bilan matn yozish</span>
-                <Icon name="chevron-down" size={14} />
-              </button>
+              <AiAssistant
+                categoryId={template.category}
+                categoryLabel={category.name}
+                eventTitle={draft.content.eventTitle}
+                names={`${draft.content.firstName} ${draft.content.secondName}`.trim()}
+                hosts={`${draft.content.firstParents ?? ''} ${draft.content.secondParents ?? ''}`.trim()}
+                dateISO={draft.content.dateISO}
+                timeText={draft.content.timeText}
+                venue={draft.content.venue}
+                message={draft.content.message}
+                messageRu={draft.content.messageRu ?? ''}
+                messageEn={draft.content.messageEn ?? ''}
+                onApply={(field, value) => {
+                  setContent(field, value);
+                  flash(
+                    field === 'message'
+                      ? tr('edAiAppliedMain')
+                      : field === 'messageRu'
+                        ? tr('edAiAppliedRu')
+                        : tr('edAiAppliedEn'),
+                  );
+                }}
+              />
+              </ErrorBoundary>
 
-              {aiOpen ? (
-                <div className="ai-panel">
-                  {!isAiConfigured() ? (
-                    <>
-                      <div className="ai-panel__state">
-                        <Icon name="lock" size={16} />
-                        <div>
-                          <strong>AI provayderi ulanmagan</strong>
-                          <p>
-                            Kalitlar brauzerga yozilmaydi. Serverdagi proksi manzilini{' '}
-                            <code>VITE_AI_ENDPOINT</code> o&apos;zgaruvchisiga qo&apos;ying.
-                          </p>
-                        </div>
-                      </div>
-                      <pre className="ai-panel__contract">{AI_ENDPOINT_CONTRACT}</pre>
-                      <p className="field__hint">
-                        Provayder: {aiConfig().model}. Batafsil: README → «AI yordamchi».
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <div className="ai-panel__actions">
-                        {(
-                          [
-                            { id: 'message', label: 'Matn yozish' },
-                            { id: 'improve', label: 'Sayqallash' },
-                            { id: 'description', label: 'Tavsif' },
-                            { id: 'translate-ru', label: 'Ruscha' },
-                            { id: 'translate-en', label: 'Inglizcha' },
-                          ] as { id: AiTask; label: string }[]
-                        ).map((action) => (
-                          <button
-                            key={action.id}
-                            type="button"
-                            className={`chip${aiTask === action.id ? ' is-active' : ''}`}
-                            onClick={() => runAi(action.id)}
-                            disabled={aiLoading}
-                          >
-                            {action.label}
-                          </button>
-                        ))}
-                      </div>
-                      {aiLoading ? (
-                        <div className="ai-panel__loading">
-                          <span className="spinner" /> Yozilmoqda…
-                        </div>
-                      ) : null}
-                      {aiError ? <p className="field__error">{aiError}</p> : null}
-                      {aiResult ? (
-                        <div className="ai-panel__result">
-                          <p>{aiResult}</p>
-                          <div className="ai-panel__result-actions">
-                            <button type="button" className="btn btn--sm" onClick={applyAi}>
-                              Qo&apos;llash
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn--secondary btn--sm"
-                              onClick={() => setAiResult(null)}
-                            >
-                              O&apos;chirish
-                            </button>
-                          </div>
-                        </div>
-                      ) : null}
-                    </>
-                  )}
-                </div>
-              ) : null}
-
-              <Field label="Dress code" htmlFor="dressCode">
+              <Panel
+                title={tr('edPanelExtra')}
+                icon="star"
+                hint={tr('edPanelExtraHint')}
+                defaultOpen={false}
+              >
+              <Field label={tr('edDressCode')} htmlFor="dressCode">
                 <input
                   id="dressCode"
                   className="input"
@@ -902,17 +1130,17 @@ export function EditorPage() {
               </Field>
 
               <details className="editor__details">
-                <summary>To&apos;yona (ixtiyoriy)</summary>
-                <Field label="Qabul qiluvchi" htmlFor="giftHolder">
+                <summary>{tr('edGiftTitle')}</summary>
+                <Field label={tr('edGiftHolder')} htmlFor="giftHolder">
                   <input
                     id="giftHolder"
                     className="input"
                     value={draft.content.giftHolder ?? ''}
                     onChange={(event) => setContent('giftHolder', event.target.value)}
-                    placeholder="Karta egasining ismi"
+                    placeholder={tr('edGiftHolderPlaceholder')}
                   />
                 </Field>
-                <Field label="Karta raqami" htmlFor="giftCard">
+                <Field label={tr('edGiftCard')} htmlFor="giftCard">
                   <input
                     id="giftCard"
                     className="input"
@@ -922,24 +1150,21 @@ export function EditorPage() {
                     inputMode="numeric"
                   />
                 </Field>
-                <Field label="Izoh" htmlFor="giftNote">
+                <Field label={tr('edGiftNote')} htmlFor="giftNote">
                   <input
                     id="giftNote"
                     className="input"
                     value={draft.content.giftNote ?? ''}
                     onChange={(event) => setContent('giftNote', event.target.value)}
-                    placeholder="Masalan: gul va sovg'alarsiz"
+                    placeholder={tr('edGiftNotePlaceholder')}
                   />
                 </Field>
-                <p className="field__hint">
-                  Karta raqami bo&apos;sh bo&apos;lsa, to&apos;yona bo&apos;limi taklifnomada
-                  umuman ko&apos;rinmaydi.
-                </p>
+                <p className="field__hint">{tr('edGiftHint')}</p>
               </details>
 
               <details className="editor__details">
-                <summary>Tillar bo&apos;yicha matn (qo&apos;lda)</summary>
-                <Field label="Rus tilidagi matn" htmlFor="messageRu">
+                <summary>{tr('edTranslationsTitle')}</summary>
+                <Field label={tr('edMessageRu')} htmlFor="messageRu">
                   <textarea
                     id="messageRu"
                     className="textarea"
@@ -948,7 +1173,7 @@ export function EditorPage() {
                     onChange={(event) => setContent('messageRu', event.target.value)}
                   />
                 </Field>
-                <Field label="Ingliz tilidagi matn" htmlFor="messageEn">
+                <Field label={tr('edMessageEn')} htmlFor="messageEn">
                   <textarea
                     id="messageEn"
                     className="textarea"
@@ -957,20 +1182,19 @@ export function EditorPage() {
                     onChange={(event) => setContent('messageEn', event.target.value)}
                   />
                 </Field>
-                <p className="field__hint">
-                  Tarjima avtomatik emas. Maydon bo&apos;sh bo&apos;lsa, mehmon o&apos;zbek
-                  tilidagi matnni ko&apos;radi.
-                </p>
+                <p className="field__hint">{tr('edTranslationsHint')}</p>
               </details>
+              </Panel>
             </div>
           ) : null}
 
           {activeTab === 'design' ? (
             <div className="editor__section">
+              <Panel title={tr('edPanelDesign')} icon="palette" hint={tr('edPanelDesignHint')}>
               <Field
-                label="Shablon"
+                label={tr('edTemplateLabel')}
                 htmlFor="template-switch"
-                hint="Butun shablonni almashtiradi: kompozitsiya, palitra va tipografiya yangilanadi. Matn, sana va mehmonlar saqlanadi."
+                hint={tr('edTemplateHint')}
               >
                 <div className="select-wrap">
                   <select
@@ -1002,12 +1226,13 @@ export function EditorPage() {
                 </div>
               </Field>
 
-              <Field label="Kompozitsiya">
-                <div className="layout-pick">
+              <Field label={tr('edLayout')}>
+                <div className="layout-pick" role="group" aria-label={tr('edLayout')}>
                   {LAYOUT_OPTIONS.map((layout) => (
                     <button
                       key={layout.id}
                       type="button"
+                      aria-pressed={draft.design.layout === layout.id}
                       className={`layout-pick__item${
                         draft.design.layout === layout.id ? ' is-active' : ''
                       }`}
@@ -1024,9 +1249,10 @@ export function EditorPage() {
                 </div>
               </Field>
 
-              <Field label="Tipografiya">
+              <Field label={tr('edTypography')} htmlFor="design-font">
                 <div className="select-wrap">
                   <select
+                    id="design-font"
                     className="select"
                     value={draft.design.font}
                     onChange={(event) =>
@@ -1049,9 +1275,25 @@ export function EditorPage() {
                 <span className="field__hint">
                   {FONTS[draft.design.font]?.note ?? 'Klassik serif'}
                 </span>
+                <div className="ws-type-sample" aria-label={tr('edFontSample')}>
+                  <span className="ws-type-sample__eyebrow">{tr('edSample')}</span>
+                  <span
+                    className="ws-type-sample__names"
+                    style={{ fontFamily: FONTS[draft.design.font]?.family }}
+                  >
+                    {draft.content.firstName || 'Ism'}
+                    {draft.content.secondName ? ` va ${draft.content.secondName}` : ''}
+                  </span>
+                  <span
+                    className="ws-type-sample__meta"
+                    style={{ fontFamily: FONTS[draft.design.font]?.family }}
+                  >
+                    {formatLongDate(draft.content.dateISO, language)}
+                  </span>
+                </div>
               </Field>
 
-              <Field label="Palitra">
+              <Field label={tr('edPalette')}>
                 <div className="palette-grid">
                   {PALETTE_LIST.map((palette) => (
                     <button
@@ -1078,7 +1320,7 @@ export function EditorPage() {
               </Field>
 
               <div className="suggest-block">
-                <span className="field__label">Tavsiya etilgan uyg&apos;unliklar</span>
+                <span className="field__label">{tr('edSuggestedPairs')}</span>
                 {PALETTE_SUGGESTIONS.map((suggestion) => (
                   <div key={suggestion.label} className="suggest-row">
                     <span>{suggestion.label}</span>
@@ -1099,23 +1341,39 @@ export function EditorPage() {
                                 design: { ...invitation.design, palette },
                               }))
                             }
-                            aria-label={`${palette.name} palitrasini qo'llash`}
+                            aria-label={fill(tr('edPaletteApply'), { name: palette.name })}
                           />
                         );
                       })}
                     </div>
                   </div>
                 ))}
-                <p className="field__hint">
-                  Bu tavsiyalar mahalliy ro&apos;yxatdan olinadi, AI ishlatilmaydi.
-                </p>
+                <p className="field__hint">{tr('edSuggestedPairsHint')}</p>
               </div>
+              </Panel>
 
-              <hr className="rule" />
-              <span className="field__label">Nozik sozlash</span>
+              <Panel title={tr('edPanelFine')} icon="settings" hint={tr('edPanelFineHint')}>
               <DesignControls design={draft.design} onChange={setDesignCustom} />
 
-              <Field label="Ochilish effekti">
+              <PersonalizationPanel
+                invitation={draft}
+                onChange={setDesignCustom}
+                onReset={() =>
+                  update((invitation) => ({
+                    ...invitation,
+                    design: {
+                      ...defaultDesign(getTemplate(invitation.templateId) ?? templates[0]),
+                      photos: invitation.design.photos,
+                      sections: invitation.design.sections,
+                      film: invitation.design.film,
+                      cinematic: invitation.design.cinematic,
+                      custom: {},
+                    },
+                  }))
+                }
+              />
+
+              <Field label={tr('edOpeningEffect')}>
                 <div className="select-wrap">
                   <select
                     className="select"
@@ -1129,13 +1387,21 @@ export function EditorPage() {
                   >
                     {THREE_D_OPTIONS.map((option) => (
                       <option key={option.id} value={option.id}>
-                        {option.label}
+                        {option.id === 'book'
+                          ? tr('edOpenBook')
+                          : option.id === 'envelope'
+                            ? tr('edOpenEnvelope')
+                            : tr('edOptNone')}
                       </option>
                     ))}
                   </select>
                 </div>
                 <span className="field__hint">
-                  {THREE_D_OPTIONS.find((option) => option.id === draft.threeD)?.note}
+                  {draft.threeD === 'book'
+                    ? tr('edThreeNoteBook')
+                    : draft.threeD === 'envelope'
+                      ? tr('edThreeNoteEnvelope')
+                      : tr('edThreeNoteNone')}
                 </span>
               </Field>
 
@@ -1150,13 +1416,16 @@ export function EditorPage() {
                     }))
                   }
                 />
-                Bezak elementlarini ko&apos;rsatish (uzuklar, chiziqlar)
+                {tr('edOrnamentShow')}
               </label>
+              </Panel>
 
-              <Field
-                label="Sahifa bo‘limlari"
-                hint="Tartib va ko‘rinish mehmon sahifasida ham aynan shunday bo‘ladi."
+              <Panel
+                title={tr('edPagesTitle')}
+                icon="list"
+                hint={tr('edPagesHint')}
               >
+              <Field label={tr('edPagesLabel')}>
                 <div className="section-manager">
                   {sectionPlan(draft).map((section, index, all) => (
                     <div
@@ -1277,16 +1546,18 @@ export function EditorPage() {
                   disabled={reduced}
                 >
                   <Icon name="book" size={15} />
-                  {reduced ? 'Harakat kamaytirilgan rejim' : '3D ochilishni sinash'}
+                  {reduced ? tr('edReducedMotion') : tr('edTry3d')}
                 </button>
-              ) : null}
+                              ) : null}
+              </Panel>
             </div>
           ) : null}
 
           {activeTab === 'program' ? (
             <div className="editor__section">
+              <Panel title={tr('edProgramTitle')} icon="clock" hint={tr('edProgramHint')}>
               <div className="editor__section-head">
-                <span className="field__label">Marosim dasturi</span>
+                <span className="field__label">{tr('edProgramTitle')}</span>
                 <button
                   type="button"
                   className="btn btn--ghost btn--sm"
@@ -1308,12 +1579,12 @@ export function EditorPage() {
                   }
                 >
                   <Icon name="plus" size={13} />
-                  Qo&apos;shish
+                  {tr('edAdd')}
                 </button>
               </div>
 
               {draft.content.program.length === 0 ? (
-                <p className="field__hint">Dastur bo&apos;sh. «Qo&apos;shish» orqali bosqichlarni kiriting.</p>
+                <p className="field__hint">{tr('edProgramEmpty')}</p>
               ) : null}
 
               <div className="program-list">
@@ -1323,7 +1594,7 @@ export function EditorPage() {
                       className="input program-row__time"
                       value={item.time}
                       placeholder="18:00"
-                      aria-label={`${index + 1}-bosqich vaqti`}
+                      aria-label={fill(tr('edStepTimeAria'), { n: index + 1 })}
                       onChange={(event) =>
                         update((invitation) => ({
                           ...invitation,
@@ -1339,8 +1610,8 @@ export function EditorPage() {
                     <input
                       className="input"
                       value={item.title}
-                      placeholder="Bosqich nomi"
-                      aria-label={`${index + 1}-bosqich nomi`}
+                      placeholder={tr('edStepNamePlaceholder')}
+                      aria-label={fill(tr('edStepNameAria'), { n: index + 1 })}
                       onChange={(event) =>
                         update((invitation) => ({
                           ...invitation,
@@ -1356,7 +1627,7 @@ export function EditorPage() {
                     <button
                       type="button"
                       className="icon-btn"
-                      aria-label="Bosqichni o'chirish"
+                      aria-label={tr('edDeleteStep')}
                       onClick={() =>
                         update((invitation) => ({
                           ...invitation,
@@ -1374,11 +1645,11 @@ export function EditorPage() {
                   </div>
                 ))}
               </div>
+              </Panel>
 
-              <hr className="rule" />
-
+              <Panel title={tr('edPanelContact')} icon="users" hint={tr('edPanelContactHint')}>
               <div className="editor__section-head">
-                <span className="field__label">Aloqa uchun</span>
+                <span className="field__label">{tr('edContactFor')}</span>
                 <button
                   type="button"
                   className="btn btn--ghost btn--sm"
@@ -1396,7 +1667,7 @@ export function EditorPage() {
                   }
                 >
                   <Icon name="plus" size={13} />
-                  Qo&apos;shish
+                  {tr('edAdd')}
                 </button>
               </div>
 
@@ -1405,8 +1676,8 @@ export function EditorPage() {
                   <input
                     className="input"
                     value={contact.name}
-                    placeholder="Ism"
-                    aria-label="Aloqa ismi"
+                    placeholder={tr('edContactName')}
+                    aria-label={tr('edContactNameAria')}
                     onChange={(event) =>
                       update((invitation) => ({
                         ...invitation,
@@ -1423,7 +1694,7 @@ export function EditorPage() {
                     className="input"
                     value={contact.phone}
                     placeholder="+998 90 000 00 00"
-                    aria-label="Telefon raqami"
+                    aria-label={tr('edContactPhoneAria')}
                     onChange={(event) =>
                       update((invitation) => ({
                         ...invitation,
@@ -1439,7 +1710,7 @@ export function EditorPage() {
                   <button
                     type="button"
                     className="icon-btn"
-                    aria-label="Aloqani o'chirish"
+                    aria-label={tr('edDeleteContact')}
                     onClick={() =>
                       update((invitation) => ({
                         ...invitation,
@@ -1456,169 +1727,39 @@ export function EditorPage() {
                   </button>
                 </div>
               ))}
+              </Panel>
             </div>
           ) : null}
 
           {activeTab === 'media' ? (
             <div className="editor__section">
-              <p className="field__hint">
-                Suratlar brauzerda 1400px gacha kichraytiriladi va shu qurilmada saqlanadi. Yirik
-                fayllar xotira chegarasiga yaqinlashtirishi mumkin.
-              </p>
+              <ErrorBoundary
+                variant="section"
+                context="editor-media-library"
+                title={tr('edMediaPanelError')}
+                resetKeys={[draft.id]}
+              >
+              <MediaLibrary
+                accountId={account?.id ?? null}
+                invitationId={draft.id}
+                photos={draft.design.photos}
+                gallery={draft.content.gallery ?? []}
+                onPhotosChange={(photos) =>
+                  update((invitation) => ({
+                    ...invitation,
+                    design: { ...invitation.design, photos },
+                  }))
+                }
+                onGalleryChange={(gallery) => setContent('gallery', gallery)}
+                onNotify={flash}
+              />
+              </ErrorBoundary>
 
-              {uploadError ? <p className="field__error">{uploadError}</p> : null}
-
-              {(
-                [
-                  { key: 'cover', label: 'Asosiy surat' },
-                  { key: 'portrait', label: 'Portret' },
-                  { key: 'secondary', label: 'Qo\'shimcha detal' },
-                ] as { key: PhotoKey; label: string }[]
-              ).map((slot) => (
-                <div key={slot.key} className="media-slot">
-                  <div className="media-slot__preview">
-                    {draft.design.photos[slot.key] ? (
-                      <img src={draft.design.photos[slot.key]} alt="" />
-                    ) : (
-                      <span className="media-slot__empty">
-                        <Icon name="image" size={18} />
-                        Standart surat
-                      </span>
-                    )}
-                  </div>
-                  <div className="media-slot__body">
-                    <span className="field__label">{slot.label}</span>
-                    <div className="media-slot__actions">
-                      <label className="btn btn--secondary btn--sm">
-                        <Icon name="upload" size={13} />
-                        Yuklash
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          className="visually-hidden"
-                          onChange={(event) => {
-                            const file = event.target.files?.[0];
-                            if (file) void uploadPhoto(file, slot.key);
-                            event.target.value = '';
-                          }}
-                        />
-                      </label>
-                      {draft.design.photos[slot.key] ? (
-                        <>
-                          <button
-                            type="button"
-                            className="btn btn--ghost btn--sm"
-                            onClick={() => void cropSlot(slot.key)}
-                            title="Suratni ramka nisbatiga kesish"
-                          >
-                            Kadrlash
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn--ghost btn--sm"
-                            onClick={() =>
-                              update((invitation) => ({
-                                ...invitation,
-                                design: {
-                                  ...invitation.design,
-                                  photos: { ...invitation.design.photos, [slot.key]: '' },
-                                },
-                              }))
-                            }
-                          >
-                            Olib tashlash
-                          </button>
-                        </>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              ))}
+              {uploadError ? <p className="field__error" role="alert">{uploadError}</p> : null}
 
               <hr className="rule" />
 
-              <Field
-                label={`Galereya — ${(draft.content.gallery ?? []).length}/8 surat`}
-                hint="Har bir surat 4:5 nisbatda kesiladi. Tartibni o‘q bilan o‘zgartiring."
-              >
-                {(draft.content.gallery ?? []).length > 0 ? (
-                  <ol className="gallery-grid">
-                    {(draft.content.gallery ?? []).map((src, index, all) => (
-                      <li className="gallery-card" key={`${index}-${src.slice(-16)}`}>
-                        <img src={src} alt={`Galereya surati ${index + 1}`} />
-                        <div className="gallery-card__tools">
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            aria-label={`${index + 1}-suratni chapga surish`}
-                            disabled={index === 0}
-                            onClick={() => moveGalleryPhoto(index, -1)}
-                          >
-                            <Icon name="arrow-left" size={13} />
-                          </button>
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            aria-label={`${index + 1}-suratni o‘ngga surish`}
-                            disabled={index === all.length - 1}
-                            onClick={() => moveGalleryPhoto(index, 1)}
-                          >
-                            <Icon name="arrow-right" size={13} />
-                          </button>
-                          <label className="icon-btn gallery-card__replace" title="Almashtirish">
-                            <Icon name="upload" size={13} />
-                            <span className="visually-hidden">Suratni almashtirish</span>
-                            <input
-                              type="file"
-                              accept="image/jpeg,image/png,image/webp"
-                              className="visually-hidden"
-                              onChange={(event) => {
-                                void replaceGalleryPhoto(event.target.files?.[0], index);
-                                event.target.value = '';
-                              }}
-                            />
-                          </label>
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            aria-label={`${index + 1}-suratni o‘chirish`}
-                            onClick={() => removeGalleryPhoto(index)}
-                          >
-                            <Icon name="close" size={13} />
-                          </button>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="field__hint">
-                    Hali surat yo‘q. Galereya mehmon sahifasida taklif matnidan keyin chiqadi.
-                  </p>
-                )}
-
-                <label className="btn btn--secondary btn--sm gallery-add">
-                  <Icon name="plus" size={13} />
-                  {galleryBusy ? 'Yuklanmoqda…' : 'Surat qo‘shish'}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    multiple
-                    className="visually-hidden"
-                    disabled={galleryBusy || (draft.content.gallery ?? []).length >= 8}
-                    onChange={(event) => {
-                      void addGalleryPhotos(event.target.files);
-                      event.target.value = '';
-                    }}
-                  />
-                </label>
-              </Field>
-
-              <hr className="rule" />
-
-              <Field
-                label="Video (scroll)"
-                hint="To‘g‘ridan-to‘g‘ri .mp4 yoki .webm havolasi. Video sahifada o‘zi boshlanmaydi: blok ekranga kelganda o‘ynaydi, scroll to‘xtasa pauza bo‘ladi. Harakatni kamaytirish rejimida faqat surat ko‘rinadi."
-              >
+              <Field label={tr('edFilmLabel')} hint={tr('edMediaHint')}>
                 <input
                   className="input"
                   id="film-src"
@@ -1634,14 +1775,64 @@ export function EditorPage() {
                     }))
                   }
                 />
+                <div className="ws-film-file">
+                  <label className="btn btn--secondary btn--sm">
+                    <Icon name="upload" size={13} />
+                    {galleryBusy ? tr('edFilmUploading') : tr('edFilmUpload')}
+                    <input
+                      type="file"
+                      accept="video/mp4,video/webm"
+                      className="visually-hidden"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file) void uploadFilm(file);
+                        event.target.value = '';
+                      }}
+                    />
+                  </label>
+                  {draft.design.film?.src ? (
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--sm"
+                      onClick={() =>
+                        update((invitation) => ({
+                          ...invitation,
+                          design: {
+                            ...invitation.design,
+                            film: { ...(invitation.design.film ?? { caption: '' }), src: '' },
+                          },
+                        }))
+                      }
+                    >
+                      {tr('edRemove')}
+                    </button>
+                  ) : null}
+                </div>
+                {draft.design.film?.src ? (
+                  <video
+                    className="ws-video"
+                    src={draft.design.film.src}
+                    controls
+                    muted
+                    playsInline
+                    preload="metadata"
+                    onError={() => {
+                      reportError(new Error('Editor video preview failed to load'), {
+                        area: 'video',
+                        action: 'editor-preview',
+                      });
+                      setUploadError(tr('edFilmPreviewError'));
+                    }}
+                  />
+                ) : null}
               </Field>
 
-              <Field label="Video izohi">
+              <Field label={tr('edFilmCaption')} htmlFor="film-caption">
                 <input
                   className="input"
                   id="film-caption"
                   value={draft.design.film?.caption ?? ''}
-                  placeholder="Masalan: Bizning birinchi raqsimiz"
+                  placeholder={tr('edFilmCaptionPlaceholder')}
                   onChange={(event) =>
                     update((invitation) => ({
                       ...invitation,
@@ -1657,39 +1848,91 @@ export function EditorPage() {
               {draft.design.film?.src ? (
                 <div className="inline-notice">
                   <Icon name="check" size={14} />
-                  <span>
-                    Video qo‘shildi. Ko‘rinishi uchun «Dizayn → Sahifa bo‘limlari»da «Video
-                    (scroll)» yoqilgan bo‘lishi kerak.
-                  </span>
+                  <span>{tr('edVideoAdded')}</span>
                 </div>
               ) : null}
 
-              <p className="field__hint">
-                Video fayl sifatida yuklanmaydi — faqat havola saqlanadi. Yirik videoni hostingga
-                (masalan, o‘z serveringiz yoki media xizmatingizga) joylab, havolasini kiriting;
-                shunda brauzer xotirasi to‘lmaydi va mehmon sahifasi tez ochiladi.
-              </p>
+              <p className="field__hint">{tr('edFilmHostHint')}</p>
 
               <hr className="rule" />
-              <p className="field__hint">
-                Mehmonlar yuklagan surat emas, siz tanlagan surat ko&apos;rinadi. Suratlar 3D
-                konvert kartasi va sahifalariga ham qo&apos;llanadi.
-              </p>
+              <p className="field__hint">{tr('edMediaNote')}</p>
             </div>
           ) : null}
 
           {activeTab === 'music' ? (
             <div className="editor__section">
               <div className="music-head">
-                <span className="field__label">Musiqa tanlash</span>
+                <span className="field__label">{tr('edMusicChoose')}</span>
                 <span className="small">
-                  {TRACKS.length} ta trek · 6 turkum ·{' '}
-                  <a className="link-underline" href="/musiqa">
-                    tinglash xonasi
-                  </a>
+                  {fill(tr('edTracksMeta'), {
+                    tracks: TRACKS.length,
+                    recordings: TRACKS.filter((track) => track.src).length,
+                  })}{' '}
+                  <Link className="link-underline" to="/musiqa">
+                    {tr('edListeningRoom')}
+                  </Link>
                 </span>
               </div>
 
+              <div className="ws-now">
+                <span className="ws-now__icon">
+                  <Icon name="music" size={15} />
+                </span>
+                <div className="ws-now__text">
+                  <strong>
+                    {selectedTrack?.title ?? tr('edNoTrack')}
+                  </strong>
+                  <span>
+                    {selectedTrack
+                      ? `${trackRights(selectedTrack).kind === 'recording' ? tr('edTrackKindRecording') : tr('edTrackKindSynth')} · ${trackLengthLabel(selectedTrack)} · ${selectedTrack.subtitle}`
+                      : tr('edMusicPick')}
+                  </span>
+                  <span>
+                    {draft.music.enabled
+                      ? fill(tr('edVolumeStatus'), { volume: Math.round(draft.music.volume * 100) })
+                      : tr('edMusicOffHint')}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => {
+                    if (!draft.music.trackId) return;
+                    void toggleTrack(draft.music.trackId);
+                  }}
+                  disabled={!draft.music.trackId || musicPendingId === draft.music.trackId}
+                >
+                  {musicPendingId === draft.music.trackId ? (
+                    <span className="spinner track__spinner" />
+                  ) : (
+                    <Icon
+                      name={playingId === draft.music.trackId ? 'pause' : 'play'}
+                      size={13}
+                    />
+                  )}
+                  {musicPendingId === draft.music.trackId
+                    ? tr('edLoading')
+                    : playingId === draft.music.trackId
+                      ? tr('edStop')
+                      : tr('edListen')}
+                </button>
+              </div>
+
+              {musicError ? (
+                <p className="music-message is-error" role="alert">
+                  {musicError}
+                </p>
+              ) : musicNotice ? (
+                <p className="music-message" role="status">
+                  {musicNotice}
+                </p>
+              ) : null}
+
+              <Panel
+                title={tr('edTrackPickTitle')}
+                icon="music"
+                hint={tr('edTrackPickHint')}
+              >
               <div className="tracks">
                 {MUSIC_CATEGORIES.map((category) => (
                   <div key={category.id} className="tracks__group">
@@ -1697,35 +1940,67 @@ export function EditorPage() {
                       <span className="tracks__group-title">{category.label}</span>
                       <span className="tracks__group-note">{category.note}</span>
                     </div>
-                    {TRACKS.filter((track) => track.category === category.id).map((track) => (
+                    {TRACKS.filter((track) => track.category === category.id).map((track) => {
+                      const rights = trackRights(track);
+                      const isSelected = draft.music.trackId === track.id;
+                      const isPlaying = playingId === track.id;
+                      const isPending = musicPendingId === track.id;
+                      return (
                   <div
                     key={track.id}
-                    className={`track${draft.music.trackId === track.id ? ' is-selected' : ''}`}
+                    className={`track${isSelected ? ' is-selected' : ''}`}
                   >
                     <button
                       type="button"
-                      className="track__play"
+                      className={`track__play${isPlaying ? ' is-on' : ''}`}
                       onClick={() => void toggleTrack(track.id)}
                       aria-label={
-                        playingId === track.id ? `${track.title}ni to'xtatish` : `${track.title}ni eshitish`
+                        isPlaying
+                          ? fill(tr('edStopTrackAria'), { title: track.title })
+                          : fill(tr('edPlayTrackAria'), { title: track.title })
                       }
+                      aria-busy={isPending}
                     >
-                      <Icon name={playingId === track.id ? 'pause' : 'play'} size={14} />
+                      {isPending ? (
+                        <span className="spinner track__spinner" />
+                      ) : (
+                        <Icon name={isPlaying ? 'pause' : 'play'} size={14} />
+                      )}
                     </button>
                     <div className="track__body">
                       <span className="track__title">
                         {track.title}
+                        <span
+                          className={`track__badge${rights.kind === 'recording' ? ' is-recording' : ''}`}
+                        >
+                          {rights.kind === 'recording' ? tr('edTrackKindRecording') : tr('edTrackKindSynth')}
+                        </span>
                         {track.id === recommendedTrackFor(draft.templateId) ? (
-                          <span className="track__pick">Tavsiya</span>
+                          <span className="track__pick">{tr('edRecommended')}</span>
                         ) : null}
                       </span>
                       <span className="track__meta">
-                        {track.subtitle} · {track.mood}
+                        {track.subtitle} · {track.mood} · {trackLengthLabel(track)}
+                      </span>
+                      <span className="track__rights">
+                        {rights.licenceUrl ? (
+                          <a
+                            href={rights.licenceUrl}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                          >
+                            {rights.licence}
+                          </a>
+                        ) : (
+                          rights.licence
+                        )}
+                        {rights.attributionRequired ? tr('edAuthorCredit') : ''}
                       </span>
                     </div>
                     <button
                       type="button"
-                      className={`chip${draft.music.trackId === track.id ? ' is-active' : ''}`}
+                      className={`chip${isSelected ? ' is-active' : ''}`}
+                      aria-pressed={isSelected}
                       onClick={() =>
                         update((invitation) => ({
                           ...invitation,
@@ -1733,18 +2008,23 @@ export function EditorPage() {
                         }))
                       }
                     >
-                      {draft.music.trackId === track.id ? 'Tanlangan' : 'Tanlash'}
+                      {isSelected ? tr('edSelected') : tr('edSelect')}
                     </button>
                   </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ))}
               </div>
+              </Panel>
 
-              <Field label={`Ovoz balandligi — ${Math.round(draft.music.volume * 100)}%`}>
+              <Panel title={tr('edPanelMusic')} icon="volume" hint={tr('edPanelMusicHint')}>
+              <Field label={fill(tr('edVolumeLabel'), { volume: Math.round(draft.music.volume * 100) })} htmlFor="music-volume">
                 <input
+                  id="music-volume"
                   type="range"
                   className="range"
+                  aria-valuetext={`${Math.round(draft.music.volume * 100)}%`}
                   min={0}
                   max={1}
                   step={0.05}
@@ -1771,20 +2051,15 @@ export function EditorPage() {
                     }))
                   }
                 />
-                Mehmon sahifasida musiqa boshqaruvi ko&apos;rinsin
+                {tr('edShowMusicControls')}
               </label>
 
               <div className="note-box">
                 <Icon name="alert" size={15} />
-                <p>
-                  Brauzerlar ovozni faqat foydalanuvchi harakatidan keyin boshlaydi. Shu sababli
-                  musiqa «Konvertni ochish» bosilganda qo&apos;yiladi, avtomatik emas.
-                </p>
+                <p>{tr('edMusicAutoplayNote')}</p>
               </div>
-              <p className="field__hint">
-                Barcha treklar brauzerda sintezlanadi (Web Audio) — mualliflik huquqi bilan
-                cheklangan tijoriy qo&apos;shiqlar ishlatilmaydi.
-              </p>
+              <p className="field__hint">{tr('edMusicLicenseHint')}</p>
+              </Panel>
             </div>
           ) : null}
 
@@ -1796,56 +2071,99 @@ export function EditorPage() {
                     <span
                       className={`status-dot${draft.status === 'published' ? ' status-dot--live' : ''}`}
                     />
-                    {draft.status === 'published' ? 'Nashr etilgan' : 'Qoralama'}
+                    {draft.status === 'published' ? tr('edPublished') : tr('edDraft')}
                   </span>
                   <p className="field__hint" style={{ marginTop: 8 }}>
-                    {draft.status === 'published'
-                      ? "Havola ochiq. Uni mehmonlarga yuborishingiz mumkin."
-                      : "Havola hali ochilmagan. Mehmonlar qoralamani ko'ra olmaydi."}
+                    {draft.status === 'published' ? tr('edPreviewPublished') : tr('edShareDraftHint')}
                   </p>
                 </div>
-                {qr ? <img className="share-qr" src={qr} alt="Taklifnoma QR kodi" /> : null}
+                {shareReady && qr ? <img className="share-qr" src={qr} alt={tr('edShareQrAlt')} /> : null}
               </div>
 
-              <Field label="Ommaviy havola" hint="Barcha mehmonlar uchun bir xil havola">
-                <input className="input" readOnly value={publicUrl} onFocus={(event) => event.currentTarget.select()} />
+              {cloudNotice}
+
+              <Field label={tr('edPublicLink')} htmlFor="public-link" hint={tr('edPublicLinkHint')}>
+                <input
+                  id="public-link"
+                  className="input"
+                  readOnly
+                  value={publicUrl ?? ''}
+                  onFocus={(event) => event.currentTarget.select()}
+                />
               </Field>
+              {!publicUrl ? (
+                <p className="field__error" role="alert">
+                  {tr('edShareSlugError')}
+                </p>
+              ) : !shareReady ? (
+                <p className="field__hint">{tr('edShareNotPublishedHint')}</p>
+              ) : null}
               <div className="button-row">
                 <button
                   type="button"
                   className="btn btn--secondary btn--sm"
-                  onClick={() => {
-                    void navigator.clipboard.writeText(publicUrl).then(
-                      () => flash('Havola nusxalandi.'),
-                      () => flash("Havolani nusxalab bo'lmadi."),
-                    );
-                  }}
+                  disabled={!shareReady}
+                  onClick={copyPublicLink}
                 >
                   <Icon name="copy" size={14} />
-                  Nusxalash
+                  {tr('edShareCopy')}
                 </button>
-                {qr ? (
+                {shareReady && qr ? (
                   <button
                     type="button"
                     className="btn btn--secondary btn--sm"
-                    onClick={() => downloadDataUrl(qr, `${draft.slug}-qr.png`)}
+                    onClick={() => {
+                      try {
+                        downloadDataUrl(qr, `${draft.slug}-qr.png`);
+                        flash(tr('edShareQrPng'));
+                      } catch {
+                        flash(tr('edShareQrFailed'));
+                      }
+                    }}
                   >
                     <Icon name="download" size={14} />
-                    QR yuklab olish
+                    PNG
                   </button>
+                ) : null}
+                {shareReady ? (
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={downloadQrSvg}
+                  >
+                    <Icon name="download" size={14} />
+                    SVG
+                  </button>
+                ) : null}
+                {whatsappHref ? (
+                  <a
+                    className="btn btn--secondary btn--sm"
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp
+                  </a>
+                ) : null}
+                {telegramHref ? (
+                  <a
+                    className="btn btn--secondary btn--sm"
+                    href={telegramHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Telegram
+                  </a>
                 ) : null}
                 <Link to={`/boshqaruv/mehmonlar/${draft.id}`} className="btn btn--secondary btn--sm">
                   <Icon name="users" size={14} />
-                  Mehmonlar
+                  {tr('edShareGuests')}
                 </Link>
               </div>
 
               <div className="note-box">
                 <Icon name="lock" size={15} />
-                <p>
-                  Havolani bilgan har qanday odam taklifnomani ocha oladi. Shaxsiy kuzatuv faqat
-                  mehmonlarga alohida havola berilganda ishlaydi.
-                </p>
+                <p>{tr('edSharePrivacyNote')}</p>
               </div>
 
               <hr className="rule" />
@@ -1855,11 +2173,11 @@ export function EditorPage() {
                   <dd>{draft.slug}</dd>
                 </div>
                 <div>
-                  <dt>Sana</dt>
-                  <dd>{formatLongDate(draft.content.dateISO)}</dd>
+                  <dt>{tr('edDate')}</dt>
+                  <dd>{formatLongDate(draft.content.dateISO, language)}</dd>
                 </div>
                 <div>
-                  <dt>Ko&apos;rishlar</dt>
+                  <dt>{tr('edShareViews')}</dt>
                   <dd>{draft.views.length}</dd>
                 </div>
                 <div>
@@ -1872,7 +2190,8 @@ export function EditorPage() {
 
           <div className="editor__panel-foot">
             <span className="small">
-              {template ? getCategory(template.category).name : ''} · {invitations.length} loyiha
+              {template ? getCategory(template.category).name : ''} ·{' '}
+              {fill(tr('edProjectsCount'), { count: invitations.length })}
             </span>
           </div>
         </aside>
@@ -1884,7 +2203,8 @@ export function EditorPage() {
                 type="button"
                 className={`icon-btn${device === 'desktop' ? ' is-active' : ''}`}
                 onClick={() => setDevice('desktop')}
-                aria-label="Kompyuter"
+                aria-label={tr('edDeviceDesktop')}
+                aria-pressed={device === 'desktop'}
               >
                 <Icon name="laptop" size={15} />
               </button>
@@ -1892,18 +2212,22 @@ export function EditorPage() {
                 type="button"
                 className={`icon-btn${device === 'mobile' ? ' is-active' : ''}`}
                 onClick={() => setDevice('mobile')}
-                aria-label="Telefon"
+                aria-label={tr('edDeviceMobile')}
+                aria-pressed={device === 'mobile'}
               >
                 <Icon name="phone" size={15} />
               </button>
             </div>
-            <span className="small editor__stage-hint">Jonli ko&apos;rinish · 820 × 1180</span>
-            <div className="editor__zoom" role="group" aria-label="Masshtab">
+            <span className="ws-live">{tr('edLivePreview')}</span>
+            <span className="small editor__stage-hint">
+              {tr('edPreviewHint')}
+            </span>
+            <div className="editor__zoom" role="group" aria-label={tr('edZoom')}>
               <button
                 type="button"
                 className="editor__zoom-btn"
                 onClick={() => setZoom((value) => Math.max(0.6, Number((value - 0.1).toFixed(2))))}
-                aria-label="Kichraytirish"
+                aria-label={tr('edZoomOut')}
               >
                 −
               </button>
@@ -1911,7 +2235,7 @@ export function EditorPage() {
                 type="button"
                 className="editor__zoom-value"
                 onClick={() => setZoom(1)}
-                title="Asl masshtabga qaytish"
+                title={tr('edZoomReset')}
               >
                 {Math.round(zoom * 100)}%
               </button>
@@ -1919,7 +2243,7 @@ export function EditorPage() {
                 type="button"
                 className="editor__zoom-btn"
                 onClick={() => setZoom((value) => Math.min(1.6, Number((value + 0.1).toFixed(2))))}
-                aria-label="Kattalashtirish"
+                aria-label={tr('edZoomIn')}
               >
                 +
               </button>
@@ -1934,7 +2258,21 @@ export function EditorPage() {
                 maxWidth={device === 'mobile' ? 380 : 520}
                 className="editor__frame"
               >
-                <InvitationCanvas invitation={draft} qrSrc={qr ?? undefined} onPick={handlePick} />
+                <InvitationCanvas
+                  invitation={draft}
+                  qrSrc={qr ?? undefined}
+                  onPick={handlePick}
+                  editableDecorations
+                  onDecorationsChange={(next) =>
+                    update((invitation) => ({
+                      ...invitation,
+                      design: {
+                        ...invitation.design,
+                        custom: { ...(invitation.design.custom ?? {}), decorations: next },
+                      },
+                    }))
+                  }
+                />
               </ScaledFrame>
             </div>
           </div>
@@ -1942,20 +2280,20 @@ export function EditorPage() {
 
         {/* Third column: the controls touched most often while looking at the
             preview. Long-form fields stay in the left tabs. */}
-        <aside className="editor__inspect" aria-label="Tezkor sozlamalar">
+        <aside className="editor__inspect" aria-label={tr('edQuickSettings')}>
           <div className="editor__inspect-head">
-            <span className="eyebrow">Tezkor sozlash</span>
+            <span className="eyebrow">{tr('edQuickTitle')}</span>
             <button
               type="button"
               className="btn btn--ghost btn--sm"
               onClick={() => setActiveTab('design')}
             >
-              Barchasi
+              {tr('edAll')}
             </button>
           </div>
 
           <div className="editor__inspect-group">
-            <span className="field__label">Palitra</span>
+            <span className="field__label">{tr('edPalette')}</span>
             <div className="inspect-palettes">
               {PALETTE_LIST.map((palette) => (
                 <button
@@ -1983,7 +2321,7 @@ export function EditorPage() {
           </div>
 
           <div className="editor__inspect-group">
-            <span className="field__label">Shrift</span>
+            <span className="field__label">{tr('edFont')}</span>
             <div className="inspect-seg">
               {FONT_OPTIONS.map((font) => (
                 <button
@@ -2007,7 +2345,7 @@ export function EditorPage() {
           </div>
 
           <div className="editor__inspect-group">
-            <span className="field__label">Kompozitsiya</span>
+            <span className="field__label">{tr('edLayout')}</span>
             <div className="select-wrap">
               <select
                 className="select"
@@ -2021,7 +2359,7 @@ export function EditorPage() {
                     },
                   }))
                 }
-                aria-label="Kompozitsiya"
+                aria-label={tr('edLayout')}
               >
                 {LAYOUT_OPTIONS.map((layout) => (
                   <option key={layout.id} value={layout.id}>
@@ -2033,7 +2371,7 @@ export function EditorPage() {
           </div>
 
           <div className="editor__inspect-group">
-            <span className="field__label">Ochilish</span>
+            <span className="field__label">{tr('edOpening')}</span>
             <div className="select-wrap">
               <select
                 className="select"
@@ -2044,11 +2382,15 @@ export function EditorPage() {
                     threeD: event.target.value as typeof invitation.threeD,
                   }))
                 }
-                aria-label="Ochilish effekti"
+                aria-label={tr('edOpeningEffect')}
               >
                 {THREE_D_OPTIONS.map((option) => (
                   <option key={option.id} value={option.id}>
-                    {option.label}
+                    {option.id === 'book'
+                      ? tr('edOpenBook')
+                      : option.id === 'envelope'
+                        ? tr('edOpenEnvelope')
+                        : tr('edOptNone')}
                   </option>
                 ))}
               </select>
@@ -2066,7 +2408,7 @@ export function EditorPage() {
                 }))
               }
             />
-            Bezak elementlari
+            {tr('edOrnament')}
           </label>
 
           <DesignControls design={draft.design} onChange={setDesignCustom} compact />
@@ -2077,69 +2419,243 @@ export function EditorPage() {
             onClick={() => setActiveTab('music')}
           >
             <Icon name="music" size={14} />
-            {draft.music.enabled ? `Musiqa · ${draft.music.trackId ?? 'tanlanmagan'}` : 'Musiqa o‘chirilgan'}
+            {draft.music.enabled ? fill(tr('edMusicOn'), { track: draft.music.trackId ?? tr('edMusicNotPicked') }) : tr('edMusicDisabled')}
           </button>
         </aside>
       </div>
 
-      {toast ? <div className="toast">{toast}</div> : null}
+      {toast ? (
+        <div className="toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      ) : null}
 
       <Modal
         open={showScene}
         onClose={() => setShowScene(false)}
-        title="3D ochilish"
-        eyebrow={draft.threeD === 'book' ? 'Kitob' : 'Konvert'}
+        title={tr('edSceneTitle')}
+        eyebrow={draft.threeD === 'book' ? tr('edSceneBook') : tr('edSceneEnvelope')}
         size="lg"
       >
         <div className="scene-modal">
-          <Suspense fallback={<div className="scene-modal__loading"><span className="spinner" /> 3D yuklanmoqda…</div>}>
+          <Suspense fallback={<div className="scene-modal__loading"><span className="spinner" /> {tr('edSceneLoading')}</div>}>
             {draft.threeD === 'book' ? (
               <BookScene invitation={draft} opened page={1} quality={getQualityProfile()} />
             ) : (
               <EnvelopeScene invitation={draft} opened quality={getQualityProfile()} />
             )}
           </Suspense>
-          <p className="field__hint">
-            Bu — mehmon ko&apos;radigan ochilish effekti. «Harakatni kamaytirish» yoqilgan
-            qurilmalarda taklifnoma to&apos;g&apos;ridan-to&apos;g&apos;ri ochiladi.
-          </p>
+          <p className="field__hint">{tr('edSceneHint')}</p>
+        </div>
+      </Modal>
+
+      <Modal
+        open={checkOpen}
+        onClose={() => setCheckOpen(false)}
+        title={tr('edCheckTitle')}
+        eyebrow={tr('edCheck')}
+        size="md"
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn btn--secondary"
+              onClick={() => setCheckOpen(false)}
+            >
+              {tr('setCancel')}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={handlePublish}
+              disabled={!isPublishable(draft)}
+            >
+              <Icon name="share" size={14} />
+              {tr('edPublish')}
+            </button>
+          </>
+        }
+      >
+        <div className="ws-check">
+          <p className="field__hint">{tr('edPublishReadyText')}</p>
+          <ul className="ws-check__list">
+            {[
+              {
+                ok: Boolean(draft.title.trim()),
+                label: tr('edTitleLabel'),
+                note: draft.title || tr('edCheckNoName'),
+              },
+              {
+                ok: Boolean(draft.content.eventTitle.trim() && draft.content.firstName.trim()),
+                label: tr('edCheckEventName'),
+                note: [draft.content.eventTitle, draft.content.firstName]
+                  .filter(Boolean)
+                  .join(' · '),
+              },
+              {
+                ok: Boolean(draft.content.dateISO && draft.content.timeText),
+                label: tr('edDateAndTime'),
+                note: `${formatLongDate(draft.content.dateISO, language)} · ${draft.content.timeText || tr('edNoTime')}`,
+              },
+              {
+                ok: Boolean(draft.content.venue.trim()),
+                label: tr('edCheckVenue'),
+                note: [draft.content.venue, draft.content.address].filter(Boolean).join(', '),
+              },
+              {
+                ok: Boolean(draft.content.message.trim()),
+                label: tr('edMessageLabel'),
+                note: fill(tr('edCheckChars'), { count: draft.content.message.length }),
+              },
+              {
+                ok: Boolean(draft.design.photos.cover || (draft.content.gallery ?? []).length > 0),
+                soft: true,
+                label: tr('edPhoto'),
+                note: draft.design.photos.cover
+                  ? tr('edCheckPhotoSet')
+                  : tr('edCheckPhotoDefault'),
+              },
+              {
+                ok: Boolean(draft.music.trackId),
+                soft: true,
+                label: tr('edTabMusic'),
+                note: draft.music.trackId ? tr('edCheckTrackSet') : tr('edCheckTrackNone'),
+              },
+            ].map((row) => (
+              <li
+                key={row.label}
+                className={`ws-check__row ${row.ok ? 'is-ok' : row.soft ? 'is-soft' : 'is-warn'}`}
+              >
+                <span className="ws-check__mark">
+                  <Icon name={row.ok ? 'check' : row.soft ? 'clock' : 'alert'} size={12} />
+                </span>
+                <div>
+                  <strong>{row.label}</strong>
+                  <span>{row.note}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {issueList.length > 0 ? (
+            <div className="ws-check__issues">
+              <span className="ws-check__issues-head">{tr('edIssuesHead')}</span>
+              {issueList.map((issue) => (
+                <div key={issue.key} className="ws-check__issue">
+                  <div className="ws-check__issue-text">
+                    <strong>{issue.label}</strong>
+                    <span>{issue.message}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() => goToIssue(issue.tab, issue.target)}
+                  >
+                    {tr('edCheckFix')}
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="ws-check__ok">
+              <Icon name="check" size={15} />
+              {tr('edPublishReady')}
+            </p>
+          )}
         </div>
       </Modal>
 
       <Modal
         open={publishOpen}
         onClose={() => setPublishOpen(false)}
-        title="Taklifnoma nashr etildi"
-        eyebrow="Ulashish"
+        title={tr('edPublishSuccessTitle')}
+        eyebrow={tr('edPublishSuccessEyebrow')}
         size="sm"
         footer={
           <>
             <button type="button" className="btn btn--secondary" onClick={() => setPublishOpen(false)}>
-              Yopish
+              {tr('edClose')}
             </button>
-            <a href={`/i/${draft.slug}`} target="_blank" rel="noreferrer" className="btn">
-              Havolani ochish
-            </a>
+            {publicUrl ? (
+              <a href={publicUrl} target="_blank" rel="noreferrer" className="btn">
+                {tr('edPublishOpenLink')}
+              </a>
+            ) : null}
           </>
         }
       >
         <div className="publish">
-          {qr ? <img src={qr} alt="Taklifnoma QR kodi" className="publish__qr" /> : null}
-          <p className="lede">Mehmonlar ushbu havola orqali taklifnomani ochadi:</p>
-          <input className="input" readOnly value={publicUrl} onFocus={(event) => event.currentTarget.select()} />
+          {publishCloud === 'saved' ? (
+            <div className="inline-notice" role="status">
+              <Icon name="check" size={15} />
+              <span>{tr('edPublishCloudSaved')}</span>
+            </div>
+          ) : null}
+          {cloudNotice}
+          {qr ? <img src={qr} alt={tr('edShareQrAlt')} className="publish__qr" /> : null}
+          <p className="lede">{tr('edPublishSuccessText')}</p>
+          <input
+            className="input"
+            aria-label={tr('edPublicLink')}
+            readOnly
+            value={publicUrl ?? ''}
+            onFocus={(event) => event.currentTarget.select()}
+          />
           <button
             type="button"
             className="btn btn--secondary btn--block"
-            onClick={() => {
-              void navigator.clipboard.writeText(publicUrl).then(() => flash('Havola nusxalandi.'));
-            }}
+            disabled={!shareReady}
+            onClick={copyPublicLink}
           >
             <Icon name="copy" size={14} />
-            Havolani nusxalash
+            {tr('edCopyLink')}
           </button>
-          <p className="field__hint">
-            Shaxsiy kuzatuv uchun har bir mehmonga alohida havola bering — «Mehmonlar» bo&apos;limi.
-          </p>
+          <div className="button-row">
+            {whatsappHref ? (
+              <a
+                className="btn btn--secondary btn--sm"
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                WhatsApp
+              </a>
+            ) : null}
+            {telegramHref ? (
+              <a
+                className="btn btn--secondary btn--sm"
+                href={telegramHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Telegram
+              </a>
+            ) : null}
+            {shareReady && qr ? (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => {
+                  try {
+                    downloadDataUrl(qr, `${draft.slug}-qr.png`);
+                    flash(tr('edShareQrPng'));
+                  } catch {
+                    flash(tr('edShareQrFailed'));
+                  }
+                }}
+              >
+                <Icon name="download" size={14} />
+                PNG
+              </button>
+            ) : null}
+            {shareReady ? (
+              <button type="button" className="btn btn--secondary btn--sm" onClick={downloadQrSvg}>
+                <Icon name="download" size={14} />
+                SVG
+              </button>
+            ) : null}
+          </div>
+          <p className="field__hint">{tr('edPublishGuestNote')}</p>
         </div>
       </Modal>
     </div>

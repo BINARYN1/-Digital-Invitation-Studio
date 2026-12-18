@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStudio } from '../state/StudioContext';
 import { Seo } from '../components/Seo';
@@ -12,12 +12,14 @@ import { TemplateCard } from '../components/TemplateCard';
 import { previewInvitation } from '../lib/invitation';
 import { getCategory, LAYOUTS } from '../lib/templates/catalog';
 import { artDirection, styleLine } from '../lib/templates/descriptor';
+import { previewOpening } from '../lib/templates/preview';
 import { styleOf } from '../lib/templates/styles';
 import { recordRecentTemplate } from '../lib/templates/recent';
 import { videoFamilyOf } from '../components/TemplateCard';
 import { musicEngine } from '../lib/music';
 import { getQualityProfile } from '../lib/quality';
 import type { Template } from '../lib/types';
+import { categoryDescription, categoryName, fill, useLanguage } from '../lib/i18n';
 
 // 3D is downloaded only when the visitor asks for the opener preview.
 const EnvelopeScene = lazy(() =>
@@ -30,6 +32,7 @@ const BookScene = lazy(() =>
 type View = 'card' | '3d' | 'experience';
 
 export function TemplateDetailPage() {
+  const { language, tr } = useLanguage();
   const { id } = useParams<{ id: string }>();
   const { templates, favorites, toggleFavorite, createInvitation } = useStudio();
   const navigate = useNavigate();
@@ -42,6 +45,7 @@ export function TemplateDetailPage() {
   const [musicOn, setMusicOn] = useState(false);
 
   const preview = useMemo(() => (template ? previewInvitation(template) : null), [template]);
+  const opening = useMemo(() => (template ? previewOpening(template) : null), [template]);
 
   useEffect(() => {
     setOpened(false);
@@ -58,6 +62,15 @@ export function TemplateDetailPage() {
     [],
   );
 
+  // If the engine stops on an error (blocked autoplay, bad file), the button must follow.
+  useEffect(
+    () =>
+      musicEngine.subscribe((state) => {
+        if (!state.playing && !state.loading && !state.buffering) setMusicOn(false);
+      }),
+    [],
+  );
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -71,18 +84,25 @@ export function TemplateDetailPage() {
   if (!template || !preview) {
     return (
       <div className="page page-head">
-        <Seo title="Shablon topilmadi — Taklifnoma Studio" />
-        <span className="eyebrow">Kutubxona</span>
-        <h1 className="display display--lg">Shablon topilmadi</h1>
-        <p className="lede">Bu shablon o&apos;chirilgan yoki havola noto&apos;g&apos;ri.</p>
-        <Link to="/shablonlar" className="btn" style={{ marginTop: 20 }}>
-          Kutubxonaga qaytish
-        </Link>
+        <Seo title={`${tr('tdNotFoundTitle')} — Taklifnoma Studio`} noindex />
+        <span className="eyebrow">{tr('tdNotFoundEyebrow')}</span>
+        <h1 className="display display--lg">{tr('tdNotFoundTitle')}</h1>
+        <p className="lede">{tr('tdNotFoundText')}</p>
+        <div className="notfound__actions" style={{ justifyContent: 'flex-start' }}>
+          <Link to="/shablonlar" className="btn">
+            {tr('tdBackLibrary')}
+          </Link>
+          <Link to="/" className="btn btn--secondary">
+            {tr('nfHome')}
+          </Link>
+        </div>
       </div>
     );
   }
 
   const category = getCategory(template.category);
+  const categoryTitle = categoryName(language, category.id, category.name);
+  const categoryText = categoryDescription(language, category.id, category.description);
   const is3D = template.threeD !== 'none';
   const isTv = usesVintageTvExperience(preview);
   const favorite = favorites.includes(template.id);
@@ -103,10 +123,13 @@ export function TemplateDetailPage() {
     )
     .slice(0, 3);
 
-  const use = (item: Template) => {
-    const invitation = createInvitation(item);
-    navigate(`/editor/${invitation.id}`);
-  };
+  const use = useCallback(
+    (item: Template) => {
+      const invitation = createInvitation(item);
+      navigate(`/editor/${invitation.id}`);
+    },
+    [createInvitation, navigate],
+  );
 
   const toggleMusic = () => {
     if (musicOn) {
@@ -125,31 +148,34 @@ export function TemplateDetailPage() {
     <div className={`td__stage td__stage--${device}${full ? ' is-full' : ''}`}>
       <div className="td__stage-bar">
         {isTv ? (
-          <span className="td__stage-label">Interaktiv kino — to‘liq tajriba</span>
+          <span className="td__stage-label">{tr('tdTvLabel')}</span>
         ) : (
         <div className="seg seg--sm">
           <button
             type="button"
             className={view === 'card' ? 'is-active' : ''}
+            aria-pressed={view === 'card'}
             onClick={() => setView('card')}
           >
-            Taklifnoma
+            {tr('tdTabInvitation')}
           </button>
           {is3D ? (
             <button
               type="button"
               className={view === '3d' ? 'is-active' : ''}
+              aria-pressed={view === '3d'}
               onClick={() => setView('3d')}
             >
-              3D ochilish
+              {tr('tdTab3d')}
             </button>
           ) : null}
           <button
             type="button"
             className={view === 'experience' ? 'is-active' : ''}
+            aria-pressed={view === 'experience'}
             onClick={() => setView('experience')}
           >
-            Tajriba
+            {tr('tdTabExperience')}
           </button>
         </div>
         )}
@@ -160,7 +186,8 @@ export function TemplateDetailPage() {
               type="button"
               className={`icon-btn${device === 'desktop' ? ' is-active' : ''}`}
               onClick={() => setDevice('desktop')}
-              aria-label="Kompyuter ko'rinishi"
+              aria-label={tr('tdViewDesktop')}
+              aria-pressed={device === 'desktop'}
             >
               <Icon name="laptop" size={15} />
             </button>
@@ -168,7 +195,8 @@ export function TemplateDetailPage() {
               type="button"
               className={`icon-btn${device === 'mobile' ? ' is-active' : ''}`}
               onClick={() => setDevice('mobile')}
-              aria-label="Telefon ko'rinishi"
+              aria-label={tr('tdViewMobile')}
+              aria-pressed={device === 'mobile'}
             >
               <Icon name="phone" size={15} />
             </button>
@@ -177,7 +205,8 @@ export function TemplateDetailPage() {
             type="button"
             className="icon-btn"
             onClick={() => setFull((value) => !value)}
-            aria-label={full ? 'To\'liq ekrandan chiqish' : "To'liq ekran"}
+            aria-label={full ? tr('tdFullscreenExit') : tr('tdFullscreen')}
+            aria-pressed={full}
           >
             <Icon name={full ? 'close' : 'expand'} size={16} />
           </button>
@@ -210,7 +239,7 @@ export function TemplateDetailPage() {
           </div>
         ) : view === '3d' ? (
           <div className="td__scene">
-            <Suspense fallback={<span className="small">3D yuklanmoqda…</span>}>
+            <Suspense fallback={<span className="small">{tr('tdLoading3d')}</span>}>
               {template.threeD === 'book' ? (
                 <BookScene
                   invitation={preview}
@@ -227,7 +256,7 @@ export function TemplateDetailPage() {
               className="btn btn--secondary btn--sm td__scene-btn"
               onClick={() => setOpened((value) => !value)}
             >
-              {opened ? 'Yopish' : template.threeD === 'book' ? 'Kitobni ochish' : 'Konvertni ochish'}
+              {opened ? tr('tdClose') : template.threeD === 'book' ? tr('tdOpenBook') : tr('tdOpenEnvelope')}
             </button>
           </div>
         ) : (
@@ -247,15 +276,15 @@ export function TemplateDetailPage() {
   return (
     <>
       <Seo
-        title={`${template.name} — ${category.name} shabloni`}
+        title={fill(tr('tdTplSeo'), { name: template.name, category: categoryTitle })}
         description={`${template.name}: ${styleLine(template)}. ${template.description}`}
       />
 
       <div className="page mk-head td__head">
-        <nav className="mk-head__crumbs" aria-label="Bo'limlar">
-          <Link to="/shablonlar">Shablonlar</Link>
+        <nav className="mk-head__crumbs" aria-label={tr('tplBreadcrumbs')}>
+          <Link to="/shablonlar">{tr('navTemplates')}</Link>
           <span aria-hidden="true">/</span>
-          <Link to={`/kategoriya/${category.id}`}>{category.name}</Link>
+          <Link to={`/kategoriya/${category.id}`}>{categoryTitle}</Link>
         </nav>
       </div>
 
@@ -263,37 +292,34 @@ export function TemplateDetailPage() {
         <div className="td__main">{previewBody}</div>
 
         <aside className="td__side">
-          <span className="td__cat">{category.name}</span>
+          <span className="td__cat">{categoryTitle}</span>
           <h1 className="display display--md">{template.name}</h1>
-          <p className="td__desc">{template.description}</p>
+          <p className="td__desc">{categoryText || template.description}</p>
 
           <dl className="td__facts">
             <div>
-              <dt>Uslub</dt>
+              <dt>{tr('tdFactStyle')}</dt>
               <dd>{artDirection(template)}</dd>
             </div>
             <div>
-              <dt>Dizayn uslubi</dt>
+              <dt>{tr('tdFactDesignStyle')}</dt>
               <dd>{styleOf(template).label}</dd>
             </div>
             <div>
-              <dt>Kompozitsiya</dt>
+              <dt>{tr('tdFactLayout')}</dt>
               <dd>{LAYOUTS.find((layout) => layout.id === template.layout)?.name}</dd>
             </div>
             <div>
-              <dt>Ochilish</dt>
+              <dt>{tr('tdFactOpening')}</dt>
               <dd>
-                {isTv
-                  ? 'Interaktiv televizor'
-                  : template.threeD === 'envelope'
-                  ? '3D konvert'
-                  : template.threeD === 'book'
-                    ? '3D kitob'
-                    : 'Oddiy ochilish'}
+                {isTv ? tr('tdInteractiveTv') : opening?.label}
+                {!isTv && opening ? (
+                  <span className="td__fact-note">{opening.note}</span>
+                ) : null}
               </dd>
             </div>
             <div>
-              <dt>Palitra</dt>
+              <dt>{tr('tdFactPalette')}</dt>
               <dd className="td__palette">
                 <span className="swatch" style={{ background: template.palette.paper }} />
                 <span className="swatch" style={{ background: template.palette.ink }} />
@@ -313,7 +339,7 @@ export function TemplateDetailPage() {
 
           <div className="td__actions">
             <button type="button" className="btn td__use" onClick={() => use(template)}>
-              Ushbu dizaynni tanlash
+              {tr('tdUseDesign')}
               <Icon name="arrow-right" size={15} />
             </button>
             <div className="td__actions-row">
@@ -323,7 +349,7 @@ export function TemplateDetailPage() {
                 onClick={() => toggleFavorite(template.id)}
               >
                 <Icon name="heart" size={14} />
-                {favorite ? 'Sevimlilarda' : 'Sevimlilarga'}
+                {favorite ? tr('tdInFavorites') : tr('tdAddFavorites')}
               </button>
               <button
                 type="button"
@@ -332,15 +358,12 @@ export function TemplateDetailPage() {
                 aria-pressed={musicOn}
               >
                 <Icon name="music" size={14} />
-                {musicOn ? 'Musiqa yoniq' : 'Musiqa'}
+                {musicOn ? tr('tdMusicOn') : tr('tdMusic')}
               </button>
             </div>
           </div>
 
-          <p className="td__hint">
-            Ko&apos;rinish namunaviy matn bilan. Tanlaganingizdan so&apos;ng barcha maydonlarni
-            o&apos;zingizga moslaysiz — bu bepul va brauzerda saqlanadi.
-          </p>
+          <p className="td__hint">{tr('tdHint')}</p>
         </aside>
       </div>
 
@@ -349,8 +372,8 @@ export function TemplateDetailPage() {
           <div className="page">
             <div className="section__head">
               <div>
-                <span className="eyebrow">Video oila {family}</span>
-                <h2 className="display display--md">Shu oiladagi variantlar</h2>
+                <span className="eyebrow">{fill(tr('tdFamilyEyebrow'), { family: family ?? '' })}</span>
+                <h2 className="display display--md">{tr('tdFamilyTitle')}</h2>
               </div>
             </div>
             <div className="tgrid tgrid--market">
@@ -367,11 +390,11 @@ export function TemplateDetailPage() {
           <div className="page">
             <div className="section__head">
               <div>
-                <span className="eyebrow">{category.name}</span>
-                <h2 className="display display--md">Shu turdagi boshqa shablonlar</h2>
+                <span className="eyebrow">{categoryTitle}</span>
+                <h2 className="display display--md">{tr('tdRelatedTitle')}</h2>
               </div>
               <Link to={`/kategoriya/${category.id}`} className="btn btn--ghost btn--sm">
-                Barchasi
+                {tr('tdAll')}
                 <Icon name="arrow-right" size={14} />
               </Link>
             </div>

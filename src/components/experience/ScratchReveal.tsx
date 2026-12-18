@@ -181,7 +181,7 @@ export function ScratchReveal({
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
               onPointerLeave={handlePointerUp}
-              aria-label={hint}
+              aria-hidden="true"
             />
           ) : null}
           {!revealed && progress > 0 ? (
@@ -191,11 +191,20 @@ export function ScratchReveal({
           ) : null}
         </div>
         {revealed ? (
-          <p className="xp-scratch__done">
+          <p className="xp-scratch__done" role="status">
             <Icon name="sparkles" size={14} /> Ochildi!
           </p>
         ) : (
-          <p className="xp-scratch__hint">{hint}</p>
+          <>
+            <p className="xp-scratch__hint">{hint}</p>
+            <button
+              type="button"
+              className="xp-btn xp-btn--ghost xp-scratch__reveal"
+              onClick={() => setRevealed(true)}
+            >
+              Sirni ochish
+            </button>
+          </>
         )}
       </div>
     </section>

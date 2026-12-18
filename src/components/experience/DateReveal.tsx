@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Icon } from '../Icon';
 import '../../styles/experience.css';
+import { formatMonth, useLanguage } from '../../lib/i18n';
 
 interface DateRevealProps {
   isoDate: string;
@@ -17,6 +18,7 @@ function parseIsoDate(iso: string): Date | null {
 }
 
 export function DateReveal({ isoDate, longDate, timeText, weekday, className }: DateRevealProps) {
+  const { language, tr } = useLanguage();
   const [reduced, setReduced] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
@@ -32,12 +34,12 @@ export function DateReveal({ isoDate, longDate, timeText, weekday, className }: 
   if (!date) return null;
 
   const day = date.getDate();
-  const monthName = date.toLocaleDateString('uz-UZ', { month: 'long' });
+  const monthName = formatMonth(date.getMonth(), language);
   const year = date.getFullYear();
 
   if (reduced) {
     return (
-      <section className={`xp-date-reveal${className ? ` ${className}` : ''}`} aria-label="Sana">
+      <section className={`xp-date-reveal${className ? ` ${className}` : ''}`} aria-label={tr('date')}>
         <div className="xp-datereveal__inner">
           <p className="xp-datereveal__big">
             <span>{day}</span>
@@ -54,9 +56,9 @@ export function DateReveal({ isoDate, longDate, timeText, weekday, className }: 
   }
 
   return (
-    <section className={`xp-date-reveal${className ? ` ${className}` : ''}`} aria-label="Sana">
+    <section className={`xp-date-reveal${className ? ` ${className}` : ''}`} aria-label={tr('date')}>
       <div className="xp-datereveal__inner">
-        <span className="xp-eyebrow">Sana</span>
+        <span className="xp-eyebrow">{tr('date')}</span>
         <button
           type="button"
           className={`xp-datereveal__stage${revealed ? ' is-revealed' : ''}`}
@@ -66,7 +68,7 @@ export function DateReveal({ isoDate, longDate, timeText, weekday, className }: 
         >
           <span className="xp-datereveal__clue" aria-hidden={revealed}>
             <Icon name="calendar" size={22} />
-            <span>Sanani ko‘rish uchun bosing</span>
+            <span>{tr('dateRevealHint')}</span>
           </span>
           <span className="xp-datereveal__face" aria-hidden={!revealed}>
             <span className="xp-datereveal__day">{day}</span>

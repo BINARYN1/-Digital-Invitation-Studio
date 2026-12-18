@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { Category, Template } from '../lib/types';
+import { categoryName, useLanguage } from '../lib/i18n';
 
 interface CategoryChipsProps {
   categories: Category[];
@@ -20,6 +21,7 @@ export function CategoryChips({
   onSelect,
   showCounts = true,
 }: CategoryChipsProps) {
+  const { language, tr } = useLanguage();
   const countFor = (id: string) =>
     id === 'all'
       ? templates.length
@@ -62,9 +64,11 @@ export function CategoryChips({
   };
 
   return (
-    <nav className="chips" aria-label="Kategoriyalar">
-      {chip('all', 'Barchasi')}
-      {categories.map((category) => chip(category.id, category.name))}
+    <nav className="chips" aria-label={tr('navCategories')}>
+      {chip('all', tr('commonAll'))}
+      {categories.map((category) =>
+        chip(category.id, categoryName(language, category.id, category.name)),
+      )}
     </nav>
   );
 }

@@ -4,36 +4,10 @@
    legacy rule: warm paper, bronze ink, hairline gold, deliberate motion.
    ========================================================================== */
 
-:root {
-  --paper: #fbf8f2;
-  --surface: #fffdf9;
-  --surface-2: #f5efe4;
-  --ink: #16130f;
-  --ink-2: #4c453b;
-  --muted: #8b8173;
-  --line: #e7e0d3;
-  --line-strong: #d3c8b5;
-  --accent: #825e3c;
-  --accent-soft: #f1e7d8;
-  --gold: #b3894a;
-  --gold-line: rgba(179, 137, 74, 0.35);
-  --green: #2f5d45;
-  --red: #a33a2c;
-
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-soft: cubic-bezier(0.33, 0.8, 0.2, 1);
-  --shadow-card: 0 1px 0 rgba(22, 19, 15, 0.03), 0 18px 38px -26px rgba(22, 19, 15, 0.35);
-  --shadow-lift: 0 2px 0 rgba(22, 19, 15, 0.04), 0 28px 56px -30px rgba(22, 19, 15, 0.42);
-}
+/* Palette tokens live in tokens.css. */
 
 body {
   background-color: var(--paper);
-  background-image: radial-gradient(
-    1200px 600px at 50% -10%,
-    rgba(179, 137, 74, 0.07),
-    transparent 70%
-  );
-  background-repeat: no-repeat;
 }
 
 ::selection {
@@ -135,9 +109,7 @@ body {
 /* ---------------- Navigation ---------------- */
 
 .nav {
-  background: rgba(251, 248, 242, 0.86);
-  backdrop-filter: blur(12px) saturate(120%);
-  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  background: var(--paper);
   border-bottom: 1px solid transparent;
   transition:
     height 0.4s var(--ease-out),
@@ -271,79 +243,13 @@ body {
 .scroll-progress > span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--gold), var(--accent));
+  background: var(--accent);
   transform: scaleX(0);
   transform-origin: left center;
   opacity: 0.85;
 }
 
-/* ---------------- Buttons ---------------- */
-
-.btn {
-  overflow: hidden;
-  isolation: isolate;
-  transition:
-    color 0.35s var(--ease-out),
-    border-color 0.35s var(--ease-out),
-    background 0.35s var(--ease-out),
-    transform 0.35s var(--ease-out);
-}
-
-.btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--accent);
-  transform: translateY(101%);
-  transition: transform 0.4s var(--ease-out);
-}
-
-.btn:hover::before {
-  transform: translateY(0);
-}
-
-.btn:hover {
-  color: #fffdf9;
-}
-
-.btn svg,
-.btn .icon {
-  transition: transform 0.35s var(--ease-out);
-}
-
-.btn:hover svg {
-  transform: translateX(3px);
-}
-
-.btn--ghost::before,
-.btn--secondary::before,
-.btn--outline-light::before {
-  background: var(--accent-soft);
-}
-
-.btn--secondary:hover,
-.btn--ghost:hover {
-  color: var(--ink);
-  border-color: var(--line-strong);
-  background: transparent;
-}
-
-.btn--light::before {
-  background: var(--gold);
-}
-
-.btn--light:hover {
-  color: #fff;
-}
-
-.btn--outline-light:hover {
-  color: var(--paper);
-}
-
-.btn--outline-light::before {
-  background: rgba(255, 255, 255, 0.12);
-}
+/* Buttons are defined once in design-system.css. */
 
 /* ---------------- Chips ---------------- */
 
@@ -374,7 +280,7 @@ body {
 
 .chip {
   scroll-snap-align: start;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   padding: 9px 16px;
   transition:
     background 0.3s var(--ease-out),
@@ -402,9 +308,7 @@ body {
 
 .mk-hero {
   padding: 64px 0 52px;
-  background:
-    radial-gradient(900px 420px at 82% 0%, rgba(179, 137, 74, 0.1), transparent 65%),
-    var(--surface);
+  background: var(--surface);
 }
 
 .mk-hero::before {
@@ -774,7 +678,6 @@ body {
 
 .tcard__flag {
   background: rgba(255, 253, 249, 0.92);
-  backdrop-filter: blur(4px);
   font-size: 8px;
   letter-spacing: 0.18em;
   padding: 5px 8px;
@@ -787,7 +690,6 @@ body {
 
 .tcard__fav {
   background: rgba(255, 253, 249, 0.92);
-  backdrop-filter: blur(4px);
   transition:
     color 0.3s ease,
     background 0.3s ease,
@@ -1061,9 +963,7 @@ body {
   position: relative;
   overflow: hidden;
   padding: clamp(60px, 8vw, 92px) 0;
-  background:
-    radial-gradient(800px 320px at 12% 0%, rgba(179, 137, 74, 0.22), transparent 70%),
-    var(--ink);
+  background: var(--ink);
 }
 
 .cta::before {
@@ -1160,7 +1060,7 @@ body {
 }
 
 .checkbox--chip {
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   padding: 8px 14px;
   transition: border-color 0.3s ease, background 0.3s ease;
 }
@@ -1170,26 +1070,6 @@ body {
   background: var(--surface);
 }
 
-.select {
-  border-radius: 999px;
-  padding: 8px 34px 8px 14px;
-  font-size: 12.5px;
-  background: var(--surface);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.select:hover {
-  border-color: var(--line-strong);
-}
-
-.select:focus {
-  box-shadow: 0 0 0 3px rgba(179, 137, 74, 0.14);
-}
-
-.select-wrap::after {
-  border-color: var(--ink-2);
-}
-
 .search {
   transition: border-color 0.3s ease;
 }
@@ -1197,9 +1077,7 @@ body {
 /* ---------------- Detail page ---------------- */
 
 .td__stage {
-  background:
-    radial-gradient(600px 300px at 50% 0%, rgba(179, 137, 74, 0.08), transparent 70%),
-    var(--surface-2);
+  background: var(--surface-2);
 }
 
 .td__frame {
