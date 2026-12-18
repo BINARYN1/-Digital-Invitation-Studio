@@ -1,17 +1,46 @@
-node_modules
-dist
-dist-ssr
+# Dependencies
+node_modules/
+pnpm-lock.yaml
+yarn.lock
+package-lock.json
+
+# Production build
+dist/
+dist-ssr/
 *.local
-.env
-.env.*
+
+# Environment variables (never commit these)
+.env*
 !.env.example
-.DS_Store
-.vscode/*
-!.vscode/extensions.json
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Compiler output
 *.tsbuildinfo
+*.profraw
+*.profdata
 
-# Local source backups
-backup/
+# Test / coverage
+coverage/
+*.8 Coverage.xml
+*.nyc-output/*
 
-# Never commit compiler output next to the sources.
-src/**/*.js
+# Binary assets and logs
+*.log
+*.orig
+*.env.local
+
+# Supabase
+supabase/.gitignore
+
+# Release
+*.tgz
+*.tgz.*
+
+# Git
+.git/
