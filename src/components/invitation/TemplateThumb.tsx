@@ -103,7 +103,7 @@ export const TemplateThumb = memo(function TemplateThumb({
         maxWidth={820}
         className="thumb__frame"
       >
-        <InvitationCanvas invitation={invitation} />
+        <InvitationCanvas key={`${template.id}:${template.layout}`} invitation={invitation} />
       </ScaledFrame>
     </div>
   );

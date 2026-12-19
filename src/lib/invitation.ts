@@ -157,6 +157,22 @@ export function defaultDesign(template: Template): InvitationDesign {
   };
 }
 
+/**
+ * Applies a template as a clean slate: the template's layout, palette, font,
+ * photos, sections, film, cinematic scene and custom controls all come from
+ * the new template. Content, guests, RSVPs and views stay untouched.
+ */
+export function applyTemplateToInvitation(invitation: Invitation, template: Template): Invitation {
+  return {
+    ...invitation,
+    templateId: template.id,
+    design: defaultDesign(template),
+    threeD: template.threeD,
+    music: { ...invitation.music, trackId: recommendedTrackFor(template.id) },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export function defaultMusic(templateId = '', enabled = true): MusicSelection {
   return { trackId: recommendedTrackFor(templateId), volume: 0.55, enabled };
 }

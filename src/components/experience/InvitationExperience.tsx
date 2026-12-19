@@ -27,6 +27,7 @@ import { resolveVideoDesign } from '../../lib/designs';
 import { previewVisual } from '../../lib/templates/preview';
 import { resolveBackdrop } from '../../lib/templates/background';
 import { familyOfTemplate } from '../../lib/templates/families';
+import { recipeForTemplateId } from '../../lib/templates/identity';
 import { FamilyMark } from './FamilyMark';
 import '../../styles/families.css';
 import '../../styles/luxury.css';
@@ -118,6 +119,7 @@ export function InvitationExperience({
   const viewerCloseRef = useRef<HTMLButtonElement>(null);
   const viewerReturnRef = useRef<HTMLElement | null>(null);
   const variant = experienceVariant(invitation);
+  const recipe = recipeForTemplateId(invitation.templateId, invitation.design.layout);
   // The seven film families share this page engine; the family number drives
   // the signature mark and the small structural accents of the collection.
   const family = familyOfTemplate(invitation.templateId);
@@ -531,11 +533,18 @@ export function InvitationExperience({
         `xp--border-${custom.border ?? 'template'}`,
         `xp--motion-${custom.motion ?? 'full'}`,
         `xp--photo-${custom.imagePosition ?? 'center'}`,
+        recipe ? `xp--v-${recipe.variant}` : '',
+        recipe ? `xp--tp-${recipe.typography}` : '',
+        recipe ? `xp--ph-${recipe.photoPlacement}` : '',
+        recipe ? `xp--orn-${recipe.ornament}` : '',
         family ? `xp--family-${family}` : '',
       ]
         .filter(Boolean)
         .join(' ')}
       data-font={design.font}
+      data-template={invitation.templateId}
+      data-component={recipe?.component ?? variant}
+      data-variant={recipe?.variant ?? 'a'}
       data-film={film.id}
       data-family={family || undefined}
       data-name-size={nameSize(content.firstName, content.secondName)}

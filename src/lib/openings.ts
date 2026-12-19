@@ -1,4 +1,5 @@
 import type { Invitation, OpeningKind } from './types';
+import { recipeForTemplateId } from './templates/identity';
 
 /**
  * Opening experiences.
@@ -36,6 +37,10 @@ const BY_PALETTE: Record<string, OpeningKind> = {
 export function resolveOpening(invitation: Invitation): OpeningKind {
   const chosen = invitation.design.custom?.opening;
   if (chosen && chosen !== 'auto') return chosen;
+  // The template recipe owns the opening: two templates with the same palette
+  // can open differently, and the catalogue preview matches the guest page.
+  const recipe = recipeForTemplateId(invitation.templateId);
+  if (recipe) return recipe.opening;
   const byPalette = BY_PALETTE[invitation.design.palette.id];
   if (byPalette) return byPalette;
   // A template that stores a real 3D mode keeps it.

@@ -369,6 +369,8 @@ export type InvitationStatus = 'draft' | 'published';
 export interface InvitationSnapshot {
   title: string;
   slug: string;
+  /** Template selected at publish time, so the public page keeps its identity. */
+  templateId?: string;
   content: InvitationContent;
   design: InvitationDesign;
   music: MusicSelection;

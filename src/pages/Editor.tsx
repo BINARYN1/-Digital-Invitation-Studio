@@ -35,6 +35,7 @@ import {
   isPublishable,
   validateInvitation,
   defaultDesign,
+  applyTemplateToInvitation,
 } from '../lib/invitation';
 import { googleCalendarUrl, downloadIcs } from '../lib/event-timeline';
 import { PALETTE_LIST, FONTS, getCategory, getTemplate } from '../lib/templates/catalog';
@@ -56,6 +57,7 @@ import {
 import { MediaLibrary } from '../components/editor/MediaLibrary';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { getErrorMessage, reportError, withRetry } from '../lib/errors';
+import { appendVersion, createSnapshot, nextPublishVersion } from '../lib/publish';
 import { migrateLegacyDataUrl } from '../lib/media';
 import { DesignControls } from '../components/editor/DesignControls';
 import { PersonalizationPanel } from '../components/editor/PersonalizationPanel';
@@ -489,7 +491,10 @@ export function EditorPage() {
     );
   }
 
-  const template = getTemplate(draft.templateId) ?? templates[0];
+  const template =
+    templates.find((item) => item.id === draft.templateId) ??
+    getTemplate(draft.templateId) ??
+    templates[0];
   const category = template ? getCategory(template.category) : getCategory('boshqa');
   const isVintageTv = isVintageTvId(draft.templateId);
   const selectedTrack = TRACKS.find((track) => track.id === draft.music.trackId) ?? null;
@@ -554,8 +559,22 @@ export function EditorPage() {
       return;
     }
     const publishedAt = new Date().toISOString();
+    const version = nextPublishVersion(draft, draft.slug);
+    const snapshot = createSnapshot(draft, draft.slug, version, publishedAt);
     setStatus(draft.id, 'published');
-    commit({ ...draft, status: 'published', publishedAt });
+    commit({
+      ...draft,
+      status: 'published',
+      publishedAt,
+      publishedSnapshot: snapshot,
+      revision: version,
+      versions: appendVersion(draft, {
+        version,
+        publishedAt,
+        title: draft.title,
+        slug: draft.slug,
+      }),
+    });
     setCheckOpen(false);
     setPublishOpen(true);
     setPublishCloudError(null);
@@ -1208,18 +1227,19 @@ export function EditorPage() {
                     className="select"
                     value={draft.templateId}
                     onChange={(event) => {
-                      const next = getTemplate(event.target.value);
+                      const next =
+                        templates.find((item) => item.id === event.target.value) ??
+                        getTemplate(event.target.value);
                       if (!next) return;
-                      update((invitation) => ({
-                        ...invitation,
-                        templateId: next.id,
-                        design: {
-                          ...invitation.design,
-                          layout: next.layout,
-                          palette: next.palette,
-                          font: next.font,
-                        },
-                      }));
+                      update((invitation) => {
+                        const applied = applyTemplateToInvitation(invitation, next);
+                        if (isVintageTvId(invitation.templateId) && !isVintageTvId(next.id) && applied.content.quiz) {
+                          const content = { ...applied.content };
+                          delete content.quiz;
+                          return { ...applied, content };
+                        }
+                        return applied;
+                      });
                       flash(`«${next.name}» shabloni qo'llandi.`);
                     }}
                   >
@@ -1367,8 +1387,11 @@ export function EditorPage() {
                 onReset={() =>
                   update((invitation) => ({
                     ...invitation,
-                    design: {
-                      ...defaultDesign(getTemplate(invitation.templateId) ?? templates[0]),
+                    design:                   {...defaultDesign(
+                        templates.find((item) => item.id === invitation.templateId) ??
+                          getTemplate(invitation.templateId) ??
+                          templates[0],
+                      ),
                       photos: invitation.design.photos,
                       sections: invitation.design.sections,
                       film: invitation.design.film,
@@ -1459,7 +1482,7 @@ export function EditorPage() {
                             design: {
                               ...invitation.design,
                               sections: reorderSections(
-                                sectionsOf(invitation.design),
+                                sectionsOf(invitation.design, invitation.templateId),
                                 from,
                                 section.id,
                               ),
@@ -1483,7 +1506,7 @@ export function EditorPage() {
                               design: {
                                 ...invitation.design,
                                 sections: toggleSection(
-                                  sectionsOf(invitation.design),
+                                  sectionsOf(invitation.design, invitation.templateId),
                                   section.id,
                                 ),
                               },
@@ -1507,7 +1530,7 @@ export function EditorPage() {
                               design: {
                                 ...invitation.design,
                                 sections: moveSection(
-                                  sectionsOf(invitation.design),
+                                  sectionsOf(invitation.design, invitation.templateId),
                                   section.id,
                                   -1,
                                 ),
@@ -1528,7 +1551,7 @@ export function EditorPage() {
                               design: {
                                 ...invitation.design,
                                 sections: moveSection(
-                                  sectionsOf(invitation.design),
+                                  sectionsOf(invitation.design, invitation.templateId),
                                   section.id,
                                   1,
                                 ),
@@ -2543,6 +2566,7 @@ export function EditorPage() {
                 className="editor__frame"
               >
                 <InvitationCanvas
+                  key={`${draft.id}:${draft.templateId}:${draft.design.layout}`}
                   invitation={draft}
                   qrSrc={qr ?? undefined}
                   onPick={handlePick}

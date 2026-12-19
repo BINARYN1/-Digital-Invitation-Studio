@@ -1,4 +1,5 @@
 import type { Invitation, LayoutId } from '../types';
+import { recipeForTemplateId } from './identity';
 
 /**
  * Background environments.
@@ -44,6 +45,12 @@ export interface BackdropPlan {
   /** Which of the four wash compositions the scene uses. */
   wash: number;
   texture: 'paper' | 'linen' | 'grain';
+  /** Recipe variant, so the same scene kind still composes differently. */
+  variant: string;
+  /** Background ornament pattern index (0..5). */
+  pattern: number;
+  /** Ornament family from the template recipe. */
+  motifFamily: string;
   /** Hairline border around the viewport. */
   frame: boolean;
   /** Host monogram, drawn as a large ghost letter in editorial scenes. */
@@ -106,9 +113,13 @@ export function resolveBackdrop(invitation: Invitation): BackdropPlan {
   const seed = hashSeed(`${invitation.templateId}|${layout}|${palette.id}`);
   const pick = (offset: number, slots: number) => (seed >>> offset) % slots;
 
+  const recipe = recipeForTemplateId(invitation.templateId, layout);
   return {
     kind: KIND_BY_LAYOUT[layout] ?? 'frame',
     seed,
+    variant: recipe?.variant ?? 'a',
+    pattern: recipe?.pattern ?? 0,
+    motifFamily: recipe?.ornament ?? 'flourish',
     tone: palette.dark ? 'dark' : 'light',
     mirror: pick(3, 2) === 1,
     rotate: pick(7, 9) - 4,

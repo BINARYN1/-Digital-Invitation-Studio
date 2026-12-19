@@ -35,6 +35,7 @@ import {
   newGuestToken,
 } from '../lib/invitation';
 import { CATEGORIES, TEMPLATES } from '../lib/templates/catalog';
+import { appendVersion, createSnapshot, nextPublishVersion } from '../lib/publish';
 import { uid, uniqueSlug } from '../lib/id';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
@@ -610,16 +611,31 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const setStatus = useCallback((id: string, status: 'draft' | 'published') => {
     setState((current) => ({
       ...current,
-      invitations: current.invitations.map((invitation) =>
-        invitation.id === id
-          ? {
-              ...invitation,
-              status,
-              publishedAt: status === 'published' ? new Date().toISOString() : null,
-              updatedAt: new Date().toISOString(),
-            }
-          : invitation,
-      ),
+      invitations: current.invitations.map((invitation) => {
+        if (invitation.id !== id) return invitation;
+        const updatedAt = new Date().toISOString();
+        if (status !== 'published') {
+          return { ...invitation, status, publishedAt: null, updatedAt };
+        }
+        // Publishing freezes the selected design (template, layout, palette,
+        // sections, custom controls) in a snapshot that the public page reads.
+        const version = nextPublishVersion(invitation, invitation.slug);
+        const snapshot = createSnapshot(invitation, invitation.slug, version, updatedAt);
+        return {
+          ...invitation,
+          status,
+          publishedAt: updatedAt,
+          publishedSnapshot: snapshot,
+          revision: version,
+          versions: appendVersion(invitation, {
+            version,
+            publishedAt: updatedAt,
+            title: invitation.title,
+            slug: invitation.slug,
+          }),
+          updatedAt,
+        };
+      }),
     }));
   }, []);
 

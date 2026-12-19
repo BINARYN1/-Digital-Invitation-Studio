@@ -43,6 +43,7 @@ export function normalizeSlugInput(input: string): string {
 function fingerprint(parts: {
   title: string;
   slug: string;
+  templateId: string;
   content: unknown;
   design: unknown;
   music: unknown;
@@ -51,6 +52,7 @@ function fingerprint(parts: {
   return JSON.stringify([
     parts.title,
     parts.slug,
+    parts.templateId,
     parts.content,
     parts.design,
     parts.music,
@@ -62,6 +64,7 @@ function currentFingerprint(invitation: Invitation, slug = invitation.slug): str
   return fingerprint({
     title: invitation.title,
     slug,
+    templateId: invitation.templateId,
     content: invitation.content,
     design: invitation.design,
     music: invitation.music,
@@ -73,6 +76,7 @@ function snapshotFingerprint(snapshot: InvitationSnapshot): string {
   return fingerprint({
     title: snapshot.title,
     slug: snapshot.slug,
+    templateId: snapshot.templateId ?? '',
     content: snapshot.content,
     design: snapshot.design,
     music: snapshot.music,
@@ -94,6 +98,7 @@ export function publicViewOf(invitation: Invitation): Invitation {
     ...invitation,
     title: snapshot.title,
     slug: snapshot.slug,
+    templateId: snapshot.templateId ?? invitation.templateId,
     content: snapshot.content,
     design: snapshot.design,
     music: snapshot.music,
@@ -116,6 +121,7 @@ export function createSnapshot(
   return {
     title: invitation.title,
     slug,
+    templateId: invitation.templateId,
     content: invitation.content,
     design: invitation.design,
     music: invitation.music,

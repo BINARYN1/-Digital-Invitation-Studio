@@ -24,6 +24,7 @@ import { visitorId } from '../lib/visitor';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { resolveOpening } from '../lib/openings';
 import { resolveTemplatePhoto } from '../lib/invitation';
+import { publicViewOf } from '../lib/publish';
 import { absoluteUrl, shareImage, SITE_NAME } from '../lib/site';
 import { detectLanguage, t } from '../lib/i18n';
 import { formatLongDate } from '../lib/format';
@@ -117,9 +118,10 @@ export function PublicInvitationPage() {
   }, [slug, online, localInvitation]);
 
   const loaded = localInvitation ?? remoteInvitation ?? undefined;
-  // A private draft is not a public page. It opens only with `?preview=1`,
-  // which the editor adds to its own preview links.
-  const invitation = loaded && (loaded.status === 'published' || preview) ? loaded : undefined;
+  // A published page reads the last published snapshot, never un-published
+  // draft edits. Drafts open only with `?preview=1` from the editor.
+  const liveView = loaded && !preview && loaded.status === 'published' ? publicViewOf(loaded) : loaded;
+  const invitation = liveView && (liveView.status === 'published' || preview) ? liveView : undefined;
 
   // Personal links resolve through the security-definer RPC, never by dumping
   // the guest table to the browser.
@@ -574,6 +576,7 @@ export function PublicInvitationPage() {
             fallback={<StaticCover invitation={invitation} motion={false} reason={t(detectLanguage(), 'publicStaticFallback')} />}
           >
             <InvitationExperience
+              key={`${invitation.templateId}:${invitation.design.layout}`}
               invitation={invitation}
               guest={guest}
               onRsvp={submitRsvp}

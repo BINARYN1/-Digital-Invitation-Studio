@@ -227,6 +227,7 @@ export function TemplateDetailPage() {
         ) : view === 'experience' ? (
           <div style={{ maxHeight: 720, overflowY: 'auto' }}>
             <InvitationExperience
+              key={`${template.id}:${preview.design.layout}`}
               embedded
               invitation={preview}
               onRsvp={async () => undefined}
@@ -266,7 +267,10 @@ export function TemplateDetailPage() {
             maxWidth={device === 'mobile' ? 380 : 560}
             className="td__frame"
           >
-            <InvitationCanvas invitation={preview} />
+            <InvitationCanvas
+              key={`${template.id}:${preview.design.layout}`}
+              invitation={preview}
+            />
           </ScaledFrame>
         )}
       </div>

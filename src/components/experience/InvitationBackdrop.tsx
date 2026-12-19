@@ -583,7 +583,16 @@ export function InvitationBackdrop({ plan }: { plan: BackdropPlan }) {
   } as CSSProperties;
 
   return (
-    <div className="xp-scene" data-scene={plan.kind} data-tone={plan.tone} style={style} aria-hidden="true">
+    <div
+      className="xp-scene"
+      data-scene={plan.kind}
+      data-tone={plan.tone}
+      data-variant={plan.variant}
+      data-pattern={plan.pattern}
+      data-motif={plan.motifFamily}
+      style={style}
+      aria-hidden="true"
+    >
       <div className="xp-scene__wash" data-wash={plan.wash} />
       <SceneArt plan={plan} tall={false} />
       <SceneArt plan={plan} tall />

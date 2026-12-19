@@ -1,0 +1,679 @@
+/* ==========================================================================
+   Template visual identity layers
+   --------------------------------------------------------------------------
+   Every registered template resolves to a layout component plus a recipe
+   (variant, typography, photo placement, ornament family, pattern, opening).
+   These rules turn each recipe axis into real composition changes, so two
+   templates never read as the same card with another colour or font.
+   ========================================================================== */
+
+.inv-layout {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.inv-layout > * {
+  width: 100%;
+  height: 100%;
+}
+
+.inv-unsupported {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px;
+  text-align: center;
+  background: var(--inv-paper);
+  color: var(--inv-ink);
+}
+
+/* ---- Background pattern layer ------------------------------------------- */
+
+.inv-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.07;
+  background-repeat: repeat;
+  background-size: 32px 32px;
+}
+
+.inv-pattern--1 {
+  opacity: 0.06;
+  background-size: 24px 24px;
+}
+
+.inv-pattern--2 {
+  opacity: 0.08;
+  background-size: 40px 40px;
+}
+
+.inv-pattern--3 {
+  opacity: 0.08;
+  background-size: 36px 24px;
+}
+
+.inv-pattern--4 {
+  opacity: 0.06;
+  background-size: 18px 18px;
+}
+
+.inv-pattern--5 {
+  opacity: 0.09;
+  background-size: 44px 44px;
+}
+
+/* ---- Ornament family layer ---------------------------------------------- */
+
+.inv-ornament-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  color: var(--inv-accent);
+  opacity: 0.5;
+}
+
+.inv-ornament-glyph {
+  width: 210px;
+  height: 126px;
+  display: block;
+}
+
+.inv-ornament-layer--top .inv-ornament-glyph {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.inv-ornament-layer--bottom .inv-ornament-glyph {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.inv-ornament-layer--corners .inv-ornament-glyph {
+  position: absolute;
+  width: 128px;
+  height: 77px;
+}
+
+.inv-ornament-layer--corners .inv-ornament-glyph[data-copy='0'] {
+  top: 12px;
+  left: 12px;
+}
+
+.inv-ornament-layer--corners .inv-ornament-glyph[data-copy='1'] {
+  top: 12px;
+  right: 12px;
+  transform: scaleX(-1);
+}
+
+.inv-ornament-layer--corners .inv-ornament-glyph[data-copy='2'] {
+  bottom: 12px;
+  left: 12px;
+  transform: scaleY(-1);
+}
+
+.inv-ornament-layer--corners .inv-ornament-glyph[data-copy='3'] {
+  bottom: 12px;
+  right: 12px;
+  transform: scale(-1);
+}
+
+.inv-ornament-layer--side .inv-ornament-glyph {
+  position: absolute;
+  right: -42px;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  width: 190px;
+  height: 114px;
+}
+
+.inv-ornament-layer--frame .inv-ornament-glyph {
+  position: absolute;
+  left: 50%;
+  width: 240px;
+  height: 110px;
+  transform: translateX(-50%);
+}
+
+.inv-ornament-layer--frame .inv-ornament-glyph[data-copy='0'] {
+  top: 6px;
+}
+
+.inv-ornament-layer--frame .inv-ornament-glyph[data-copy='1'] {
+  bottom: 6px;
+  transform: translateX(-50%) scaleY(-1);
+}
+
+.inv-ornament-layer--watermark {
+  opacity: 0.12;
+}
+
+.inv-ornament-layer--watermark .inv-ornament-glyph {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 420px;
+  height: 252px;
+}
+
+/* ---- Typography treatments ---------------------------------------------- */
+
+.inv--tp-inline .inv-names {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.14em;
+}
+
+.inv--tp-inline .inv-amp {
+  font-size: 0.62em;
+}
+
+.inv--tp-italic .inv-name,
+.inv--tp-italic .inv-grid__name,
+.inv--tp-italic .inv-minimal__name,
+.inv--tp-italic .inv-mosaic__name,
+.inv--tp-italic .inv-spine__name,
+.inv--tp-italic .inv-index__name {
+  font-style: italic;
+}
+
+.inv--tp-caps .inv-names {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  zoom: 0.68;
+}
+
+.inv--tp-caps .inv-name {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.inv--tp-caps .inv-amp {
+  font-style: normal;
+}
+
+.inv--tp-oversized .inv-names {
+  zoom: 1.15;
+}
+
+.inv--tp-oversized .inv-name {
+  line-height: 0.9;
+}
+
+.inv--tp-editorial .inv-names {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.inv--tp-editorial .inv-name {
+  font-weight: 500;
+}
+
+/* ---- Photo placement ---------------------------------------------------- */
+
+.inv-cameo {
+  position: absolute;
+  z-index: 4;
+  margin: 0;
+  overflow: hidden;
+  background: var(--inv-surface);
+  border: 1px solid var(--inv-line);
+  box-shadow: 0 16px 38px rgba(20, 16, 12, 0.16);
+}
+
+.inv-cameo__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.inv-cameo--inset {
+  top: 46px;
+  right: 42px;
+  width: 154px;
+  height: 182px;
+  padding: 8px;
+}
+
+.inv-cameo--circle {
+  top: 46px;
+  right: 42px;
+  width: 158px;
+  height: 158px;
+  border-radius: 50%;
+}
+
+.inv-cameo--full {
+  top: 40px;
+  right: 0;
+  width: 230px;
+  height: 300px;
+  padding: 0;
+  border-width: 0 0 0 1px;
+}
+
+.inv--ph-circle .inv-arch__photo {
+  width: 300px !important;
+  height: 300px !important;
+  border-radius: 50% !important;
+  overflow: hidden;
+  margin: 12px auto 20px !important;
+}
+
+.inv--ph-circle .inv-split__media {
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 100px 0 100px 36px;
+  height: calc(100% - 200px) !important;
+}
+
+.inv--ph-circle .inv-overlay__media {
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 26px auto 0;
+  width: calc(100% - 70px);
+  height: 430px !important;
+}
+
+.inv--ph-circle .inv-ribbon__photo {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.inv--ph-circle .inv-grid__photo,
+.inv--ph-circle .inv-mosaic__grid {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.inv--ph-circle .inv-mosaic__a,
+.inv--ph-circle .inv-mosaic__b,
+.inv--ph-circle .inv-mosaic__c {
+  border-radius: 50%;
+}
+
+.inv--ph-inset .inv-arch__img,
+.inv--ph-inset .inv-split__img,
+.inv--ph-inset .inv-overlay__img,
+.inv--ph-inset .inv-grid__img,
+.inv--ph-inset .inv-ribbon__img,
+.inv--ph-inset .inv-mosaic__a,
+.inv--ph-inset .inv-mosaic__b,
+.inv--ph-inset .inv-mosaic__c {
+  padding: 9px;
+  background: var(--inv-surface);
+  border: 1px solid var(--inv-line);
+  box-shadow: 0 14px 34px rgba(20, 16, 12, 0.14);
+  box-sizing: border-box;
+}
+
+.inv--ph-full .inv-arch__photo {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.inv--ph-full .inv-split {
+  grid-template-columns: 0.58fr 0.42fr;
+}
+
+.inv--ph-full .inv-ribbon__photo {
+  width: 100%;
+  margin: 0;
+}
+
+.inv--ph-full .inv-grid__photo {
+  width: 100%;
+  margin: 0;
+}
+
+.inv--ph-none .inv-arch__photo,
+.inv--ph-none .inv-split__media,
+.inv--ph-none .inv-overlay__media,
+.inv--ph-none .inv-grid__photo,
+.inv--ph-none .inv-ribbon__photo,
+.inv--ph-none .inv-cameo {
+  display: none;
+}
+
+.inv--ph-none .inv-mosaic__grid img {
+  display: none;
+}
+
+.inv--ph-none .inv-mosaic__grid {
+  background: var(--inv-surface);
+}
+
+/* Photo-free recipes must reflow, not leave the removed photo's hole behind. */
+.inv.inv--ph-none.inv--floral-arch .inv-arch {
+  justify-content: center;
+  gap: 20px;
+  padding: 78px 84px 64px;
+}
+
+.inv.inv--ph-none.inv--floral-arch .inv-arch__rings {
+  margin-top: 12px;
+}
+
+.inv.inv--ph-none.inv--floral-arch .inv-name {
+  font-size: 76px;
+}
+
+.inv.inv--ph-none.inv--floral-arch .inv-message {
+  font-size: 15.5px;
+  max-width: 26em;
+}
+
+.inv.inv--ph-none.inv--floral-arch .inv-arch__foot {
+  margin-top: 18px;
+}
+
+.inv.inv--ph-none.inv--editorial-split .inv-split {
+  grid-template-columns: 1fr;
+  direction: ltr;
+}
+
+.inv.inv--ph-none.inv--editorial-split .inv-split__body {
+  padding: 92px 76px 64px;
+  gap: 30px;
+  justify-content: center;
+}
+
+.inv.inv--ph-none.inv--editorial-split .inv-split .inv-name {
+  font-size: 80px;
+}
+
+.inv.inv--ph-none.inv--editorial-split .inv-split .inv-message {
+  font-size: 16.5px;
+  max-width: 34em;
+}
+
+.inv.inv--ph-none.inv--photo-overlay .inv-overlay {
+  flex-direction: column !important;
+  display: flex;
+}
+
+.inv.inv--ph-none.inv--photo-overlay .inv-overlay__panel {
+  margin-top: 0;
+  padding: 96px 64px 52px;
+  justify-content: center;
+  text-align: center;
+}
+
+.inv.inv--ph-none.inv--photo-overlay .inv-overlay__meta {
+  margin-top: 42px;
+}
+
+.inv.inv--ph-none.inv--photo-overlay .inv-name {
+  font-size: 74px;
+}
+
+
+.inv.inv--ph-none.inv--mosaic-collage .inv-mosaic {
+  grid-template-rows: auto auto;
+  align-content: center;
+}
+
+.inv.inv--ph-none.inv--mosaic-collage .inv-mosaic__grid {
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+  padding: 16px 0 0;
+  background: transparent;
+  border-radius: 0 !important;
+  direction: ltr !important;
+}
+
+.inv.inv--ph-none.inv--mosaic-collage .inv-mosaic__names {
+  position: static;
+  width: 100%;
+  padding: 20px 22px;
+  border: 0;
+  border-top: 1px solid var(--inv-line);
+  border-bottom: 1px solid var(--inv-line);
+  background: transparent;
+}
+
+.inv.inv--ph-none.inv--mosaic-collage .inv-mosaic__name {
+  font-size: 44px;
+}
+
+.inv.inv--ph-none.inv--mosaic-collage .inv-mosaic__body {
+  justify-content: flex-start;
+  gap: 22px;
+  padding-top: 28px;
+}
+
+.inv.inv--ph-none.inv--mosaic-collage .inv-mosaic .inv-message {
+  font-size: 15px;
+}
+
+.inv.inv--ph-none.inv--grid-poster .inv-grid {
+  justify-content: space-between;
+}
+
+.inv.inv--ph-none.inv--grid-poster .inv-grid__name {
+  font-size: 118px;
+}
+
+.inv.inv--ph-none.inv--grid-poster .inv-grid__message {
+  font-size: 16px;
+  max-width: 34em;
+  line-height: 1.8;
+}
+
+.inv.inv--ph-none.inv--grid-poster .inv-grid__cells {
+  margin-top: 0;
+  padding-top: 22px;
+}
+
+.inv.inv--ph-none.inv--ribbon .inv-ribbon {
+  padding-top: 86px;
+}
+
+.inv.inv--ph-none.inv--ribbon .inv-ribbon__band {
+  top: 44%;
+}
+
+.inv.inv--ph-none.inv--ribbon .inv-ribbon__content {
+  margin-top: 0;
+  gap: 24px;
+}
+
+.inv.inv--ph-none.inv--ribbon .inv-name {
+  font-size: 78px;
+}
+
+/* ---- Structural composition variants ------------------------------------ */
+
+/* b — banded gallery: inset page with solid top and bottom bands. */
+.inv--variant-b .inv-layout {
+  inset: 20px;
+  border-top: 10px solid var(--inv-accent);
+  border-bottom: 10px solid var(--inv-accent);
+  box-shadow: 0 0 0 1px var(--inv-line);
+}
+
+.inv--variant-b .inv-split {
+  direction: rtl;
+}
+
+.inv--variant-b .inv-split > * {
+  direction: ltr;
+}
+
+.inv--variant-b .inv-eyebrow {
+  letter-spacing: 0.36em;
+}
+
+/* c — rail composition: solid side rail and a tighter reading column. */
+.inv--variant-c .inv-layout {
+  border-left: 26px solid var(--inv-accent);
+  box-shadow: inset 0 0 0 1px var(--inv-line);
+}
+
+.inv--variant-c .inv-mosaic__grid {
+  grid-template-columns: 0.82fr 1.18fr;
+}
+
+.inv--variant-c .inv-ribbon__content {
+  padding-left: 44px;
+}
+
+.inv--variant-c .inv-overlay {
+  flex-direction: row !important;
+}
+
+.inv--variant-c .inv-overlay__media {
+  width: 46%;
+  height: 100% !important;
+}
+
+/* d — floating inset card with a double rule and soft shadow. */
+.inv--variant-d .inv-layout {
+  inset: 34px;
+  box-shadow:
+    0 0 0 1px var(--inv-line),
+    0 0 0 6px var(--inv-paper),
+    0 0 0 7px var(--inv-accent),
+    0 26px 60px rgba(20, 16, 12, 0.16);
+}
+
+.inv--variant-d .inv-letter__inner,
+.inv--variant-d .inv-frame__inner,
+.inv--variant-d .inv-card__inner {
+  border-color: transparent !important;
+}
+
+/* e — reversed/offset composition: opposite rail and flipped media rows. */
+.inv--variant-e .inv-layout {
+  border-right: 12px solid var(--inv-accent);
+  box-shadow: inset 0 10px 0 0 var(--inv-paper);
+}
+
+.inv--variant-e .inv-split {
+  direction: rtl;
+}
+
+.inv--variant-e .inv-split > * {
+  direction: ltr;
+}
+
+.inv--variant-e .inv-mosaic__grid {
+  direction: rtl;
+}
+
+.inv--variant-e .inv-mosaic__grid > * {
+  direction: ltr;
+}
+
+.inv--variant-e .inv-ribbon {
+  transform: scaleX(-1);
+}
+
+.inv--variant-e .inv-ribbon > * {
+  transform: scaleX(-1);
+}
+
+.inv--variant-e .inv-overlay {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+/* f — arched silhouette: the whole page sits under a soft arch. */
+.inv--variant-f .inv-layout {
+  inset: 26px 26px 18px;
+  border-radius: 240px 240px 0 0;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--inv-line),
+    0 0 0 7px var(--inv-paper),
+    0 0 0 8px var(--inv-accent),
+    0 24px 54px rgba(20, 16, 12, 0.14);
+}
+
+.inv--variant-f .inv-arch__photo {
+  border-radius: 180px 180px 0 0;
+  overflow: hidden;
+}
+
+/* ---- Guest experience recipe variations --------------------------------- */
+
+.xp--v-b .xp-letter,
+.xp--v-b .xp-date,
+.xp--v-b .xp-program,
+.xp--v-b .xp-place,
+.xp--v-b .xp-gift,
+.xp--v-b .xp-rsvp-section {
+  border-left: 2px solid var(--xp-accent);
+}
+
+.xp--v-c .xp-bar {
+  background: var(--xp-accent);
+  color: var(--xp-paper);
+  border-bottom-color: transparent;
+}
+
+.xp--v-c .xp-bar a,
+.xp--v-c .xp-bar span,
+.xp--v-c .xp-bar button {
+  color: inherit;
+}
+
+.xp--v-d main > section {
+  max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.xp--v-e .xp-bar {
+  border-top: 3px double var(--xp-accent);
+}
+
+.xp--v-f .xp main > section:first-of-type {
+  padding-top: 110px;
+}
+
+.xp--tp-caps .xp-eyebrow {
+  letter-spacing: 0.34em;
+}
+
+.xp--tp-italic .xp-letter__names,
+.xp--tp-italic .xp-letter h2 {
+  font-style: italic;
+}
+
+.xp--tp-oversized .xp-letter__names {
+  letter-spacing: -0.03em;
+}
+
+.xp--tp-editorial .xp-letter {
+  text-align: left;
+}
+
+.xp--orn-botanical .xp-scene {
+  opacity: 0.96;
+}
+
+.xp--orn-celestial .xp-scene {
+  opacity: 0.9;
+}
+
+.xp--ph-none .xp-gallery,
+.xp--ph-none .xp-place__photo {
+  display: none;
+}

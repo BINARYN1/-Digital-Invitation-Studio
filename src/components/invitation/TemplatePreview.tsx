@@ -3,12 +3,14 @@ import type { CSSProperties } from 'react';
 import type { Template } from '../../lib/types';
 import { previewInvitation } from '../../lib/invitation';
 import { familyOfTemplate } from '../../lib/templates/families';
+import { recipeForTemplateId } from '../../lib/templates/identity';
 import { getCategory, FONTS } from '../../lib/templates/catalog';
 import { openingMeta, previewVisual } from '../../lib/templates/preview';
 import { styleLine } from '../../lib/templates/descriptor';
 import { nameSize } from '../../lib/typography';
 import { formatDateDots } from '../../lib/format';
 import { InvitationCanvas } from './InvitationCanvas';
+import { RecipeOrnament } from './RecipeLayer';
 import { Icon } from '../Icon';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { AppError, reportError } from '../../lib/errors';
@@ -66,6 +68,7 @@ export const TemplatePreview = memo(function TemplatePreview({
 }: TemplatePreviewProps) {
   const invitation = useMemo(() => previewInvitation(template), [template]);
   const family = familyOfTemplate(template.id);
+  const recipe = useMemo(() => recipeForTemplateId(template.id, template.layout), [template.id, template.layout]);
   const opening = useMemo(() => openingMeta(invitation), [invitation]);
   const visual = useMemo(() => previewVisual(invitation), [invitation]);
   const category = getCategory(template.category);
@@ -132,18 +135,24 @@ export const TemplatePreview = memo(function TemplatePreview({
     </span>
   );
 
-  if (family) {
+  if (family && recipe) {
     const align = LEFT_ALIGNED.has(template.layout) ? 'left' : 'center';
     const posterSrc = posterStage === 'fallback' ? visual.fallbackPoster : visual.poster;
     const posterLoading = posterStage === 'loading' || posterStage === 'fallback';
     return (
       <div
-        className={`tprev tprev--film tprev--${align}${palette.dark ? ' is-dark' : ''} ${className}`}
+        className={`tprev tprev--film tprev--${align} tprev--film-v-${recipe.variant} tprev--film-tp-${recipe.typography} tprev--film-ph-${recipe.photoPlacement} tprev--film-orn-${recipe.ornament}${palette.dark ? ' is-dark' : ''} ${className}`}
         style={style}
         aria-hidden="true"
         data-layout={template.layout}
         data-opening={opening.kind}
         data-family={family}
+        data-template={template.id}
+        data-component={recipe.component}
+        data-variant={recipe.variant}
+        data-type={recipe.typography}
+        data-photo={recipe.photoPlacement}
+        data-ornament={recipe.ornament}
       >
         {posterStage === 'error' ? (
           <PreviewFallback template={template} />
@@ -182,6 +191,7 @@ export const TemplatePreview = memo(function TemplatePreview({
         {posterStage !== 'error' ? (
           <>
             <span className="tprev__veil" />
+            <RecipeOrnament recipe={recipe} visible />
             <div className="tprev__cover">
               <span className="tprev__kicker">{category.name}</span>
               <span
@@ -223,14 +233,18 @@ export const TemplatePreview = memo(function TemplatePreview({
         </span>
       ) : null}
       {showPage ? (
-        <div className={`tprev__page${ready ? ' is-ready' : ''}`} style={{ transform: `scale(${scale})` }}>
+        <div
+          key={`${template.id}:${template.layout}`}
+          className={`tprev__page${ready ? ' is-ready' : ''}`}
+          style={{ transform: `scale(${scale})` }}
+        >
           <ErrorBoundary
             key={template.id}
             variant="compact"
             context={`template-preview:${template.id}`}
             fallback={<PreviewFallback template={template} />}
           >
-            <InvitationCanvas invitation={invitation} />
+            <InvitationCanvas key={`${template.id}:${template.layout}`} invitation={invitation} />
           </ErrorBoundary>
         </div>
       ) : null}

@@ -1,4 +1,5 @@
 import type { Invitation, InvitationDesign, LayoutId, SectionConfig, SectionId } from '../types';
+import { recipeForTemplateId } from './identity';
 
 /**
  * Template blueprint — the page recipe of a template, kept out of the React
@@ -97,13 +98,30 @@ export function sectionMeta(id: SectionId): SectionMeta {
   return SECTION_LIBRARY.find((section) => section.id === id) ?? SECTION_LIBRARY[0];
 }
 
-function orderFor(layout: LayoutId): SectionId[] {
-  const order = LAYOUT_SECTIONS[layout] ?? FALLBACK_ORDER;
-  if (order.includes('film')) return order;
-  // Optional blocks the template predates sit before RSVP, not after it.
-  const rsvp = order.indexOf('rsvp');
-  if (rsvp < 0) return [...order, 'film'];
-  return [...order.slice(0, rsvp), 'film', ...order.slice(rsvp)];
+function orderFor(layout: LayoutId, templateId?: string): SectionId[] {
+  let order = LAYOUT_SECTIONS[layout] ?? FALLBACK_ORDER;
+  if (!order.includes('film')) {
+    // Optional blocks the template predates sit before RSVP, not after it.
+    const rsvpIndex = order.indexOf('rsvp');
+    order = rsvpIndex < 0
+      ? [...order, 'film']
+      : [...order.slice(0, rsvpIndex), 'film', ...order.slice(rsvpIndex)];
+  }
+  // Each template has its own reading order: the recipe rotates the movable
+  // content blocks while film and RSVP keep their fixed end slots.
+  const shift = templateId ? recipeForTemplateId(templateId, layout)?.orderShift ?? 0 : 0;
+  if (shift > 0) {
+    const movable = order.filter((id) => id !== 'rsvp' && id !== 'film');
+    if (movable.length > 1) {
+      const offset = shift % movable.length;
+      const rotated = [...movable.slice(offset), ...movable.slice(0, offset)];
+      let cursor = 0;
+      order = order.map((id) =>
+        id === 'rsvp' || id === 'film' ? id : rotated[cursor++],
+      );
+    }
+  }
+  return order;
 }
 
 /**
@@ -114,8 +132,9 @@ function orderFor(layout: LayoutId): SectionId[] {
 export function normalizeSections(
   layout: LayoutId,
   stored?: SectionConfig[] | null,
+  templateId?: string,
 ): SectionConfig[] {
-  const order = orderFor(layout);
+  const order = orderFor(layout, templateId);
   const valid = (stored ?? []).filter((entry) =>
     SECTION_LIBRARY.some((section) => section.id === entry.id),
   );
@@ -136,8 +155,8 @@ export function normalizeSections(
   return merged;
 }
 
-export function sectionsOf(design: InvitationDesign): SectionConfig[] {
-  return normalizeSections(design.layout, design.sections);
+export function sectionsOf(design: InvitationDesign, templateId?: string): SectionConfig[] {
+  return normalizeSections(design.layout, design.sections, templateId);
 }
 
 export interface PlannedSection extends SectionMeta {
@@ -146,7 +165,7 @@ export interface PlannedSection extends SectionMeta {
 
 /** The guest page plan: metadata + host's choice, in the template's order. */
 export function sectionPlan(invitation: Invitation): PlannedSection[] {
-  return sectionsOf(invitation.design).map((entry) => ({
+  return sectionsOf(invitation.design, invitation.templateId).map((entry) => ({
     ...sectionMeta(entry.id),
     enabled: entry.enabled,
   }));
