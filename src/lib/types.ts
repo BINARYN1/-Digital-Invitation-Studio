@@ -57,7 +57,8 @@ export type DesignStyleId =
   | 'classical'
   | 'architectural'
   | 'romantic'
-  | 'cultural';
+  | 'cultural'
+  | 'dark-romance';
 
 export interface Palette {
   id: string;

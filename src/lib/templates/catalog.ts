@@ -312,6 +312,94 @@ export const PALETTES: Record<string, Palette> = {
     surface: '#FFFFFF',
     dark: false,
   },
+  burgundyRomance: {
+    id: 'burgundyRomance',
+    name: 'Burgund vino',
+    paper: '#260C14',
+    ink: '#F4E7DB',
+    muted: '#C2A090',
+    line: '#4A1E2A',
+    accent: '#C9A46A',
+    surface: '#34121D',
+    dark: true,
+  },
+  midnightGarden: {
+    id: 'midnightGarden',
+    name: "Tungi bog'",
+    paper: '#0B1A1C',
+    ink: '#EAF0E7',
+    muted: '#9FB2A6',
+    line: '#1E3534',
+    accent: '#B9C7A8',
+    surface: '#112424',
+    dark: true,
+  },
+  blackTie: {
+    id: 'blackTie',
+    name: 'Black Tie',
+    paper: '#0A0A0C',
+    ink: '#F3EEE4',
+    muted: '#B3AB9D',
+    line: '#2A2825',
+    accent: '#D2BD96',
+    surface: '#141416',
+    dark: true,
+  },
+  darkBotanical: {
+    id: 'darkBotanical',
+    name: "Qorong'i botanika",
+    paper: '#0C1B14',
+    ink: '#ECE6D6',
+    muted: '#A3AC94',
+    line: '#203528',
+    accent: '#BCA57A',
+    surface: '#13261C',
+    dark: true,
+  },
+  velvetRomance: {
+    id: 'velvetRomance',
+    name: 'Baxmal',
+    paper: '#1E0C16',
+    ink: '#F4E3E2',
+    muted: '#BFA0A6',
+    line: '#3E1D2B',
+    accent: '#D0A094',
+    surface: '#2A121F',
+    dark: true,
+  },
+  royalEmerald: {
+    id: 'royalEmerald',
+    name: 'Qirol zumrad',
+    paper: '#06211A',
+    ink: '#F2EBD9',
+    muted: '#A9B8A4',
+    line: '#143C2F',
+    accent: '#D6B46C',
+    surface: '#0B2C22',
+    dark: true,
+  },
+  gothicEditorial: {
+    id: 'gothicEditorial',
+    name: 'Gotika',
+    paper: '#0E0E10',
+    ink: '#EDE8E1',
+    muted: '#9F9A94',
+    line: '#262528',
+    accent: '#B9B2A6',
+    surface: '#161518',
+    dark: true,
+  },
+  midnightCelestial: {
+    id: 'midnightCelestial',
+    name: 'Yulduzli tun',
+    paper: '#081128',
+    ink: '#E8EBF5',
+    muted: '#9AA4C4',
+    line: '#1B2850',
+    accent: '#CDB780',
+    surface: '#0D1A3A',
+    dark: true,
+  },
 };
 
 export const PALETTE_LIST: Palette[] = Object.values(PALETTES);
@@ -2555,6 +2643,135 @@ allSeeds.push({
   featured: true,
 });
 
+/**
+ * Dark Romance — the premium dark wedding collection. Eight named styles,
+ * each with a hand-built composition (`components/invitation/darkRomance.tsx`)
+ * and its own deep palette: burgundy, midnight navy-green, onyx black, forest
+ * green, velvet plum, royal emerald, charcoal gothic and starry navy.
+ */
+const darkRomanceSeeds: TemplateSeed[] = [
+  {
+    id: 'dark-romance-burgundy',
+    name: 'Burgundy Romance',
+    category: 'nikoh',
+    layout: 'editorial-split',
+    palette: 'burgundyRomance',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Chuqur bordo fonda ravoqli portret, diagonal ochilgan bordo atirgullar va o'ng ustundagi jurnal tafsilotlari.",
+    traits: ['Dark Romance', 'Burgundy', 'Rose', 'Editorial'],
+    threeD: 'envelope',
+    style: 'dark-romance',
+    featured: true,
+  },
+  {
+    id: 'dark-romance-midnight-garden',
+    name: 'Midnight Garden',
+    category: 'nikoh',
+    layout: 'floral-arch',
+    palette: 'midnightGarden',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Tungi bog' panjarasi va oq gullar bilan o'ralgan baland ravoq oynasi, markazda oy nuridagi serif ismlar.",
+    traits: ['Dark Romance', 'Garden', 'Blossom', 'Arch'],
+    threeD: 'book',
+    style: 'dark-romance',
+    featured: true,
+  },
+  {
+    id: 'dark-romance-black-tie',
+    name: 'Black Tie Wedding',
+    category: 'nikoh',
+    layout: 'night-gold',
+    palette: 'blackTie',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Qora galstuk uslubi: keng harfli serif katta harflar, monoxrom surat polosasi va bitta oq orkide brosh.",
+    traits: ['Dark Romance', 'Black Tie', 'Orchid', 'Formal'],
+    threeD: 'none',
+    style: 'dark-romance',
+    featured: true,
+  },
+  {
+    id: 'dark-romance-dark-botanical',
+    name: 'Dark Botanical',
+    category: 'nikoh',
+    layout: 'photo-overlay',
+    palette: 'darkBotanical',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "O'ymaq usulidagi paporotnik va barglar, dumaloq portret va gerbariy lavhasi kabi joylashgan botanika varag'i.",
+    traits: ['Dark Romance', 'Botanical', 'Fern', 'Specimen'],
+    threeD: 'none',
+    style: 'dark-romance',
+    featured: true,
+  },
+  {
+    id: 'dark-romance-velvet-romance',
+    name: 'Velvet Romance',
+    category: 'nikoh',
+    layout: 'classic-frame',
+    palette: 'velvetRomance',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Baxmal parda va popuklar, ikki oval portret va pushti pion gullari bilan romantik baxmal kompozitsiya.",
+    traits: ['Dark Romance', 'Velvet', 'Peony', 'Romantic'],
+    threeD: 'envelope',
+    style: 'dark-romance',
+    featured: true,
+  },
+  {
+    id: 'dark-romance-royal-emerald',
+    name: 'Royal Emerald',
+    category: 'nikoh',
+    layout: 'vertical-spine',
+    palette: 'royalEmerald',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Zumrad yon panelda tilla harflar, toj va lavr gulchambari bilan qirolona ikki ustunli kompozitsiya.",
+    traits: ['Dark Romance', 'Emerald', 'Crown', 'Royal'],
+    threeD: 'book',
+    style: 'dark-romance',
+    featured: true,
+  },
+  {
+    id: 'dark-romance-gothic-editorial',
+    name: 'Gothic Editorial',
+    category: 'nikoh',
+    layout: 'letterpress',
+    palette: 'gothicEditorial',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Ulkan vertikal sarlavha, yuqori kontrastli surat, tikanli novdalar va katta sana raqami bilan gotik jurnal sahifasi.",
+    traits: ['Dark Romance', 'Gothic', 'Editorial', 'Thorn'],
+    threeD: 'none',
+    style: 'dark-romance',
+    featured: true,
+  },
+  {
+    id: 'dark-romance-midnight-celestial',
+    name: 'Midnight Celestial',
+    category: 'nikoh',
+    layout: 'grid-poster',
+    palette: 'midnightCelestial',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Tungi osmon xaritasi: tilla orbitalar ichida dumaloq oy portreti, yulduz turkumlari va serif ismlar.",
+    traits: ['Dark Romance', 'Celestial', 'Stars', 'Moon'],
+    threeD: 'envelope',
+    style: 'dark-romance',
+    featured: true,
+  },
+];
+
 // Combine all seeds: concept groups + existing templates that don't overlap
 // First add concept group seeds, then add existing templates that have unique combos
 const finalSeeds: TemplateSeed[] = [...allSeeds];
@@ -2610,6 +2827,9 @@ existingTemplates.forEach((t) => {
 });
 
 
+
+// Dark Romance collection is appended last so existing templates keep their recipes.
+finalSeeds.push(...darkRomanceSeeds);
 
 // Backwards-compatible exports
 

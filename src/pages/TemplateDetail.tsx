@@ -13,6 +13,7 @@ import { previewInvitation } from '../lib/invitation';
 import { getCategory, LAYOUTS } from '../lib/templates/catalog';
 import { artDirection, styleLine } from '../lib/templates/descriptor';
 import { previewOpening } from '../lib/templates/preview';
+import { darkRomanceCompositionName } from '../components/invitation/darkRomance';
 import { styleOf } from '../lib/templates/styles';
 import { recordRecentTemplate } from '../lib/templates/recent';
 import { videoFamilyOf } from '../components/TemplateCard';
@@ -311,7 +312,10 @@ export function TemplateDetailPage() {
             </div>
             <div>
               <dt>{tr('tdFactLayout')}</dt>
-              <dd>{LAYOUTS.find((layout) => layout.id === template.layout)?.name}</dd>
+              <dd>
+                {darkRomanceCompositionName(preview) ??
+                  LAYOUTS.find((layout) => layout.id === template.layout)?.name}
+              </dd>
             </div>
             <div>
               <dt>{tr('tdFactOpening')}</dt>

@@ -64,6 +64,11 @@ export const DESIGN_STYLES: DesignStyleMeta[] = [
     label: 'Modern cultural',
     description: "O'zbek an'analari zamonaviy tipografika bilan.",
   },
+  {
+    id: 'dark-romance',
+    label: 'Dark Romance',
+    description: "Chuqur bordo, qora, to'q ko'k va zumrad — serif tipografiya, botanika va kinematik nafas.",
+  },
 ];
 
 const STYLE_BY_ID = new Map(DESIGN_STYLES.map((style) => [style.id, style]));
@@ -94,6 +99,14 @@ const STYLE_BY_PALETTE: Record<string, DesignStyleId> = {
   floralBirds: 'floral',
   pinkOval: 'romantic',
   ivoryArch: 'architectural',
+  burgundyRomance: 'dark-romance',
+  midnightGarden: 'dark-romance',
+  blackTie: 'dark-romance',
+  darkBotanical: 'dark-romance',
+  velvetRomance: 'dark-romance',
+  royalEmerald: 'dark-romance',
+  gothicEditorial: 'dark-romance',
+  midnightCelestial: 'dark-romance',
 };
 
 /** Layout → movement, used when a seed names no style of its own. */

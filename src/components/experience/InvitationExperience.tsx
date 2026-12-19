@@ -28,6 +28,7 @@ import { previewVisual } from '../../lib/templates/preview';
 import { resolveBackdrop } from '../../lib/templates/background';
 import { familyOfTemplate } from '../../lib/templates/families';
 import { recipeForTemplateId } from '../../lib/templates/identity';
+import { darkRomanceKeyOf } from '../../lib/templates/darkRomance';
 import { FamilyMark } from './FamilyMark';
 import '../../styles/families.css';
 import '../../styles/luxury.css';
@@ -123,6 +124,7 @@ export function InvitationExperience({
   // The seven film families share this page engine; the family number drives
   // the signature mark and the small structural accents of the collection.
   const family = familyOfTemplate(invitation.templateId);
+  const darkRomance = darkRomanceKeyOf(invitation.templateId);
   const script = family ? scriptFor(family) : null;
   useCinematicScroll(mainRef, script?.reveal ?? 'rise');
   useSmoothScroll(!embedded && active);
@@ -538,6 +540,7 @@ export function InvitationExperience({
         recipe ? `xp--ph-${recipe.photoPlacement}` : '',
         recipe ? `xp--orn-${recipe.ornament}` : '',
         family ? `xp--family-${family}` : '',
+        darkRomance ? `xp--dr-${darkRomance}` : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -547,6 +550,7 @@ export function InvitationExperience({
       data-variant={recipe?.variant ?? 'a'}
       data-film={film.id}
       data-family={family || undefined}
+      data-dr={darkRomance}
       data-name-size={nameSize(content.firstName, content.secondName)}
       style={style}
       id="top"

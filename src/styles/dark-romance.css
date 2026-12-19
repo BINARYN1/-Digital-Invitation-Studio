@@ -1,0 +1,2363 @@
+/* ==========================================================================
+   Dark Romance — premium dark wedding collection
+   --------------------------------------------------------------------------
+   Eight hand-built compositions (820 × 1180) with their own structure,
+   botanical artwork and typography. Deep burgundy, midnight navy, onyx,
+   forest, velvet plum, royal emerald, charcoal and starry navy.
+   All shading is flat layered solids and line work — no gradients.
+   ========================================================================== */
+
+/* ---- Shared canvas base ------------------------------------------------ */
+
+.dr-shell {
+  width: 100%;
+  height: 100%;
+}
+
+.dr {
+  --dr-serif: 'Playfair Display', 'Cormorant Garamond', 'Times New Roman', serif;
+  --dr-caps: 'Cinzel', 'Cormorant Garamond', 'Times New Roman', serif;
+  position: relative;
+  width: 820px;
+  height: 1180px;
+  overflow: hidden;
+  background: var(--inv-paper);
+  color: var(--inv-ink);
+  font-family: var(--dr-serif);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dr *,
+.dr *::before,
+.dr *::after {
+  box-sizing: border-box;
+}
+
+.dr p {
+  margin: 0;
+}
+
+.dr-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.inv--dr .inv-pattern,
+.inv--dr .inv-ornament-layer,
+.inv--dr .inv-cameo {
+  display: none;
+}
+
+/* The generic recipe variant rails (accent side bars) belong to the shared
+   layouts, not to these hand-built compositions. */
+.inv--dr .inv-layout {
+  border: 0 !important;
+}
+
+.dr-eyebrow {
+  display: block;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.dr-sub {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 10.5px;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: var(--inv-muted);
+}
+
+.dr-mono {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--inv-accent);
+  border-radius: 50%;
+  font-family: var(--dr-caps);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--inv-accent);
+}
+
+/* ---- Botanical artwork fills ------------------------------------------- */
+
+.dr-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dr-petal-1 { fill: var(--dr-floral-deep); }
+.dr-petal-2 { fill: var(--dr-floral); }
+.dr-petal-3 { fill: var(--dr-floral-light); }
+.dr-petal-line {
+  fill: none;
+  stroke: var(--dr-floral-light);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.dr-leaf-1 { fill: var(--dr-leaf-deep); }
+.dr-leaf-2 { fill: var(--dr-leaf); }
+.dr-leaf-line {
+  fill: none;
+  stroke: var(--dr-leaf-light);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.dr-stem {
+  fill: none;
+  stroke: var(--dr-stem);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.dr-berry { fill: var(--dr-berry, var(--dr-floral)); }
+.dr-gold-fill { fill: var(--inv-accent); }
+.dr-gold-line {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dr-orchid__petal { fill: var(--dr-orchid, #f1ece2); stroke: var(--dr-orchid-line, #c8bfae); stroke-width: 1; }
+.dr-orchid__lip { fill: var(--dr-orchid-lip, #c9a46a); opacity: 0.85; }
+.dr-orchid__lip-line { fill: none; stroke: var(--dr-orchid-line, #8d7c5f); stroke-width: 1; }
+.dr-orchid__freckle { fill: var(--dr-orchid-line, #8d7c5f); }
+.dr-thorn__stem { fill: none; stroke: var(--dr-thorn, #4a423a); stroke-width: 2.4; stroke-linecap: round; }
+.dr-thorn__stem--thin { stroke-width: 1.4; }
+.dr-thorn__spike { fill: var(--dr-thorn, #4a423a); }
+.dr-swag__velvet { fill: var(--dr-swag, #2e1422); }
+.dr-swag__fold { fill: none; stroke: var(--dr-swag-line, #5a2a3e); stroke-width: 1.4; opacity: 0.8; }
+.dr-swag__trim { fill: none; stroke: var(--inv-accent); stroke-width: 1.2; opacity: 0.65; }
+.dr-swag__tassel { fill: var(--dr-swag, #2e1422); stroke: var(--inv-accent); stroke-width: 1; }
+.dr-starfield__star { fill: var(--inv-accent); opacity: 0.85; }
+.dr-starfield__spark { fill: var(--inv-accent); opacity: 0.9; }
+.dr-starfield__link { fill: none; stroke: var(--inv-muted); stroke-width: 0.7; opacity: 0.4; }
+
+/* ---- 1. Burgundy Romance ----------------------------------------------- */
+
+.dr--burgundy {
+  --dr-floral-deep: #4b1020;
+  --dr-floral: #7d1c30;
+  --dr-floral-light: #c0586c;
+  --dr-leaf-deep: #141c12;
+  --dr-leaf: #2b3723;
+  --dr-leaf-light: #8c9a7c;
+  --dr-stem: #6a5636;
+  --dr-berry: #8d2238;
+}
+
+.dr-burg__head {
+  position: absolute;
+  top: 58px;
+  right: 62px;
+  width: 350px;
+  text-align: right;
+  z-index: 4;
+}
+
+.dr-burg__head .dr-eyebrow {
+  margin-bottom: 14px;
+}
+
+.dr-burg__name {
+  font-size: 88px;
+  font-weight: 500;
+  font-style: italic;
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+  color: var(--inv-ink);
+}
+
+.dr-burg__name--second {
+  font-weight: 400;
+}
+
+.dr-burg__amp {
+  display: block;
+  margin: 4px 0 2px;
+  font-size: 36px;
+  font-style: italic;
+  line-height: 1;
+  color: var(--inv-accent);
+}
+
+.dr-burg__rule {
+  position: absolute;
+  top: 104px;
+  left: 68px;
+  width: 190px;
+  height: 1px;
+  background: var(--inv-accent);
+  opacity: 0.55;
+}
+
+.dr-burg__photo {
+  position: absolute;
+  left: 68px;
+  top: 336px;
+  width: 410px;
+  height: 574px;
+  margin: 0;
+  border-radius: 205px 205px 2px 2px;
+  overflow: hidden;
+  border: 1px solid var(--inv-accent);
+  z-index: 2;
+}
+
+.dr-burg__photo::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(201, 164, 106, 0.5);
+  border-radius: 193px 193px 0 0;
+  pointer-events: none;
+}
+
+.dr-burg__medallion {
+  position: absolute;
+  left: 508px;
+  top: 548px;
+  width: 176px;
+  height: 176px;
+  margin: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 7px solid var(--inv-paper);
+  box-shadow: 0 0 0 1px var(--inv-accent);
+  z-index: 5;
+}
+
+.dr-burg__rose {
+  position: absolute;
+  z-index: 6;
+}
+
+.dr-burg__rose--top {
+  left: -34px;
+  top: 214px;
+  width: 252px;
+  height: 252px;
+  transform: rotate(-10deg);
+}
+
+.dr-burg__rose--small {
+  left: 358px;
+  top: 878px;
+  width: 132px;
+  height: 132px;
+  transform: rotate(14deg);
+}
+
+.dr-burg__branch {
+  position: absolute;
+  left: -64px;
+  top: 446px;
+  width: 300px;
+  height: 160px;
+  transform: rotate(38deg);
+  z-index: 5;
+}
+
+.dr-burg__body {
+  position: absolute;
+  left: 512px;
+  top: 766px;
+  width: 250px;
+  z-index: 4;
+}
+
+.dr-burg__msg {
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--inv-ink);
+  opacity: 0.86;
+}
+
+.dr-burg__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 20px 0 14px;
+  padding-left: 16px;
+  border-left: 1px solid var(--inv-line);
+}
+
+.dr-burg__meta dt {
+  margin-bottom: 3px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 8.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.dr-burg__meta dd {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--inv-ink);
+}
+
+.dr-burg__body .inv-parents {
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--inv-muted);
+}
+
+.dr-burg__foot {
+  position: absolute;
+  left: 68px;
+  right: 62px;
+  bottom: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  z-index: 4;
+}
+
+/* ---- 2. Midnight Garden ------------------------------------------------ */
+
+.dr--midnight-garden {
+  --dr-floral-deep: #46514c;
+  --dr-floral: #9aa79b;
+  --dr-floral-light: #e6ece2;
+  --dr-leaf-deep: #14231f;
+  --dr-leaf: #28403a;
+  --dr-leaf-light: #9db4a2;
+  --dr-stem: #5d7566;
+  --dr-orchid: #eef2e8;
+  --dr-orchid-line: #9eae9c;
+  --dr-orchid-lip: #b9c7a8;
+  --dr-berry: #dfe7dc;
+}
+
+.dr-mg__trellis {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M36 0L72 36L36 72L0 36Z' fill='none' stroke='%235b7568' stroke-width='0.6' opacity='0.35'/%3E%3Cpath d='M36 14L58 36L36 58L14 36Z' fill='none' stroke='%235b7568' stroke-width='0.5' opacity='0.25'/%3E%3C/svg%3E");
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.dr-mg__moon {
+  position: absolute;
+  top: 58px;
+  right: 88px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: 14px 6px 0 0 rgba(228, 236, 226, 0.82);
+  z-index: 2;
+}
+
+.dr-mg__eyebrow {
+  position: absolute;
+  top: 58px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 3;
+}
+
+.dr-mg__arch {
+  position: absolute;
+  left: 202px;
+  top: 112px;
+  width: 416px;
+  height: 498px;
+  margin: 0;
+  border-radius: 208px 208px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--inv-accent);
+  z-index: 2;
+}
+
+.dr-mg__arch-line {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(185, 199, 168, 0.55);
+  border-radius: 196px 196px 0 0;
+  pointer-events: none;
+}
+
+.dr-mg__fern {
+  position: absolute;
+  width: 176px;
+  height: 450px;
+  z-index: 5;
+}
+
+.dr-mg__fern--left {
+  left: -22px;
+  top: 296px;
+}
+
+.dr-mg__fern--right {
+  right: -22px;
+  top: 296px;
+}
+
+.dr-mg__branch {
+  position: absolute;
+  width: 300px;
+  height: 160px;
+  z-index: 4;
+}
+
+.dr-mg__branch--left {
+  left: -74px;
+  top: 170px;
+  transform: rotate(-8deg);
+}
+
+.dr-mg__branch--right {
+  right: -80px;
+  top: 150px;
+  transform: scaleX(-1) rotate(-8deg);
+}
+
+.dr-mg__bloom {
+  position: absolute;
+  z-index: 6;
+}
+
+.dr-mg__bloom--a {
+  left: 126px;
+  top: 78px;
+  width: 154px;
+  height: 154px;
+  transform: rotate(-18deg);
+}
+
+.dr-mg__bloom--b {
+  right: 118px;
+  top: 92px;
+  width: 132px;
+  height: 132px;
+  transform: rotate(16deg);
+}
+
+.dr-mg__bloom--c {
+  right: 114px;
+  top: 520px;
+  width: 122px;
+  height: 122px;
+  transform: rotate(-8deg);
+}
+
+.dr-mg__names {
+  position: absolute;
+  top: 648px;
+  left: 80px;
+  right: 80px;
+  text-align: center;
+  z-index: 3;
+}
+
+.dr-mg__name {
+  display: inline-block;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--inv-ink);
+  vertical-align: middle;
+}
+
+.dr-mg__amp {
+  display: inline-block;
+  margin: 0 18px;
+  font-size: 34px;
+  font-style: italic;
+  color: var(--inv-accent);
+  vertical-align: middle;
+}
+
+.dr-mg__msg {
+  position: absolute;
+  top: 744px;
+  left: 136px;
+  right: 136px;
+  text-align: center;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--inv-ink);
+  opacity: 0.84;
+  z-index: 3;
+}
+
+.dr-mg__meta {
+  position: absolute;
+  top: 884px;
+  left: 96px;
+  right: 96px;
+  display: flex;
+  gap: 26px;
+  text-align: center;
+  z-index: 3;
+}
+
+.dr-mg__meta > div {
+  flex: 1;
+  padding-top: 16px;
+  border-top: 1px solid var(--inv-line);
+}
+
+.dr-mg__meta dt {
+  margin-bottom: 6px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 8.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.dr-mg__meta dd {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.dr-mg__foot {
+  position: absolute;
+  bottom: 48px;
+  left: 90px;
+  right: 90px;
+  text-align: center;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  z-index: 3;
+}
+
+.dr-mg__foot .inv-parents {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--inv-muted);
+}
+
+.dr-mg__foot-date {
+  display: block;
+  margin-top: 10px;
+  font-size: 9.5px;
+  letter-spacing: 0.34em;
+  color: var(--inv-accent);
+}
+
+/* ---- 3. Black Tie Wedding ---------------------------------------------- */
+
+.dr--black-tie {
+  --dr-orchid: #f5f1e9;
+  --dr-orchid-line: #b8ae9c;
+  --dr-orchid-lip: #d2bd96;
+  --dr-leaf-deep: #17181a;
+  --dr-leaf: #2e3033;
+  --dr-leaf-light: #8d887d;
+  --dr-stem: #6d6558;
+}
+
+.dr-bt__hair {
+  position: absolute;
+  left: 54px;
+  right: 54px;
+  height: 7px;
+  border-top: 1px solid var(--inv-accent);
+  border-bottom: 1px solid var(--inv-accent);
+  opacity: 0.75;
+}
+
+.dr-bt__hair--top { top: 42px; }
+.dr-bt__hair--bottom { bottom: 42px; }
+
+.dr-bt__kicker {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9.5px;
+  letter-spacing: 0.44em;
+}
+
+.dr-bt__names {
+  position: absolute;
+  top: 110px;
+  left: 40px;
+  right: 40px;
+  text-align: center;
+  z-index: 3;
+}
+
+.dr-bt__name {
+  display: inline-block;
+  font-family: var(--dr-caps);
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--inv-ink);
+  vertical-align: middle;
+}
+
+.dr-bt__amp {
+  display: inline-block;
+  margin: 0 18px;
+  font-family: var(--dr-serif);
+  font-size: 32px;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--inv-accent);
+  vertical-align: middle;
+}
+
+.dr-bt__bow {
+  position: absolute;
+  top: 300px;
+  left: 50%;
+  width: 78px;
+  height: 30px;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+.dr-bt__band {
+  position: absolute;
+  top: 358px;
+  left: 0;
+  right: 0;
+  height: 382px;
+  margin: 0;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.dr-bt__band-line {
+  position: absolute;
+  inset: 20px;
+  border: 1px solid rgba(243, 238, 228, 0.32);
+  pointer-events: none;
+}
+
+.dr-photo--mono {
+  filter: grayscale(1) contrast(1.18) brightness(0.82);
+}
+
+.dr-bt__cameo {
+  position: absolute;
+  left: 60px;
+  top: 300px;
+  width: 112px;
+  height: 112px;
+  margin: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 6px solid var(--inv-paper);
+  box-shadow: 0 0 0 1px var(--inv-accent);
+  z-index: 5;
+}
+
+.dr-bt__orchid {
+  position: absolute;
+  right: 34px;
+  top: 590px;
+  width: 148px;
+  height: 148px;
+  z-index: 6;
+  transform: rotate(12deg);
+}
+
+.dr-bt__cols {
+  position: absolute;
+  top: 784px;
+  left: 62px;
+  right: 62px;
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 44px;
+  z-index: 3;
+}
+
+.dr-bt__msg {
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--inv-ink);
+  opacity: 0.86;
+}
+
+.dr-bt__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 26px;
+  border-left: 1px solid var(--inv-line);
+}
+
+.dr-bt__meta dt {
+  margin-bottom: 2px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.dr-bt__meta dd {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dr-bt__foot {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  bottom: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  z-index: 3;
+}
+
+.dr-bt__mono {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--inv-accent);
+  font-family: var(--dr-caps);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--inv-accent);
+}
+
+.dr-bt__foot .inv-parents {
+  font-family: var(--dr-caps);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+}
+
+.dr-bt__date {
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--inv-accent);
+}
+
+/* ---- 4. Dark Botanical ------------------------------------------------- */
+
+.dr--dark-botanical {
+  --dr-floral-deep: #3b2a1c;
+  --dr-floral: #6e5637;
+  --dr-floral-light: #b79d72;
+  --dr-leaf-deep: #152a1d;
+  --dr-leaf: #2a4a34;
+  --dr-leaf-light: #9ab191;
+  --dr-stem: #6f7a54;
+  --dr-berry: #bca57a;
+}
+
+.dr-db__frame {
+  position: absolute;
+  inset: 26px;
+  border: 1px solid rgba(188, 165, 122, 0.4);
+  pointer-events: none;
+}
+
+.dr-db__frame::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(188, 165, 122, 0.28);
+}
+
+.dr-db__plate {
+  position: absolute;
+  top: 46px;
+  right: 56px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 8.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  z-index: 3;
+}
+
+.dr-db__eyebrow {
+  position: absolute;
+  top: 48px;
+  left: 56px;
+  z-index: 3;
+}
+
+.dr-db__round {
+  position: absolute;
+  left: 50%;
+  top: 98px;
+  width: 318px;
+  height: 318px;
+  margin: 0 0 0 -159px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--inv-accent);
+  z-index: 3;
+}
+
+.dr-db__round-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--inv-paper), 0 0 0 10px var(--inv-paper), 0 0 0 11px rgba(188, 165, 122, 0.5);
+  pointer-events: none;
+}
+
+.dr-db__inset {
+  position: absolute;
+  left: 226px;
+  top: 342px;
+  width: 116px;
+  height: 116px;
+  margin: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 5px solid var(--inv-paper);
+  box-shadow: 0 0 0 1px var(--inv-accent);
+  z-index: 5;
+}
+
+.dr-db__fern {
+  position: absolute;
+  width: 190px;
+  height: 470px;
+  z-index: 2;
+}
+
+.dr-db__fern--left {
+  left: -26px;
+  bottom: -26px;
+}
+
+.dr-db__fern--right {
+  right: -26px;
+  bottom: -26px;
+}
+
+.dr-db__branch {
+  position: absolute;
+  width: 280px;
+  height: 150px;
+  z-index: 2;
+}
+
+.dr-db__branch--top {
+  left: -78px;
+  top: 58px;
+  transform: rotate(-10deg);
+}
+
+.dr-db__rose {
+  position: absolute;
+  right: 66px;
+  top: 104px;
+  width: 112px;
+  height: 112px;
+  transform: rotate(16deg);
+  z-index: 4;
+}
+
+.dr-db__names {
+  position: absolute;
+  top: 472px;
+  left: 70px;
+  right: 70px;
+  text-align: center;
+  z-index: 4;
+}
+
+.dr-db__name {
+  display: inline-block;
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--inv-ink);
+  vertical-align: middle;
+}
+
+.dr-db__amp {
+  display: inline-block;
+  margin: 0 14px;
+  font-size: 30px;
+  font-style: italic;
+  color: var(--inv-accent);
+  vertical-align: middle;
+}
+
+.dr-db__leafrule {
+  position: absolute;
+  top: 556px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+.dr-db__leafrule span {
+  display: block;
+  width: 76px;
+  height: 1px;
+  background: var(--inv-accent);
+  opacity: 0.5;
+}
+
+.dr-db__leafrule svg {
+  width: 46px;
+  height: 18px;
+}
+
+.dr-db__msg {
+  position: absolute;
+  top: 594px;
+  left: 146px;
+  right: 146px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--inv-ink);
+  opacity: 0.84;
+  z-index: 4;
+}
+
+.dr-db__meta {
+  position: absolute;
+  top: 764px;
+  left: 94px;
+  right: 94px;
+  display: flex;
+  gap: 22px;
+  text-align: center;
+  z-index: 4;
+}
+
+.dr-db__meta > div {
+  flex: 1;
+  padding-top: 16px;
+  border-top: 1px solid var(--inv-line);
+}
+
+.dr-db__meta dt {
+  margin-bottom: 6px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 8.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.dr-db__meta dd {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.dr-db__foot {
+  position: absolute;
+  bottom: 54px;
+  left: 96px;
+  right: 96px;
+  text-align: center;
+  z-index: 4;
+}
+
+.dr-db__foot .inv-parents {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--inv-muted);
+}
+
+.dr-db__date {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 9px;
+  letter-spacing: 0.34em;
+  color: var(--inv-accent);
+}
+
+/* ---- 5. Velvet Romance ------------------------------------------------ */
+
+.dr--velvet-romance {
+  --dr-floral-deep: #3f1728;
+  --dr-floral: #74304a;
+  --dr-floral-light: #c88a98;
+  --dr-leaf-deep: #1b231a;
+  --dr-leaf: #33402f;
+  --dr-leaf-light: #9aa58c;
+  --dr-stem: #7b6a52;
+  --dr-berry: #d0a094;
+  --dr-swag: #321624;
+  --dr-swag-line: #5c2c42;
+}
+
+.dr-vel__swag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 240px;
+  z-index: 3;
+}
+
+.dr-vel__oval {
+  position: absolute;
+  width: 236px;
+  height: 318px;
+  margin: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--inv-accent);
+  box-shadow: 0 0 0 8px var(--inv-paper), 0 0 0 9px var(--inv-accent);
+  z-index: 4;
+}
+
+.dr-vel__oval--left {
+  left: 108px;
+  top: 252px;
+  transform: rotate(-3deg);
+}
+
+.dr-vel__oval--right {
+  left: 468px;
+  top: 274px;
+  transform: rotate(3deg);
+}
+
+.dr-vel__peony {
+  position: absolute;
+  z-index: 6;
+}
+
+.dr-vel__peony--left {
+  left: -42px;
+  top: 474px;
+  width: 196px;
+  height: 196px;
+  transform: rotate(-8deg);
+}
+
+.dr-vel__peony--right {
+  right: -44px;
+  top: 538px;
+  width: 204px;
+  height: 204px;
+  transform: rotate(10deg);
+}
+
+.dr-vel__branch {
+  position: absolute;
+  left: 24px;
+  top: 1018px;
+  width: 250px;
+  height: 134px;
+  transform: rotate(-6deg);
+  z-index: 1;
+  opacity: 0.9;
+}
+
+.dr-vel__eyebrow {
+  position: absolute;
+  top: 648px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.dr-vel__names {
+  position: absolute;
+  top: 672px;
+  left: 60px;
+  right: 60px;
+  text-align: center;
+  z-index: 4;
+}
+
+.dr-vel__name {
+  display: inline-block;
+  font-size: 72px;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  color: var(--inv-ink);
+  vertical-align: middle;
+}
+
+.dr-vel__amp {
+  display: inline-block;
+  margin: 0 16px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 13px;
+  font-style: normal;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  vertical-align: middle;
+}
+
+.dr-vel__msg {
+  position: absolute;
+  top: 782px;
+  left: 158px;
+  right: 158px;
+  text-align: center;
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.8;
+  color: var(--inv-ink);
+  opacity: 0.86;
+  z-index: 4;
+}
+
+.dr-vel__rule {
+  position: absolute;
+  top: 902px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+.dr-vel__rule span {
+  width: 84px;
+  height: 1px;
+  background: var(--inv-accent);
+  opacity: 0.55;
+}
+
+.dr-vel__rule i {
+  width: 7px;
+  height: 7px;
+  background: var(--inv-accent);
+  transform: rotate(45deg);
+}
+
+.dr-vel__meta {
+  position: absolute;
+  top: 932px;
+  left: 110px;
+  right: 110px;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  z-index: 4;
+}
+
+.dr-vel__meta > div {
+  flex: 1;
+  padding: 0 18px;
+}
+
+.dr-vel__meta > div + div {
+  border-left: 1px solid var(--inv-line);
+}
+
+.dr-vel__meta dt {
+  margin-bottom: 6px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 8px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.dr-vel__meta dd {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dr-vel__foot {
+  position: absolute;
+  bottom: 52px;
+  left: 96px;
+  right: 96px;
+  text-align: center;
+  z-index: 4;
+}
+
+.dr-vel__foot .inv-parents {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--inv-muted);
+}
+
+.dr-vel__foot > span {
+  display: block;
+  margin-top: 9px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--inv-accent);
+}
+
+/* ---- 6. Royal Emerald -------------------------------------------------- */
+
+.dr--royal-emerald {
+  --dr-floral-deep: #0f3328;
+  --dr-floral: #1d5643;
+  --dr-floral-light: #7fae94;
+  --dr-leaf-deep: #0a2a20;
+  --dr-leaf: #1c4a38;
+  --dr-leaf-light: #92b39f;
+  --dr-stem: #8a7a4f;
+  --dr-berry: #d6b46c;
+}
+
+.dr-em__spine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 232px;
+  background: var(--inv-surface);
+  border-right: 1px solid var(--inv-accent);
+  z-index: 3;
+}
+
+.dr-em__spine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 10px;
+  width: 1px;
+  background: var(--inv-accent);
+  opacity: 0.45;
+}
+
+.dr-em__crown {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  width: 110px;
+  height: 74px;
+  transform: translateX(-50%);
+}
+
+.dr-em__vertical {
+  position: absolute;
+  top: 164px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.dr-em__vertical span,
+.dr-em__vertical i {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--dr-serif);
+  font-size: 58px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--inv-accent);
+}
+
+.dr-em__vertical i {
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.dr-em__spine-date {
+  position: absolute;
+  bottom: 92px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--inv-muted);
+}
+
+.dr-em__mono {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  transform: translateX(-50%);
+  border: 1px solid var(--inv-accent);
+  border-radius: 50%;
+  font-family: var(--dr-caps);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--inv-accent);
+}
+
+.dr-em__photo {
+  position: absolute;
+  left: 278px;
+  top: 66px;
+  width: 478px;
+  height: 556px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--inv-accent);
+  z-index: 3;
+}
+
+.dr-em__photo-line {
+  position: absolute;
+  inset: 22px;
+  border: 1px solid rgba(214, 180, 108, 0.5);
+  pointer-events: none;
+}
+
+.dr-em__corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--inv-accent);
+  z-index: 2;
+}
+
+.dr-em__corner--a {
+  left: -7px;
+  top: -7px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.dr-em__corner--b {
+  right: -7px;
+  bottom: -7px;
+  border-left: 0;
+  border-top: 0;
+}
+
+.dr-em__branch {
+  position: absolute;
+  width: 280px;
+  height: 150px;
+  z-index: 5;
+}
+
+.dr-em__branch--top {
+  right: 6px;
+  top: 14px;
+  transform: rotate(16deg);
+}
+
+.dr-em__laurel {
+  position: absolute;
+  right: 38px;
+  bottom: 22px;
+  width: 196px;
+  height: 150px;
+  z-index: 1;
+  opacity: 0.85;
+}
+
+.dr-em__content {
+  position: absolute;
+  left: 286px;
+  top: 652px;
+  width: 470px;
+  z-index: 4;
+}
+
+.dr-em__msg {
+  margin-top: 10px;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--inv-ink);
+  opacity: 0.86;
+}
+
+.dr-em__meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px 30px;
+  margin: 16px 0 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--inv-line);
+}
+
+.dr-em__meta dt {
+  margin-bottom: 3px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 8px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.dr-em__meta dd {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dr-em__foot {
+  max-width: 350px;
+}
+
+.dr-em__foot .inv-parents {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--inv-muted);
+}
+
+/* ---- 7. Gothic Editorial ----------------------------------------------- */
+
+.dr--gothic-editorial {
+  --dr-floral-deep: #2a0b10;
+  --dr-floral: #5e1720;
+  --dr-floral-light: #9c4450;
+  --dr-leaf-deep: #0f0f10;
+  --dr-leaf: #242326;
+  --dr-leaf-light: #76716b;
+  --dr-stem: #3a3530;
+  --dr-thorn: #4d453d;
+  --dr-berry: #7e232c;
+}
+
+.dr-got__masthead {
+  position: absolute;
+  left: 22px;
+  top: 1146px;
+  width: 1080px;
+  height: 130px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+  white-space: nowrap;
+  transform: rotate(-90deg);
+  transform-origin: left top;
+  z-index: 4;
+}
+
+.dr-got__masthead span {
+  font-family: var(--dr-serif);
+  font-size: 112px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--inv-ink);
+  white-space: nowrap;
+}
+
+.dr-got__masthead i {
+  font-family: var(--dr-serif);
+  font-size: 62px;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--inv-accent);
+}
+
+.dr-photo--gothic {
+  filter: grayscale(1) contrast(1.4) brightness(0.86);
+}
+
+.dr-got__photo {
+  position: absolute;
+  left: 232px;
+  top: 56px;
+  width: 516px;
+  height: 560px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--inv-ink);
+  box-shadow: 14px 14px 0 -1px var(--inv-paper), 15px 15px 0 0 var(--inv-accent);
+  z-index: 2;
+}
+
+.dr-got__photo-offset {
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(237, 232, 225, 0.35);
+  pointer-events: none;
+}
+
+.dr-got__strip {
+  position: absolute;
+  left: 616px;
+  top: 640px;
+  width: 132px;
+  height: 132px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--inv-accent);
+  z-index: 3;
+}
+
+.dr-got__thorns {
+  position: absolute;
+  width: 360px;
+  height: 220px;
+  z-index: 5;
+}
+
+.dr-got__thorns--top {
+  right: -34px;
+  top: 10px;
+  transform: rotate(-4deg);
+}
+
+.dr-got__rose {
+  position: absolute;
+  right: 38px;
+  top: 80px;
+  width: 148px;
+  height: 148px;
+  transform: rotate(10deg);
+  z-index: 4;
+}
+
+.dr-got__date {
+  position: absolute;
+  left: 232px;
+  top: 630px;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  z-index: 4;
+}
+
+.dr-got__day {
+  font-family: var(--dr-caps);
+  font-size: 128px;
+  font-weight: 500;
+  line-height: 0.76;
+  letter-spacing: -0.03em;
+  color: var(--inv-ink);
+}
+
+.dr-got__month {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 8px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 9.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.dr-got__month em {
+  font-family: var(--dr-serif);
+  font-size: 19px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--inv-ink);
+}
+
+.dr-got__kicker {
+  position: absolute;
+  left: 236px;
+  top: 742px;
+  z-index: 4;
+}
+
+.dr-got__cols {
+  position: absolute;
+  left: 232px;
+  right: 60px;
+  top: 780px;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 30px;
+  z-index: 4;
+}
+
+.dr-got__msg {
+  padding-top: 12px;
+  border-top: 1px solid var(--inv-ink);
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--inv-ink);
+  opacity: 0.86;
+}
+
+.dr-got__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--inv-ink);
+}
+
+.dr-got__meta dt {
+  margin-bottom: 2px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.dr-got__meta dd {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.dr-got__foot {
+  position: absolute;
+  left: 232px;
+  right: 60px;
+  bottom: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--inv-line);
+  z-index: 4;
+}
+
+.dr-got__foot .inv-parents {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--inv-muted);
+}
+
+.dr-got__foot > span {
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  color: var(--inv-accent);
+}
+
+/* ---- 8. Midnight Celestial --------------------------------------------- */
+
+.dr--midnight-celestial {
+  --dr-floral-deep: #1e2a4e;
+  --dr-floral: #3a4a7a;
+  --dr-floral-light: #9ba9d6;
+  --dr-leaf-deep: #0c1632;
+  --dr-leaf: #1b2c58;
+  --dr-leaf-light: #a9b6dd;
+  --dr-stem: #8a7c56;
+  --dr-berry: #cdb780;
+}
+
+.dr-cel__sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.dr-cel__moon {
+  position: absolute;
+  top: 44px;
+  right: 82px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: 12px 5px 0 0 rgba(232, 235, 245, 0.82);
+  z-index: 2;
+}
+
+.dr-cel__eyebrow {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  letter-spacing: 0.4em;
+  z-index: 3;
+}
+
+.dr-cel__orbits {
+  position: absolute;
+  left: 50%;
+  top: 104px;
+  width: 520px;
+  height: 432px;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.dr-cel__orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px solid var(--inv-accent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.dr-cel__orbit--a {
+  width: 392px;
+  height: 392px;
+}
+
+.dr-cel__orbit--b {
+  width: 512px;
+  height: 300px;
+  transform: translate(-50%, -50%) rotate(-16deg);
+  opacity: 0.42;
+}
+
+.dr-cel__orbit-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--inv-accent);
+  z-index: 3;
+}
+
+.dr-cel__orbit-dot--a {
+  left: 50%;
+  top: 16px;
+  margin-left: -4px;
+  box-shadow: 0 0 0 4px rgba(205, 183, 128, 0.18);
+}
+
+.dr-cel__orbit-dot--b {
+  right: 26px;
+  top: 210px;
+  width: 6px;
+  height: 6px;
+}
+
+.dr-cel__photo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 276px;
+  height: 276px;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--inv-accent);
+  box-shadow: 0 0 0 8px var(--inv-paper), 0 0 0 9px rgba(205, 183, 128, 0.55);
+  z-index: 4;
+}
+
+.dr-cel__names {
+  position: absolute;
+  top: 548px;
+  left: 70px;
+  right: 70px;
+  text-align: center;
+  z-index: 4;
+}
+
+.dr-cel__name {
+  display: inline-block;
+  font-size: 62px;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.06em;
+  color: var(--inv-ink);
+  vertical-align: middle;
+}
+
+.dr-cel__amp {
+  display: inline-block;
+  margin: 0 16px;
+  font-size: 24px;
+  color: var(--inv-accent);
+  vertical-align: middle;
+}
+
+.dr-cel__msg {
+  position: absolute;
+  top: 652px;
+  left: 148px;
+  right: 148px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--inv-ink);
+  opacity: 0.84;
+  z-index: 4;
+}
+
+.dr-cel__rule {
+  position: absolute;
+  top: 770px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+.dr-cel__rule span {
+  width: 92px;
+  height: 1px;
+  background: var(--inv-accent);
+  opacity: 0.5;
+}
+
+.dr-cel__rule i {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--inv-accent);
+}
+
+.dr-cel__meta {
+  position: absolute;
+  top: 800px;
+  left: 104px;
+  right: 104px;
+  display: flex;
+  text-align: center;
+  z-index: 4;
+}
+
+.dr-cel__meta > div {
+  flex: 1;
+  padding: 0 16px;
+}
+
+.dr-cel__meta > div + div {
+  border-left: 1px solid var(--inv-line);
+}
+
+.dr-cel__meta dt {
+  margin-bottom: 6px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.dr-cel__meta dd {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.dr-cel__foot {
+  position: absolute;
+  bottom: 50px;
+  left: 88px;
+  right: 88px;
+  text-align: center;
+  z-index: 4;
+}
+
+.dr-cel__foot .inv-parents {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--inv-muted);
+}
+
+.dr-cel__foot > span {
+  display: block;
+  margin-top: 9px;
+  font-family: var(--inv-body, 'Inter', sans-serif);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--inv-accent);
+}
+
+/* ---- Subtle cinematic motion ------------------------------------------- */
+
+@keyframes dr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dr-sway {
+  from {
+    transform: rotate(-1.4deg) translateY(0);
+  }
+  to {
+    transform: rotate(1.4deg) translateY(-4px);
+  }
+}
+
+@keyframes dr-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes dr-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.dr-eyebrow,
+.dr-burg__body,
+.dr-mg__names,
+.dr-bt__cols,
+.dr-db__names,
+.dr-vel__names,
+.dr-em__content,
+.dr-got__cols,
+.dr-cel__names {
+  animation: dr-rise 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.dr-burg__name,
+.dr-mg__name,
+.dr-bt__name,
+.dr-db__name,
+.dr-vel__name,
+.dr-em__vertical span,
+.dr-cel__name {
+  animation: dr-rise 1.1s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.dr-rose,
+.dr-peony,
+.dr-orchid,
+.dr-branch,
+.dr-fern {
+  transform-origin: 50% 80%;
+}
+
+.dr-burg__rose--top,
+.dr-mg__bloom--a,
+.dr-vel__peony--left,
+.dr-got__rose {
+  animation: dr-sway 9s ease-in-out infinite alternate;
+}
+
+.dr-burg__rose--small,
+.dr-mg__bloom--b,
+.dr-vel__peony--right,
+.dr-db__rose {
+  animation: dr-sway 11s ease-in-out infinite alternate-reverse;
+}
+
+.dr-burg__rule,
+.dr-db__leafrule span,
+.dr-vel__rule span,
+.dr-cel__rule span,
+.dr-bt__hair {
+  animation: dr-breathe 5s ease-in-out infinite;
+}
+
+.dr-starfield__spark,
+.dr-cel__orbit-dot {
+  animation: dr-twinkle 4.5s ease-in-out infinite;
+}
+
+.inv--still .dr *,
+.inv--still .dr *::before,
+.inv--motion-none .dr * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr *,
+  .dr *::before {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Guest page (.xp) — the published experience keeps each design's identity
+   ========================================================================== */
+
+.xp[class*='xp--dr-'] {
+  --xp-display: 'Playfair Display', 'Cormorant Garamond', 'Times New Roman', serif;
+  background-color: var(--xp-paper);
+  color: var(--xp-ink);
+}
+
+.xp[class*='xp--dr-'] .xp-title,
+.xp[class*='xp--dr-'] .xp-letter__names,
+.xp[class*='xp--dr-'] .xp-date__day,
+.xp[class*='xp--dr-'] .xp-program__day-title,
+.xp[class*='xp--dr-'] .xp-closing__line,
+.xp[class*='xp--dr-'] .xp-foot__names {
+  font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+  font-weight: 500;
+}
+
+.xp[class*='xp--dr-'] .xp-eyebrow {
+  letter-spacing: 0.32em;
+  color: var(--xp-accent);
+}
+
+.xp[class*='xp--dr-'] .xp-bar {
+  background: var(--xp-paper);
+  border-bottom-color: var(--xp-line);
+}
+
+.xp[class*='xp--dr-'] .xp-bar__mark {
+  border-radius: 50%;
+  border-color: var(--xp-accent);
+  color: var(--xp-accent);
+  font-family: 'Cinzel', 'Cormorant Garamond', serif;
+}
+
+.xp[class*='xp--dr-'] .xp main > section {
+  border-top: 1px solid var(--xp-line);
+  background: var(--xp-paper);
+}
+
+.xp[class*='xp--dr-'] .xp-btn--solid {
+  background: var(--xp-ink);
+  color: var(--xp-paper);
+}
+
+.xp[class*='xp--dr-'] .xp-date__big {
+  color: var(--xp-ink);
+}
+
+.xp[class*='xp--dr-'] .xp-letter__names {
+  font-style: italic;
+}
+
+/* Each dark style keeps its own public-page signature (solid colours only). */
+
+.xp.xp--dr-burgundy .xp-bar__mark {
+  border-radius: 4px;
+}
+
+.xp.xp--dr-burgundy .xp main > section {
+  border-top-color: rgba(201, 164, 106, 0.35);
+}
+
+.xp.xp--dr-burgundy .xp-letter__inner,
+.xp.xp--dr-burgundy .xp-date__inner,
+.xp.xp--dr-burgundy .xp-program__inner {
+  border-left: 1px solid rgba(201, 164, 106, 0.4);
+  padding-left: clamp(16px, 4vw, 34px);
+  text-align: left;
+}
+
+.xp.xp--dr-burgundy .xp-letter__names {
+  justify-content: flex-start;
+}
+
+.xp.xp--dr-burgundy .xp-title,
+.xp.xp--dr-burgundy .xp-eyebrow {
+  text-align: left;
+}
+
+.xp.xp--dr-midnight-garden .xp main > section {
+  border-top-color: rgba(185, 199, 168, 0.28);
+}
+
+.xp.xp--dr-midnight-garden .xp-title {
+  letter-spacing: 0.02em;
+}
+
+.xp.xp--dr-midnight-garden .xp-letter__inner {
+  position: relative;
+  padding-top: clamp(24px, 6vw, 48px);
+}
+
+.xp.xp--dr-midnight-garden .xp-letter__inner::before {
+  content: '❦';
+  display: block;
+  margin: 0 auto 14px;
+  font-size: 22px;
+  color: var(--xp-accent);
+  opacity: 0.8;
+}
+
+.xp.xp--dr-black-tie .xp main > section {
+  border-top: 4px double var(--xp-accent);
+}
+
+.xp.xp--dr-black-tie .xp-eyebrow,
+.xp.xp--dr-black-tie .xp-title,
+.xp.xp--dr-black-tie .xp-letter__names {
+  font-family: 'Cinzel', 'Cormorant Garamond', serif !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.xp.xp--dr-black-tie .xp-letter__names {
+  font-style: normal;
+  font-size: clamp(28px, 6vw, 52px);
+}
+
+.xp.xp--dr-black-tie .xp-bar__mark {
+  border-radius: 0;
+  font-family: 'Cinzel', serif;
+}
+
+.xp.xp--dr-black-tie .xp-btn--solid {
+  background: transparent;
+  color: var(--xp-ink);
+  border: 1px solid var(--xp-accent);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.xp.xp--dr-dark-botanical .xp main > section {
+  border-top-color: rgba(188, 165, 122, 0.3);
+}
+
+.xp.xp--dr-dark-botanical .xp-letter__inner {
+  border: 1px solid rgba(188, 165, 122, 0.35);
+  padding: clamp(18px, 5vw, 40px);
+  position: relative;
+}
+
+.xp.xp--dr-dark-botanical .xp-letter__inner::before,
+.xp.xp--dr-dark-botanical .xp-letter__inner::after {
+  content: '❧';
+  position: absolute;
+  top: 8px;
+  font-size: 18px;
+  color: var(--xp-accent);
+  opacity: 0.75;
+}
+
+.xp.xp--dr-dark-botanical .xp-letter__inner::before { left: 10px; }
+.xp.xp--dr-dark-botanical .xp-letter__inner::after { right: 10px; transform: scaleX(-1); }
+
+.xp.xp--dr-dark-botanical .xp-title {
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+.xp.xp--dr-velvet .xp main > section {
+  border-top: 1px solid rgba(208, 160, 148, 0.35);
+}
+
+.xp.xp--dr-velvet .xp-letter__names,
+.xp.xp--dr-velvet .xp-closing__line {
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+
+.xp.xp--dr-velvet .xp-bar {
+  border-bottom: 4px double rgba(208, 160, 148, 0.5);
+}
+
+.xp.xp--dr-velvet .xp-title::after {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 1px;
+  margin: 14px auto 0;
+  background: var(--xp-accent);
+  opacity: 0.6;
+}
+
+.xp.xp--dr-royal-emerald .xp main > section {
+  border-top-color: rgba(214, 180, 108, 0.4);
+}
+
+.xp.xp--dr-royal-emerald .xp main {
+  border-left: 2px solid var(--xp-accent);
+  margin-left: clamp(10px, 3vw, 26px);
+}
+
+.xp.xp--dr-royal-emerald .xp-title,
+.xp.xp--dr-royal-emerald .xp-eyebrow {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.xp.xp--dr-royal-emerald .xp-letter__names {
+  font-family: 'Cinzel', 'Cormorant Garamond', serif;
+  letter-spacing: 0.08em;
+}
+
+.xp.xp--dr-royal-emerald .xp-date__day {
+  font-family: 'Cinzel', serif;
+  color: var(--xp-accent);
+}
+
+.xp.xp--dr-royal-emerald .xp-bar__mark {
+  border-radius: 2px;
+  color: var(--xp-paper);
+  background: var(--xp-accent);
+  border-color: var(--xp-accent);
+}
+
+.xp.xp--dr-gothic .xp main > section {
+  border-top: 1px solid var(--xp-ink);
+}
+
+.xp.xp--dr-gothic .xp-letter__names {
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  font-size: clamp(34px, 8vw, 72px);
+  line-height: 0.95;
+}
+
+.xp.xp--dr-gothic .xp-title {
+  font-family: 'Cinzel', 'Cormorant Garamond', serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.xp.xp--dr-gothic .xp-eyebrow {
+  letter-spacing: 0.4em;
+}
+
+.xp.xp--dr-gothic .xp-bar__mark {
+  border-radius: 0;
+  border-color: var(--xp-ink);
+  color: var(--xp-ink);
+}
+
+.xp.xp--dr-gothic .xp main {
+  border-left: 1px solid var(--xp-ink);
+  margin-left: clamp(8px, 2.4vw, 22px);
+}
+
+.xp.xp--dr-celestial .xp main > section {
+  border-top-color: rgba(205, 183, 128, 0.3);
+}
+
+.xp.xp--dr-celestial .xp-letter__names,
+.xp.xp--dr-celestial .xp-title {
+  letter-spacing: 0.06em;
+}
+
+.xp.xp--dr-celestial .xp-letter__inner {
+  position: relative;
+}
+
+.xp.xp--dr-celestial .xp-letter__inner::before {
+  content: '✦';
+  display: block;
+  margin: 0 auto 12px;
+  font-size: 16px;
+  color: var(--xp-accent);
+}
+
+.xp.xp--dr-celestial .xp-bar__mark {
+  border-color: var(--xp-accent);
+  box-shadow: 0 0 0 4px rgba(205, 183, 128, 0.12);
+}
+
+.xp.xp--dr-celestial .xp-date__inner::after {
+  content: '✦';
+  display: block;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--xp-accent);
+  opacity: 0.8;
+}
+
+/* Public page motion: subtle, and switched off for reduced-motion guests. */
+
+@keyframes dr-xp-twinkle {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.xp.xp--dr-celestial .xp-letter__inner::before,
+.xp.xp--dr-celestial .xp-date__inner::after,
+.xp.xp--dr-dark-botanical .xp-letter__inner::before,
+.xp.xp--dr-dark-botanical .xp-letter__inner::after,
+.xp.xp--dr-midnight-garden .xp-letter__inner::before {
+  animation: dr-xp-twinkle 5s ease-in-out infinite;
+}
+
+.xp--motion-none [class*='xp--dr-'] *::before,
+.xp--motion-none [class*='xp--dr-'] *::after,
+.xp--motion-reduced [class*='xp--dr-'] *::before,
+.xp--motion-reduced [class*='xp--dr-'] *::after {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp[class*='xp--dr-'] *::before,
+  .xp[class*='xp--dr-'] *::after {
+    animation: none !important;
+  }
+}
+
+/* Opening cover stage follows the dark palette so the names and date keep
+   contrast on every Dark Romance design. Solid palette colours only. */
+.xp[class*='xp--dr-'] .co {
+  --co-paper: var(--xp-paper);
+  --co-ink: var(--xp-ink);
+  --co-muted: var(--xp-muted);
+  --co-accent: var(--xp-accent);
+  --co-line: var(--xp-line);
+  --co-sage: var(--xp-muted);
+  --co-display: 'Playfair Display', 'Cormorant Garamond', 'Times New Roman', serif;
+}
+
+.xp[class*='xp--dr-'] .co__light {
+  background: none;
+}
+
+.xp[class*='xp--dr-'] .co__frame {
+  background: var(--xp-surface);
+}
+
+.xp[class*='xp--dr-'] .co__names {
+  color: var(--xp-ink);
+}

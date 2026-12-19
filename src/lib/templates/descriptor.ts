@@ -27,6 +27,14 @@ const ART_DIRECTIONS: Record<string, string> = {
   floralBirds: 'Floral birds',
   pinkOval: 'Soft pink',
   ivoryArch: 'Ivory architectural',
+  burgundyRomance: 'Burgundy romance',
+  midnightGarden: 'Midnight garden',
+  blackTie: 'Black tie',
+  darkBotanical: 'Dark botanical',
+  velvetRomance: 'Velvet romance',
+  royalEmerald: 'Royal emerald',
+  gothicEditorial: 'Gothic editorial',
+  midnightCelestial: 'Midnight celestial',
 };
 
 export function artDirection(template: Template): string {
