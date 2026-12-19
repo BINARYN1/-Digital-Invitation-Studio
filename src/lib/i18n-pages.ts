@@ -114,7 +114,7 @@ export const PAGE_ENTRIES = {
 
   /* ---------------- Home ---------------- */
   homeSeoTitle: ['Taklifnoma Studio — film kabi ochiladigan raqamli taklifnomalar', 'Taklifnoma Studio — цифровые приглашения, которые открываются как фильм', 'Taklifnoma Studio — digital invitations that open like a film'],
-  homeSeoDescription: ['3D konvert, jonli musiqa va RSVP bir havolada. 106 tayyor kompozitsiya, 11 tadbir turi: nikoh, fotiha, beshik, yubiley, korporativ.', '3D-конверт, живая музыка и RSVP в одной ссылке. 106 готовых композиций, 11 видов событий: свадьба, помолвка, бешик, юбилей, корпоратив.', 'A 3D envelope, live music and RSVP in one link. 106 ready compositions, 11 event types: wedding, engagement, cradle, anniversary, corporate.'],
+  homeSeoDescription: ['3D konvert, jonli musiqa va RSVP bir havolada. 121 tayyor kompozitsiya, 11 tadbir turi: nikoh, fotiha, beshik, yubiley, korporativ.', '3D-конверт, живая музыка и RSVP в одной ссылке. 121 готовая композиция, 11 видов событий: свадьба, помолвка, бешик, юбилей, корпоратив.', 'A 3D envelope, live music and RSVP in one link. 121 ready compositions, 11 event types: wedding, engagement, cradle, anniversary, corporate.'],
   homeKicker: ['Taklifnoma Studio', 'Taklifnoma Studio', 'Taklifnoma Studio'],
   homeFilmTitle: ['Har bir taklif film kabi ochiladi', 'Каждое приглашение открывается как фильм', 'Every invitation opens like a film'],
   homeHeroTopLeft: ['Raqamli taklifnomalar studiyasi', 'Студия цифровых приглашений', 'Digital invitation studio'],
@@ -171,7 +171,7 @@ export const PAGE_ENTRIES = {
   homeProcessTitleB: ['Bir necha daqiqa.', 'Несколько минут.', 'A few minutes.'],
   homeStep1Title: ['Shablonni tanlang', 'Выберите шаблон', 'Choose a template'],
   homeStep1Text: ["Tadbir turi bo'yicha filtrlang. Har bir shablon — tayyor kompozitsiya: qog'oz, shrift, rang.", 'Отфильтруйте по типу события. Каждый шаблон — готовая композиция: бумага, шрифт, цвет.', 'Filter by event type. Every template is a ready composition: paper, font and colour.'],
-  homeStep1Meta: ['106 kompozitsiya · 11 tadbir turi', '106 композиций · 11 видов событий', '106 compositions · 11 event types'],
+  homeStep1Meta: ['121 kompozitsiya · 11 tadbir turi', '121 композиция · 11 видов событий', '121 compositions · 11 event types'],
   homeStep2Title: ['O‘zingizga moslang', 'Адаптируйте под себя', 'Make it yours'],
   homeStep2Text: ['Ismlar, sana, manzil, suratlar va musiqa. Tahrir paytida taklifnoma jonli ko‘rinadi.', 'Имена, дата, адрес, фото и музыка. Во время правки приглашение выглядит как живое.', 'Names, date, venue, photos and music. The invitation updates live while you edit.'],
   homeStep2Meta: ['Vizual muharrir · jonli ko‘rinish', 'Визуальный редактор · живой вид', 'Visual editor · live preview'],
