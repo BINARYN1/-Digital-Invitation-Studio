@@ -8,10 +8,12 @@ import { recipeForTemplateId, type TemplateRecipe } from '../../lib/templates/id
 import { darkRomanceKeyOf } from '../../lib/templates/darkRomance';
 import { handPaintedKeyOf } from '../../lib/templates/handPainted';
 import { unusualShapeKeyOf } from '../../lib/templates/unusualShapes';
+import { heritageKeyOf } from '../../lib/templates/heritage';
 import { LAYOUT_COMPONENTS } from './layouts';
 import { DarkRomanceComposition } from './darkRomance';
 import { HandPaintedComposition } from './handPainted';
 import { UnusualShapeComposition } from './unusualShapes';
+import { HeritageComposition } from './heritage';
 import { RecipeOrnament, RecipePattern, RecipePhotoCameo } from './RecipeLayer';
 import '../../styles/layouts-extra.css';
 import '../../styles/design-controls.css';
@@ -75,6 +77,7 @@ export function InvitationCanvas({
   const drKey = darkRomanceKeyOf(invitation.templateId);
   const hpKey = handPaintedKeyOf(invitation.templateId);
   const ueKey = unusualShapeKeyOf(invitation.templateId);
+  const hzKey = heritageKeyOf(invitation.templateId);
   const canvasRef = useRef<HTMLDivElement>(null);
   const decorations = custom.decorations ?? [];
 
@@ -132,6 +135,8 @@ export function InvitationCanvas({
         hpKey ? `inv--hp-${hpKey}` : '',
         ueKey ? 'inv--ue' : '',
         ueKey ? `inv--ue-${ueKey}` : '',
+        hzKey ? 'inv--hz' : '',
+        hzKey ? `inv--hz-${hzKey}` : '',
         design.palette.dark ? 'is-dark' : '',
         `inv--type-${custom.textScale ?? 'base'}`,
         `inv--align-${custom.align ?? 'template'}`,
@@ -153,6 +158,7 @@ export function InvitationCanvas({
       data-dr={drKey}
       data-hp={hpKey}
       data-ue={ueKey}
+      data-hz={hzKey}
       data-name-size={nameSize(content.firstName, content.secondName)}
       onClick={
         onPick
@@ -217,6 +223,13 @@ export function InvitationCanvas({
             qrSrc={qrSrc}
             recipe={recipe}
           />
+        ) : hzKey ? (
+          <HeritageComposition
+            invitation={invitation}
+            message={message}
+            qrSrc={qrSrc}
+            recipe={recipe}
+          />
         ) : LayoutComponent ? (
           <LayoutComponent invitation={invitation} message={message} qrSrc={qrSrc} recipe={recipe} />
         ) : (
@@ -228,7 +241,7 @@ export function InvitationCanvas({
         )}
       </div>
 
-      {drKey || hpKey || ueKey ? null : (
+      {drKey || hpKey || ueKey || hzKey ? null : (
         <>
           <RecipePhotoCameo invitation={invitation} recipe={recipe} />
           <RecipePattern recipe={recipe} color={design.palette.accent} />

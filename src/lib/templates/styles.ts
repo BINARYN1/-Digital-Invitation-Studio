@@ -79,6 +79,11 @@ export const DESIGN_STYLES: DesignStyleMeta[] = [
     label: 'Shapes & editorial',
     description: "Die-cut shakllar, qatlamli oynalar va jurnal uslubidagi assimetrik kompozitsiyalar.",
   },
+  {
+    id: 'uzbek-heritage',
+    label: 'Uzbek heritage',
+    description: "Suzani, islimi, girih va Registon koshinlari — o‘zbek merosi zamonaviy tipografiya bilan.",
+  },
 ];
 
 const STYLE_BY_ID = new Map(DESIGN_STYLES.map((style) => [style.id, style]));
@@ -133,6 +138,14 @@ const STYLE_BY_PALETTE: Record<string, DesignStyleId> = {
   editorialInkPaper: 'shapes-editorial',
   coverIvory: 'shapes-editorial',
   foldedRust: 'shapes-editorial',
+  suzaniRuby: 'uzbek-heritage',
+  bukharaRoyal: 'uzbek-heritage',
+  samarkandTile: 'uzbek-heritage',
+  orientalFloral: 'uzbek-heritage',
+  embroideryCotton: 'uzbek-heritage',
+  minimalGirih: 'uzbek-heritage',
+  heritageLeather: 'uzbek-heritage',
+  silkRoadSand: 'uzbek-heritage',
 };
 
 /** Layout → movement, used when a seed names no style of its own. */

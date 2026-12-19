@@ -51,6 +51,14 @@ const ART_DIRECTIONS: Record<string, string> = {
   editorialInkPaper: 'Asymmetric editorial',
   coverIvory: 'Magazine cover',
   foldedRust: 'Folded paper',
+  suzaniRuby: 'Modern suzani',
+  bukharaRoyal: 'Royal Bukhara gold',
+  samarkandTile: 'Samarkand tilework',
+  orientalFloral: 'Oriental gul garden',
+  embroideryCotton: 'Cross-stitch embroidery',
+  minimalGirih: 'Minimal girih',
+  heritageLeather: 'Heirloom wedding book',
+  silkRoadSand: 'Contemporary Silk Road',
 };
 
 export function artDirection(template: Template): string {

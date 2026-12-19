@@ -19,63 +19,63 @@ import { recommendedTrackFor } from './music';
 
 const CATEGORY_COPY: Record<CategoryId, { title: string; message: string; dress: string }> = {
   nikoh: {
-    title: 'Nikoh to\'yi',
+    title: 'Nikoh to‘yi',
     message:
-      "Qalbimiz bir bo'ldi. Hayotimizning eng baxtli kunini siz azizlar bilan birga nishonlashni niyat qildik. Tashrifingiz biz uchun eng katta sovg'a.",
+      "Qalbimiz bir bo‘ldi. Hayotimizning eng baxtli kunini siz azizlar bilan birga nishonlashni niyat qildik. Tashrifingiz biz uchun eng katta sovg‘a.",
     dress: 'Oq va nozik pushti ohanglar',
   },
   fotiha: {
-    title: 'Fotiha to\'yi',
+    title: 'Fotiha to‘yi',
     message:
-      "Ikki oilaning roziligi bilan fotiha marosimini o'tkazamiz. Duolaringiz va tashrifingiz biz uchun qadrli.",
+      "Ikki oilaning roziligi bilan fotiha marosimini o‘tkazamiz. Duolaringiz va tashrifingiz biz uchun qadrli.",
     dress: 'Klassik va vazmin',
   },
   'qiz-uzatish': {
     title: 'Qiz uzatish',
     message:
-      "Qizimizning ona uyidan chiqish kuni. Bu iliq kechada sizni ham yonimizda ko'rishni istaymiz.",
+      "Qizimizning ona uyidan chiqish kuni. Bu iliq kechada sizni ham yonimizda ko‘rishni istaymiz.",
     dress: 'Iliq va ochiq ranglar',
   },
   sunnat: {
-    title: "Sunnat to'yi",
+    title: 'Sunnat to‘yi',
     message:
-      "O'g'limizning sunnat to'yini nishonlaymiz. Farzandimiz uchun duo qilishga tashrif buyuring.",
+      "O‘g‘limizning sunnat to‘yini nishonlaymiz. Farzandimiz uchun duo qilishga tashrif buyuring.",
     dress: 'Erkin va qulay',
   },
   beshik: {
-    title: "Beshik to'yi",
+    title: 'Beshik to‘yi',
     message:
       "Chaqaloqimizni beshikka solmoqdamiz. Ilk bayramimizga sizni chin dildan taklif qilamiz.",
     dress: 'Yumshoq va iliq ranglar',
   },
   'tugilgan-kun': {
-    title: "Tug'ilgan kun",
+    title: 'Tug‘ilgan kun',
     message:
-      "Yana bir yil, yana bir quvonch. Tug'ilgan kunimni siz bilan birga nishonlashni xohlayman.",
+      "Yana bir yil, yana bir quvonch. Tug‘ilgan kunimni siz bilan birga nishonlashni xohlayman.",
     dress: 'Erkin uslub',
   },
   yubiley: {
     title: 'Yubiley',
     message:
-      "Umrimizning muhim sanasini oilamiz va do'stlarimiz davrasida nishonlaymiz. Sizni kutamiz.",
-    dress: "Tantanali, qorong'i ohanglar",
+      "Umrimizning muhim sanasini oilamiz va do‘stlarimiz davrasida nishonlaymiz. Sizni kutamiz.",
+    dress: 'Tantanali, qorong‘i ohanglar',
   },
   bitiruv: {
     title: 'Bitiruv kechasi',
     message:
-      "O'qish yillari yakunlandi. Yangi yo'l boshlanishini siz azizlar bilan nishonlaymiz.",
+      "O‘qish yillari yakunlandi. Yangi yo‘l boshlanishini siz azizlar bilan nishonlaymiz.",
     dress: 'Zamonaviy va yorqin',
   },
   'nahor-oshi': {
     title: 'Nahor oshi',
     message:
-      "Tonggi dasturxonimizga tashrif buyurib, duo qilishingizni so'raymiz. Mehmonimiz bo'ling.",
+      "Tonggi dasturxonimizga tashrif buyurib, duo qilishingizni so‘raymiz. Mehmonimiz bo‘ling.",
     dress: 'Qulay kundalik',
   },
   korporativ: {
     title: 'Korporativ kecha',
     message:
-      "Yakunlangan yil va erishilgan natijalar uchun jamoamizni bir joyga yig'moqdamiz. Ishtirokingiz uchun minnatdormiz.",
+      "Yakunlangan yil va erishilgan natijalar uchun jamoamizni bir joyga yig‘moqdamiz. Ishtirokingiz uchun minnatdormiz.",
     dress: 'Business casual',
   },
   boshqa: {
@@ -104,13 +104,13 @@ export function defaultContent(template: Template): InvitationContent {
     secondParents: weddingLike ? 'Yusupovlar oilasi' : '',
     dateISO: defaultDateISO(),
     timeText: '18:00',
-    venue: weddingLike ? "«Navro'z» to'yxonasi" : "«Bog'» restorani",
-    address: 'Toshkent shahri, Amir Temur shoh ko\'chasi 12',
+    venue: weddingLike ? '«Navro‘z» to‘yxonasi' : '«Bog‘» restorani',
+    address: 'Toshkent shahri, Amir Temur shoh ko‘chasi 12',
     venues: [
       {
         id: uid('v_'),
-        name: weddingLike ? "«Navro'z» to'yxonasi" : "«Bog'» restorani",
-        address: 'Toshkent shahri, Amir Temur shoh ko\'chasi 12',
+        name: weddingLike ? '«Navro‘z» to‘yxonasi' : '«Bog‘» restorani',
+        address: 'Toshkent shahri, Amir Temur shoh ko‘chasi 12',
       },
     ],
     timeZone: 'Asia/Tashkent',

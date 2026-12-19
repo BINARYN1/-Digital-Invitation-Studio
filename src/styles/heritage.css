@@ -1,0 +1,2296 @@
+/* ==========================================================================
+   Uzbek Heritage — Modern Luxury wedding collection
+   --------------------------------------------------------------------------
+   Eight original compositions (820 × 1180): Modern Suzani, Royal Bukhara,
+   Samarkand Architecture, Oriental Floral, Traditional Embroidery, Minimal
+   National Ornament, Heritage Wedding Book and Contemporary Silk Road.
+   Ornament is built from SVG: suzani rosettes and bands, islimi scrolls,
+   girih stars, a peshtoq portal, gul and pomegranate branches, cross-stitch
+   bands, book medallion and silk ribbons.
+   ========================================================================== */
+
+.hz-shell {
+  width: 100%;
+  height: 100%;
+}
+
+.hz {
+  --hz-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --hz-sans: 'Jost', 'Inter', system-ui, sans-serif;
+  --hz-caps: 'Marcellus', 'Cormorant Garamond', serif;
+  --hz-gold: #c9a24b;
+  --hz-gold-deep: #8a6426;
+  --hz-lapis: #1f5e96;
+  --hz-turq: #2e9498;
+  position: relative;
+  width: 820px;
+  height: 1180px;
+  overflow: hidden;
+  background: var(--inv-paper);
+  color: var(--inv-ink);
+  font-family: var(--hz-serif);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hz *,
+.hz *::before,
+.hz *::after {
+  box-sizing: border-box;
+}
+
+.hz p {
+  margin: 0;
+}
+
+.inv--hz .inv-pattern,
+.inv--hz .inv-ornament-layer,
+.inv--hz .inv-cameo {
+  display: none;
+}
+
+.inv--hz .inv-layout {
+  inset: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.hz-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hz-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hz-eyebrow {
+  display: block;
+  font-family: var(--hz-caps);
+  font-size: 10px;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.hz-sub {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--hz-sans);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--inv-muted);
+}
+
+.hz-message {
+  font-size: 14.5px;
+  line-height: 1.78;
+  color: var(--inv-ink);
+  opacity: 0.88;
+}
+
+.hz-meta {
+  margin: 0;
+}
+
+.hz-meta dt {
+  margin-bottom: 5px;
+  font-family: var(--hz-caps);
+  font-size: 8.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.hz-meta dd {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.hz-foot {
+  font-family: var(--hz-sans);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--inv-muted);
+}
+
+.hz-foot .inv-parents {
+  display: block;
+}
+
+/* ---- Ornament kit ------------------------------------------------------- */
+
+.hz-girih__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.hz-girih__line--thin {
+  stroke-width: 1.1;
+}
+.hz-girih__fill {
+  fill: var(--inv-surface);
+}
+.hz-girih__dot {
+  fill: currentColor;
+}
+
+.hz-islimi-div__leaf path {
+  fill: var(--inv-accent);
+  opacity: 0.88;
+}
+.hz-islimi-div__vine path {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hz-islimi-div__star {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.4;
+}
+.hz-islimi-div__dot {
+  fill: var(--inv-accent);
+}
+
+.hz-islimi-corner {
+  color: var(--inv-accent);
+}
+.hz-islimi-corner__vine path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hz-islimi-corner__leaf path {
+  fill: currentColor;
+  opacity: 0.85;
+}
+.hz-islimi-corner__bud circle,
+.hz-islimi-corner__bud path {
+  fill: currentColor;
+}
+
+.hz-book-med__ring {
+  fill: none;
+  stroke: var(--hz-gold-deep);
+  stroke-width: 1.6;
+}
+.hz-book-med__ring--thin {
+  stroke-width: 0.9;
+  opacity: 0.7;
+}
+.hz-book-med__petal {
+  fill: var(--hz-gold-deep);
+  opacity: 0.85;
+}
+.hz-book-med__star {
+  fill: none;
+  stroke: var(--hz-gold-deep);
+  stroke-width: 1.3;
+}
+.hz-book-med__core {
+  fill: var(--hz-page);
+  stroke: var(--hz-gold-deep);
+  stroke-width: 1.2;
+}
+
+/* Suzani rosette */
+.hz-suz-med__ring {
+  fill: none;
+  stroke: var(--hz-teal, #2c7c84);
+  stroke-width: 2.6;
+}
+.hz-suz-med__ring--thin {
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+.hz-suz-med__bead {
+  fill: var(--hz-gold, #d3a24c);
+}
+.hz-suz-med__petal--a {
+  fill: var(--inv-accent);
+}
+.hz-suz-med__petal--b {
+  fill: var(--hz-rose-light, #eab3ad);
+}
+.hz-suz-med__vein {
+  fill: none;
+  stroke: #fff7ec;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.hz-suz-med__leaf {
+  fill: var(--hz-teal, #2c7c84);
+  opacity: 0.9;
+}
+.hz-suz-med__dash {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+
+/* Suzani band */
+.hz-suz-band__rule {
+  fill: none;
+  stroke: var(--inv-ink);
+  stroke-width: 1.6;
+  opacity: 0.6;
+}
+.hz-suz-band__rule--thin {
+  stroke-width: 0.9;
+  opacity: 0.4;
+}
+.hz-suz-band__vine {
+  fill: none;
+  stroke: var(--hz-teal, #2c7c84);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.hz-suz-band__flower {
+  fill: var(--inv-accent);
+}
+.hz-suz-band__flower--b {
+  fill: var(--hz-gold, #d3a24c);
+}
+.hz-suz-band__petal {
+  fill: var(--hz-teal, #2c7c84);
+  opacity: 0.85;
+}
+.hz-suz-band__heart {
+  fill: #fff7ec;
+}
+.hz-suz-band__leaf {
+  fill: var(--hz-teal, #2c7c84);
+  opacity: 0.8;
+}
+
+/* Embroidery band */
+.hz-em-band__edge {
+  fill: none;
+  stroke: var(--hz-ink, #26201d);
+  stroke-width: 2;
+}
+.hz-em-band__stitch {
+  fill: none;
+  stroke: var(--hz-red, #b02a2f);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+.hz-em-band__diamond {
+  fill: none;
+  stroke: var(--hz-red, #b02a2f);
+  stroke-width: 2.6;
+  stroke-dasharray: 4 2.5;
+}
+.hz-em-band__diamond--inner {
+  stroke: var(--hz-ink, #26201d);
+  stroke-width: 1.5;
+  stroke-dasharray: 2.5 2;
+}
+.hz-em-band__x {
+  fill: none;
+  stroke: var(--hz-red, #b02a2f);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.hz-em-band__x--black {
+  stroke: var(--hz-ink, #26201d);
+}
+.hz-em-band__bead {
+  fill: var(--hz-red, #b02a2f);
+}
+.hz-em-band__bead--dark {
+  fill: var(--hz-ink, #26201d);
+}
+
+/* Samarkand portal */
+.hz-sm-portal__wall {
+  fill: #fbf8f0;
+  stroke: var(--hz-lapis, #1f5e96);
+  stroke-width: 2.4;
+}
+.hz-sm-portal__frame {
+  fill: none;
+  stroke: var(--hz-lapis, #1f5e96);
+  stroke-width: 2.4;
+}
+.hz-sm-portal__frame--thin {
+  stroke-width: 1;
+  opacity: 0.65;
+}
+.hz-sm-portal__frieze {
+  fill: #dcedec;
+  stroke: var(--hz-lapis, #1f5e96);
+  stroke-width: 1.6;
+}
+.hz-sm-portal__line {
+  fill: none;
+  stroke: var(--hz-lapis, #1f5e96);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.hz-sm-portal__line--thin {
+  stroke-width: 1;
+  opacity: 0.65;
+}
+.hz-sm-portal__star {
+  fill: var(--hz-turq, #2e9498);
+  stroke: var(--hz-lapis, #1f5e96);
+  stroke-width: 0.8;
+}
+.hz-sm-portal__col {
+  fill: #e9f1f1;
+  stroke: var(--hz-lapis, #1f5e96);
+  stroke-width: 1.6;
+}
+.hz-sm-portal__band {
+  fill: none;
+  stroke: var(--hz-gold, #c9a24b);
+  stroke-width: 2.2;
+}
+.hz-sm-portal__spandrel {
+  fill: #e2eef0;
+  stroke: none;
+}
+.hz-sm-portal__rosette {
+  fill: var(--hz-turq, #2e9498);
+  opacity: 0.85;
+}
+.hz-sm-portal__rosette-heart {
+  fill: var(--hz-gold, #c9a24b);
+}
+.hz-sm-portal__opening {
+  fill: var(--inv-paper);
+}
+.hz-sm-portal__arch {
+  fill: none;
+  stroke: var(--hz-lapis, #1f5e96);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hz-sm-portal__arch--inner {
+  stroke: var(--hz-turq, #2e9498);
+  stroke-width: 1.6;
+}
+.hz-sm-portal__arch--muq {
+  stroke-width: 1.2;
+  opacity: 0.6;
+}
+
+/* Gul crest */
+.hz-fl-flower__petal {
+  fill: #d98a92;
+  opacity: 0.94;
+}
+.hz-fl-flower__petal--soft {
+  fill: #f0c2b8;
+}
+.hz-fl-flower__vein {
+  fill: none;
+  stroke: #b85f6c;
+  stroke-width: 1;
+  opacity: 0.65;
+  stroke-linecap: round;
+}
+.hz-fl-flower__heart {
+  fill: var(--hz-gold, #d8a84e);
+}
+.hz-fl-flower__seed {
+  fill: #b85f6c;
+}
+.hz-fl-crest__stem path {
+  fill: none;
+  stroke: #7c8f6c;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.hz-fl-crest__leaf path {
+  fill: #8fa37c;
+}
+.hz-fl-crest__bud circle {
+  fill: #d98a92;
+}
+.hz-fl-crest__bud path {
+  fill: #8fa37c;
+}
+
+/* Pomegranate branch */
+.hz-fl-branch__stem {
+  fill: none;
+  stroke: #7c8f6c;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.hz-fl-branch__stem--thin {
+  stroke-width: 1.4;
+  opacity: 0.8;
+}
+.hz-fl-branch__leaf {
+  fill: #8fa37c;
+}
+.hz-fl-branch__leaf--dark {
+  fill: #6e8360;
+}
+.hz-fl-branch__vein {
+  fill: none;
+  stroke: #5f7355;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.hz-fl-branch__fruit {
+  fill: #c05a6a;
+}
+.hz-fl-branch__fruit--soft {
+  fill: #d98a92;
+}
+.hz-fl-branch__crown {
+  fill: #c05a6a;
+}
+.hz-fl-branch__bloom {
+  fill: #f8e9e6;
+  stroke: #c05a6a;
+  stroke-width: 1;
+}
+.hz-fl-branch__seed {
+  fill: #c05a6a;
+}
+
+/* Silk road ribbons */
+.hz-sr-bg__lapis {
+  fill: #223a63;
+}
+.hz-sr-bg__clay {
+  fill: #c2623c;
+}
+.hz-sr-bg__goldline {
+  fill: none;
+  stroke: #d9a85b;
+  stroke-width: 3;
+}
+.hz-sr-bg__goldline--thin {
+  stroke-width: 1.4;
+  opacity: 0.8;
+}
+.hz-sr-route__path {
+  fill: none;
+  stroke: #1f2b3c;
+  stroke-width: 1.6;
+  stroke-dasharray: 1 8;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.hz-sr-route__node {
+  fill: var(--inv-surface, #faf3e6);
+  stroke: #c2623c;
+  stroke-width: 1.5;
+}
+.hz-sr-route__dot {
+  fill: #223a63;
+}
+
+/* ---- 1. Modern Suzani --------------------------------------------------- */
+
+.hz--suzani {
+  --hz-teal: #2c7c84;
+  --hz-gold: #d3a24c;
+  --hz-rose-light: #eab3ad;
+  background: var(--inv-paper);
+}
+
+.hz-sz-band {
+  position: absolute;
+  left: 30px;
+  width: 760px;
+  height: 58px;
+  z-index: 2;
+}
+.hz-sz-band--top {
+  top: 38px;
+}
+.hz-sz-band--bottom {
+  bottom: 24px;
+  transform: scaleY(-1);
+}
+
+.hz-sz-eyebrow {
+  position: absolute;
+  top: 110px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  letter-spacing: 0.4em;
+  z-index: 3;
+}
+
+.hz-sz-med {
+  position: absolute;
+  left: 190px;
+  top: 140px;
+  width: 440px;
+  height: 440px;
+  z-index: 2;
+}
+
+.hz-sz-photo {
+  position: absolute;
+  left: 50%;
+  top: 265px;
+  width: 190px;
+  height: 190px;
+  margin: 0 0 0 -95px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e3d4cb;
+  border: 5px solid #fffbf4;
+  box-shadow:
+    0 0 0 1.5px var(--inv-accent),
+    0 12px 24px rgba(59, 31, 36, 0.18);
+  z-index: 3;
+}
+
+.hz-sz-names {
+  position: absolute;
+  top: 600px;
+  left: 84px;
+  right: 84px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-sz-name {
+  display: inline-block;
+  font-size: 80px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+  vertical-align: middle;
+}
+
+.hz-sz-name--second {
+  font-weight: 400;
+  font-style: italic;
+}
+
+.hz-sz-amp {
+  display: inline-block;
+  margin: 0 14px;
+  font-size: 40px;
+  font-style: italic;
+  color: var(--inv-accent);
+  vertical-align: middle;
+}
+
+.hz-sz-message {
+  position: absolute;
+  top: 706px;
+  left: 160px;
+  right: 160px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-sz-meta {
+  position: absolute;
+  top: 804px;
+  left: 104px;
+  right: 104px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-sz-meta > div {
+  padding-top: 12px;
+  border-top: 1px dashed rgba(184, 50, 60, 0.45);
+}
+
+.hz-sz-star {
+  position: absolute;
+  left: 50%;
+  top: 940px;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  color: var(--inv-accent);
+  opacity: 0.8;
+  z-index: 3;
+}
+
+.hz-sz-foot {
+  position: absolute;
+  bottom: 92px;
+  left: 100px;
+  right: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-sz-date {
+  font-family: var(--hz-caps);
+  font-size: 9.5px;
+  letter-spacing: 0.32em;
+  color: var(--inv-accent);
+}
+
+/* ---- 2. Royal Bukhara --------------------------------------------------- */
+
+.hz--bukhara {
+  background:
+    radial-gradient(circle at 50% 34%, rgba(201, 162, 75, 0.12), transparent 44%),
+    var(--inv-paper);
+}
+
+.hz-by-frame {
+  position: absolute;
+  inset: 34px;
+  border: 1.5px solid rgba(201, 162, 75, 0.85);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hz-by-frame::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(201, 162, 75, 0.35);
+}
+
+.hz-by-corner {
+  position: absolute;
+  width: 126px;
+  height: 126px;
+  z-index: 2;
+}
+.hz-by-corner--tl {
+  left: 40px;
+  top: 40px;
+}
+.hz-by-corner--tr {
+  right: 40px;
+  top: 40px;
+  transform: scaleX(-1);
+}
+.hz-by-corner--bl {
+  left: 40px;
+  bottom: 40px;
+  transform: scaleY(-1);
+}
+.hz-by-corner--br {
+  right: 40px;
+  bottom: 40px;
+  transform: scale(-1, -1);
+}
+
+.hz-by-top {
+  position: absolute;
+  left: 50%;
+  top: 78px;
+  width: 320px;
+  height: 38px;
+  margin-left: -160px;
+  z-index: 2;
+}
+
+.hz-by-eyebrow {
+  position: absolute;
+  top: 130px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--hz-gold);
+  letter-spacing: 0.4em;
+  z-index: 3;
+}
+
+.hz-by-names {
+  position: absolute;
+  top: 164px;
+  left: 70px;
+  right: 70px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-by-name {
+  display: inline-block;
+  font-size: 84px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+  vertical-align: middle;
+}
+
+.hz-by-name--second {
+  font-weight: 400;
+  font-style: italic;
+}
+
+.hz-by-amp {
+  display: inline-block;
+  margin: 0 12px;
+  font-size: 44px;
+  font-style: italic;
+  color: var(--hz-gold);
+  vertical-align: middle;
+}
+
+.hz-by-div {
+  position: absolute;
+  left: 50%;
+  top: 292px;
+  width: 250px;
+  height: 30px;
+  margin-left: -125px;
+  opacity: 0.85;
+  z-index: 2;
+}
+
+.hz-by-photo {
+  position: absolute;
+  left: 50%;
+  top: 352px;
+  width: 300px;
+  height: 376px;
+  margin: 0 0 0 -150px;
+  padding: 8px;
+  background: #1b2e4b;
+  border: 1.5px solid var(--hz-gold);
+  border-radius: 150px 150px 10px 10px;
+  box-shadow:
+    0 0 0 5px #132239,
+    0 0 0 6.5px rgba(201, 162, 75, 0.55),
+    0 18px 36px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+  z-index: 3;
+}
+
+.hz-by-photo .hz-photo {
+  border-radius: 142px 142px 4px 4px;
+}
+
+.hz-by-message {
+  position: absolute;
+  top: 770px;
+  left: 168px;
+  right: 168px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-by-meta {
+  position: absolute;
+  top: 858px;
+  left: 110px;
+  right: 110px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-by-meta > div {
+  padding-top: 12px;
+  border-top: 1px solid rgba(201, 162, 75, 0.45);
+}
+
+.hz-by-meta dt {
+  color: var(--hz-gold);
+}
+
+.hz-by-foot {
+  position: absolute;
+  bottom: 62px;
+  left: 100px;
+  right: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-by-foot > span {
+  font-family: var(--hz-caps);
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  color: var(--hz-gold);
+}
+
+/* ---- 3. Samarkand Architecture ------------------------------------------ */
+
+.hz--samarkand {
+  --hz-turq-soft: #dcedec;
+  background: var(--inv-paper);
+}
+
+.hz-sm-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hz-sm-portal {
+  position: absolute;
+  left: 110px;
+  top: 46px;
+  width: 600px;
+  height: 600px;
+  z-index: 2;
+}
+
+.hz-sm-photo {
+  position: absolute;
+  left: 280px;
+  top: 166px;
+  width: 260px;
+  height: 430px;
+  margin: 0;
+  overflow: hidden;
+  background: #cfd9de;
+  clip-path: url(#hz-sm-clip);
+  z-index: 3;
+}
+
+.hz-sm-rim {
+  position: absolute;
+  left: 110px;
+  top: 46px;
+  width: 600px;
+  height: 600px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.hz-sm-rim path {
+  fill: none;
+  stroke: var(--hz-lapis);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hz-sm-eyebrow {
+  position: absolute;
+  top: 640px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-sm-names {
+  position: absolute;
+  top: 660px;
+  left: 70px;
+  right: 70px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-sm-name {
+  display: inline-block;
+  font-size: 68px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+  vertical-align: middle;
+}
+
+.hz-sm-name--second {
+  font-weight: 400;
+  font-style: italic;
+}
+
+.hz-sm-amp {
+  display: inline-block;
+  margin: 0 12px;
+  font-size: 34px;
+  font-style: italic;
+  color: var(--inv-accent);
+  vertical-align: middle;
+}
+
+.hz-sm-rule {
+  position: absolute;
+  top: 744px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-sm-rule::before,
+.hz-sm-rule::after {
+  content: '';
+  display: inline-block;
+  width: 64px;
+  height: 1px;
+  margin: 0 12px;
+  background: var(--hz-lapis);
+  opacity: 0.45;
+  vertical-align: middle;
+}
+
+.hz-sm-rule span {
+  font-size: 10px;
+  color: var(--inv-accent);
+  vertical-align: middle;
+}
+
+.hz-sm-message {
+  position: absolute;
+  top: 770px;
+  left: 170px;
+  right: 170px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-sm-meta {
+  position: absolute;
+  top: 852px;
+  left: 106px;
+  right: 106px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-sm-meta > div {
+  padding-top: 11px;
+  border-top: 1px solid rgba(31, 94, 150, 0.35);
+}
+
+.hz-sm-foot {
+  position: absolute;
+  bottom: 46px;
+  left: 100px;
+  right: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-sm-foot > span {
+  font-family: var(--hz-caps);
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  color: var(--inv-accent);
+}
+
+/* ---- 4. Oriental Floral -------------------------------------------------- */
+
+.hz--floral {
+  --hz-gold: #d8a84e;
+  background: var(--inv-paper);
+}
+
+.hz-fl-crest {
+  position: absolute;
+  left: 50%;
+  top: 38px;
+  width: 360px;
+  height: 140px;
+  margin-left: -180px;
+  z-index: 2;
+}
+
+.hz-fl-eyebrow {
+  position: absolute;
+  top: 188px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-fl-branch {
+  position: absolute;
+  top: 226px;
+  width: 230px;
+  height: 446px;
+  z-index: 1;
+}
+.hz-fl-branch--left {
+  left: 26px;
+}
+.hz-fl-branch--right {
+  right: 26px;
+  transform: scaleX(-1);
+}
+
+.hz-fl-photo {
+  position: absolute;
+  left: 50%;
+  top: 246px;
+  width: 284px;
+  height: 360px;
+  margin: 0 0 0 -142px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e2d4cc;
+  border: 6px solid #fff9f4;
+  box-shadow:
+    0 0 0 1px rgba(190, 91, 108, 0.55),
+    0 16px 32px rgba(58, 39, 48, 0.16);
+  z-index: 2;
+}
+
+.hz-fl-photo-rim {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 168, 78, 0.65);
+  pointer-events: none;
+}
+
+.hz-fl-names {
+  position: absolute;
+  top: 674px;
+  left: 70px;
+  right: 70px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-fl-name {
+  display: inline-block;
+  font-size: 74px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+  vertical-align: middle;
+}
+
+.hz-fl-name--second {
+  font-weight: 400;
+  font-style: italic;
+}
+
+.hz-fl-amp {
+  display: inline-block;
+  margin: 0 14px;
+  font-size: 40px;
+  font-style: italic;
+  color: var(--inv-accent);
+  vertical-align: middle;
+}
+
+.hz-fl-message {
+  position: absolute;
+  top: 770px;
+  left: 156px;
+  right: 156px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-fl-meta {
+  position: absolute;
+  top: 866px;
+  left: 104px;
+  right: 104px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-fl-meta > div {
+  padding-top: 12px;
+  border-top: 1px solid rgba(190, 91, 108, 0.35);
+}
+
+.hz-fl-foot {
+  position: absolute;
+  bottom: 46px;
+  left: 100px;
+  right: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-fl-foot > span {
+  font-family: var(--hz-caps);
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  color: var(--inv-accent);
+}
+
+/* ---- 5. Traditional Embroidery ------------------------------------------ */
+
+.hz--embroidery {
+  --hz-red: #b02a2f;
+  --hz-ink: #26201d;
+  background-color: var(--inv-paper);
+  background-image:
+    linear-gradient(rgba(120, 80, 60, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 80, 60, 0.045) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+.hz-em-band {
+  position: absolute;
+  left: 28px;
+  width: 764px;
+  height: 62px;
+  z-index: 2;
+}
+.hz-em-band--top {
+  top: 34px;
+}
+.hz-em-band--bottom {
+  bottom: 28px;
+  transform: scaleY(-1);
+}
+
+.hz-em-eyebrow {
+  position: absolute;
+  top: 124px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--hz-red);
+  letter-spacing: 0.38em;
+  z-index: 3;
+}
+
+.hz-em-names {
+  position: absolute;
+  top: 156px;
+  left: 70px;
+  right: 70px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-em-name {
+  display: inline-block;
+  font-size: 80px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+  vertical-align: middle;
+}
+
+.hz-em-name--second {
+  font-weight: 400;
+  font-style: italic;
+}
+
+.hz-em-amp {
+  display: inline-block;
+  margin: 0 14px;
+  font-size: 38px;
+  font-style: italic;
+  color: var(--hz-red);
+  vertical-align: middle;
+}
+
+.hz-em-rule {
+  position: absolute;
+  top: 268px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-em-rule span {
+  position: relative;
+  display: inline-block;
+  width: 160px;
+  height: 1px;
+  background: var(--hz-ink);
+  opacity: 0.55;
+}
+
+.hz-em-rule span::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -4.5px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  background: var(--inv-paper);
+  border: 2px solid var(--hz-red);
+  transform: rotate(45deg);
+}
+
+.hz-em-photo {
+  position: absolute;
+  left: 50%;
+  top: 302px;
+  width: 340px;
+  height: 374px;
+  margin: 0 0 0 -170px;
+  padding: 9px;
+  background: #fffbf4;
+  border: 1px solid rgba(38, 32, 29, 0.35);
+  box-shadow:
+    0 0 0 2px rgba(38, 32, 29, 0.65),
+    0 0 0 6px var(--inv-paper),
+    0 0 0 7px rgba(176, 42, 47, 0.55),
+    0 14px 26px rgba(38, 32, 29, 0.16);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.hz-em-stitch {
+  position: absolute;
+  inset: 15px;
+  border: 2px dashed rgba(176, 42, 47, 0.6);
+  pointer-events: none;
+}
+
+.hz-em-message {
+  position: absolute;
+  top: 716px;
+  left: 158px;
+  right: 158px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-em-meta {
+  position: absolute;
+  top: 818px;
+  left: 106px;
+  right: 106px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-em-meta > div {
+  padding-top: 12px;
+  border-top: 2px dashed rgba(38, 32, 29, 0.45);
+}
+
+.hz-em-meta dt {
+  color: var(--hz-red);
+}
+
+.hz-em-marks {
+  position: absolute;
+  top: 934px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  z-index: 3;
+}
+
+.hz-em-marks span {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+}
+.hz-em-marks span:nth-child(odd) {
+  background: var(--hz-red);
+}
+.hz-em-marks span:nth-child(even) {
+  border: 1.5px solid var(--hz-ink);
+}
+
+.hz-em-foot {
+  position: absolute;
+  bottom: 96px;
+  left: 100px;
+  right: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  z-index: 3;
+}
+
+.hz-em-foot > span {
+  font-family: var(--hz-caps);
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  color: var(--hz-red);
+}
+
+/* ---- 6. Minimal National Ornament --------------------------------------- */
+
+.hz--minimal {
+  background: var(--inv-paper);
+}
+
+.hz-mn-band {
+  position: absolute;
+  left: 60px;
+  width: 700px;
+  height: 30px;
+  color: var(--inv-accent);
+  opacity: 0.85;
+  z-index: 2;
+}
+.hz-mn-band--top {
+  top: 54px;
+}
+.hz-mn-band--bottom {
+  bottom: 30px;
+}
+
+.hz-mn-rail {
+  position: absolute;
+  left: 62px;
+  top: 110px;
+  bottom: 120px;
+  width: 1px;
+  background: var(--inv-accent);
+  opacity: 0.35;
+  z-index: 2;
+}
+
+.hz-mn-eyebrow {
+  position: absolute;
+  left: 96px;
+  top: 130px;
+  letter-spacing: 0.36em;
+  z-index: 3;
+}
+
+.hz-mn-names {
+  position: absolute;
+  left: 92px;
+  top: 156px;
+  width: 400px;
+  z-index: 3;
+}
+
+.hz-mn-name {
+  font-size: 86px;
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.01em;
+  color: var(--inv-ink);
+}
+
+.hz-mn-amp {
+  display: block;
+  margin: 8px 0 0 4px;
+  font-size: 38px;
+  font-style: italic;
+  line-height: 1;
+  color: var(--inv-accent);
+}
+
+.hz-mn-name--second {
+  margin: 8px 0 0 28px;
+  font-size: 78px;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 0.98;
+}
+
+.hz-mn-photo-back {
+  position: absolute;
+  left: 516px;
+  top: 138px;
+  width: 254px;
+  height: 352px;
+  border: 1px solid var(--inv-accent);
+  opacity: 0.8;
+  z-index: 1;
+}
+
+.hz-mn-photo {
+  position: absolute;
+  left: 500px;
+  top: 122px;
+  width: 254px;
+  height: 352px;
+  margin: 0;
+  overflow: hidden;
+  background: #ded9cc;
+  z-index: 2;
+}
+
+.hz-mn-message {
+  position: absolute;
+  left: 94px;
+  top: 420px;
+  width: 326px;
+  text-align: left;
+  z-index: 3;
+}
+
+.hz-mn-rule {
+  position: absolute;
+  left: 92px;
+  top: 574px;
+  width: 646px;
+  height: 1px;
+  background: var(--inv-ink);
+  opacity: 0.22;
+  z-index: 3;
+}
+
+.hz-mn-meta {
+  position: absolute;
+  top: 600px;
+  left: 92px;
+  right: 62px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  text-align: left;
+  z-index: 3;
+}
+
+.hz-mn-meta dt {
+  color: var(--inv-accent);
+}
+
+.hz-mn-star {
+  position: absolute;
+  left: 50%;
+  top: 768px;
+  width: 212px;
+  height: 212px;
+  margin-left: -106px;
+  color: var(--inv-accent);
+  opacity: 0.85;
+  z-index: 2;
+}
+
+.hz-mn-foot {
+  position: absolute;
+  bottom: 78px;
+  left: 92px;
+  right: 62px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  z-index: 3;
+}
+
+.hz-mn-date {
+  font-family: var(--hz-caps);
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  color: var(--inv-accent);
+}
+
+/* ---- 7. Heritage Wedding Book ------------------------------------------- */
+
+.hz--book {
+  --hz-gold: #c9a24b;
+  --hz-gold-deep: #8a6426;
+  --hz-page: #f6ead3;
+  --hz-page-ink: #3a2a1e;
+  --hz-page-muted: #7b6650;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(201, 162, 75, 0.1), transparent 52%),
+    var(--inv-paper);
+}
+
+.hz-bk-cover {
+  position: absolute;
+  left: 24px;
+  top: 94px;
+  width: 772px;
+  height: 1004px;
+  background: linear-gradient(160deg, #3e271c 0%, #2c1a12 55%, #22130d 100%);
+  border-radius: 12px;
+  box-shadow:
+    0 34px 60px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1.5px rgba(201, 162, 75, 0.45),
+    inset 0 0 0 8px rgba(0, 0, 0, 0.16);
+  z-index: 1;
+}
+
+.hz-bk-cover::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(201, 162, 75, 0.32);
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hz-bk-pages {
+  position: absolute;
+  left: 16px;
+  top: 24px;
+  width: 740px;
+  height: 956px;
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--hz-page);
+  box-shadow:
+    0 0 0 1px rgba(70, 45, 25, 0.35),
+    0 7px 0 -1px #e6d3b3,
+    0 11px 0 -3px #d2bb97,
+    0 15px 0 -5px #bfa680,
+    0 20px 24px rgba(0, 0, 0, 0.4);
+  z-index: 4;
+}
+
+.hz-bk-page {
+  position: relative;
+  width: 370px;
+  height: 956px;
+  overflow: hidden;
+  color: var(--hz-page-ink);
+}
+
+.hz-bk-page--left {
+  background: linear-gradient(to right, #f2e3c8 0%, #f8efdc 55%, #efdfc2 100%);
+}
+
+.hz-bk-page--right {
+  background: linear-gradient(to left, #f2e3c8 0%, #f8efdc 55%, #efdfc2 100%);
+}
+
+.hz-bk-gutter {
+  position: absolute;
+  left: 362px;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  background: linear-gradient(
+    to right,
+    rgba(60, 35, 20, 0) 0%,
+    rgba(60, 35, 20, 0.22) 42%,
+    rgba(40, 22, 12, 0.34) 50%,
+    rgba(60, 35, 20, 0.22) 58%,
+    rgba(60, 35, 20, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
+.hz-bk-ribbon {
+  position: absolute;
+  left: 738px;
+  top: -8px;
+  width: 24px;
+  height: 392px;
+  background: linear-gradient(90deg, #8e2f35, #b8484e 48%, #7e262c);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
+  box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.35);
+  z-index: 6;
+}
+
+.hz-bk-med {
+  position: absolute;
+  left: 50%;
+  top: 46px;
+  width: 150px;
+  height: 150px;
+  margin-left: -75px;
+  z-index: 1;
+}
+
+.hz-bk-initials {
+  position: absolute;
+  left: 50%;
+  top: 102px;
+  width: 80px;
+  margin-left: -40px;
+  text-align: center;
+  font-family: var(--hz-serif);
+  font-size: 31px;
+  font-weight: 500;
+  line-height: 38px;
+  letter-spacing: 0.05em;
+  color: var(--hz-gold-deep);
+  z-index: 2;
+}
+
+.hz-bk-photo {
+  position: absolute;
+  left: 56px;
+  top: 224px;
+  width: 258px;
+  height: 320px;
+  margin: 0;
+  padding: 6px;
+  background: #fff8ea;
+  border: 1px solid rgba(201, 162, 75, 0.85);
+  border-radius: 129px 129px 8px 8px;
+  box-shadow:
+    0 10px 22px rgba(70, 45, 25, 0.18),
+    0 0 0 4px rgba(201, 162, 75, 0.18);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.hz-bk-photo .hz-photo {
+  border-radius: 123px 123px 4px 4px;
+}
+
+.hz-bk-date {
+  position: absolute;
+  top: 572px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--hz-caps);
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  color: var(--hz-gold-deep);
+}
+
+.hz-bk-week {
+  position: absolute;
+  top: 600px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--hz-sans);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--hz-page-muted);
+}
+
+.hz-bk-div {
+  position: absolute;
+  left: 50%;
+  top: 638px;
+  width: 190px;
+  height: 26px;
+  margin-left: -95px;
+  z-index: 2;
+}
+
+.hz-bk-script {
+  position: absolute;
+  top: 684px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--hz-serif);
+  font-size: 22px;
+  font-style: italic;
+  color: #7a5824;
+}
+
+.hz-bk-corner {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  bottom: 16px;
+  color: var(--hz-gold-deep);
+  opacity: 0.55;
+}
+.hz-bk-corner--left {
+  left: 14px;
+}
+.hz-bk-corner--right {
+  right: 12px;
+  bottom: 106px;
+  width: 64px;
+  height: 64px;
+  transform: scaleX(-1);
+}
+
+.hz-bk-pages .hz-islimi-div__leaf path {
+  fill: var(--hz-gold-deep);
+}
+.hz-bk-pages .hz-islimi-div__vine path,
+.hz-bk-pages .hz-islimi-div__star {
+  stroke: var(--hz-gold-deep);
+}
+.hz-bk-pages .hz-islimi-div__dot {
+  fill: var(--hz-gold-deep);
+}
+
+.hz-bk-eyebrow {
+  position: absolute;
+  top: 66px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.34em;
+  color: var(--hz-gold-deep);
+}
+
+.hz-bk-names {
+  position: absolute;
+  top: 90px;
+  left: 34px;
+  right: 34px;
+  text-align: center;
+  z-index: 2;
+}
+
+.hz-bk-name {
+  font-size: 58px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--hz-page-ink);
+}
+
+.hz-bk-name--second {
+  font-size: 54px;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.hz-bk-amp {
+  display: block;
+  margin: 6px 0 4px;
+  font-size: 30px;
+  font-style: italic;
+  line-height: 1;
+  color: var(--hz-gold-deep);
+}
+
+.hz-bk-div--right {
+  top: 256px;
+}
+
+.hz-bk-message {
+  position: absolute;
+  top: 296px;
+  left: 46px;
+  right: 46px;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: rgba(58, 42, 30, 0.88);
+}
+
+.hz-bk-meta {
+  position: absolute;
+  top: 414px;
+  left: 60px;
+  right: 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: center;
+}
+
+.hz-bk-meta dt {
+  margin-bottom: 4px;
+  color: var(--hz-gold-deep);
+}
+
+.hz-bk-meta dd {
+  font-size: 13px;
+  color: var(--hz-page-ink);
+}
+
+.hz-bk-meta .hz-sub {
+  color: var(--hz-page-muted);
+}
+
+.hz-bk-page--right::before {
+  content: '✦   ✦   ✦';
+  position: absolute;
+  top: 690px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.4em;
+  color: var(--hz-gold-deep);
+  opacity: 0.7;
+}
+
+.hz-bk-foot {
+  position: absolute;
+  bottom: 44px;
+  left: 34px;
+  right: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  color: var(--hz-page-muted);
+}
+
+.hz-bk-foot > span {
+  font-family: var(--hz-caps);
+  font-size: 9px;
+  letter-spacing: 0.26em;
+  color: var(--hz-gold-deep);
+}
+
+/* ---- 8. Contemporary Silk Road ------------------------------------------ */
+
+.hz--silkroad {
+  --hz-lapis: #223a63;
+  --hz-clay: #c2623c;
+  --hz-gold: #d9a85b;
+  background: var(--inv-paper);
+}
+
+.hz-sr-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hz-sr-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hz-sr-arch-glow {
+  position: absolute;
+  left: 462px;
+  top: 86px;
+  width: 300px;
+  height: 562px;
+  background: var(--hz-gold);
+  clip-path: url(#hz-sr-clip);
+  opacity: 0.55;
+  z-index: 2;
+}
+
+.hz-sr-arch {
+  position: absolute;
+  left: 478px;
+  top: 96px;
+  width: 280px;
+  height: 548px;
+  background: var(--hz-lapis);
+  clip-path: url(#hz-sr-clip);
+  z-index: 3;
+}
+
+.hz-sr-photo {
+  position: absolute;
+  left: 492px;
+  top: 110px;
+  width: 252px;
+  height: 520px;
+  margin: 0;
+  overflow: hidden;
+  background: #263a5e;
+  clip-path: url(#hz-sr-clip);
+  z-index: 4;
+}
+
+.hz-sr-eyebrow {
+  position: absolute;
+  left: 84px;
+  top: 126px;
+  color: var(--hz-clay);
+  letter-spacing: 0.34em;
+  z-index: 5;
+}
+
+.hz-sr-head {
+  position: absolute;
+  left: 84px;
+  top: 148px;
+  width: 360px;
+  z-index: 5;
+}
+
+.hz-sr-name {
+  font-size: 88px;
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  color: var(--inv-ink);
+}
+
+.hz-sr-amp {
+  display: block;
+  margin: 10px 0 0 4px;
+  font-size: 42px;
+  font-style: italic;
+  line-height: 1;
+  color: var(--hz-clay);
+}
+
+.hz-sr-name--second {
+  margin: 6px 0 0 28px;
+  font-size: 82px;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.hz-sr-rule {
+  position: absolute;
+  left: 86px;
+  top: 366px;
+  width: 62px;
+  height: 2px;
+  background: var(--hz-clay);
+  z-index: 5;
+}
+
+.hz-sr-when {
+  position: absolute;
+  left: 84px;
+  top: 382px;
+  font-family: var(--hz-sans);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--inv-ink);
+  z-index: 5;
+}
+
+.hz-sr-when__dot {
+  margin: 0 8px;
+  color: var(--hz-clay);
+}
+
+.hz-sr-venue {
+  position: absolute;
+  left: 84px;
+  top: 424px;
+  width: 350px;
+  font-size: 21px;
+  font-style: italic;
+  line-height: 1.22;
+  color: var(--inv-ink);
+  z-index: 5;
+}
+
+.hz-sr-address {
+  position: absolute;
+  left: 84px;
+  top: 458px;
+  width: 340px;
+  font-family: var(--hz-sans);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--inv-muted);
+  z-index: 5;
+}
+
+.hz-sr-message {
+  position: absolute;
+  left: 86px;
+  top: 492px;
+  width: 330px;
+  font-size: 14px;
+  line-height: 1.74;
+  z-index: 5;
+}
+
+.hz-sr-foot {
+  position: absolute;
+  left: 84px;
+  top: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 5;
+}
+
+.hz-sr-foot > span {
+  font-family: var(--hz-caps);
+  font-size: 9.5px;
+  letter-spacing: 0.28em;
+  color: var(--hz-clay);
+}
+
+.hz-sr-meta {
+  position: absolute;
+  top: 706px;
+  left: 84px;
+  right: 84px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  z-index: 5;
+}
+
+.hz-sr-meta > div {
+  padding-top: 14px;
+  border-top: 1px solid rgba(31, 43, 60, 0.25);
+}
+
+.hz-sr-meta dt {
+  font-family: var(--hz-sans);
+  font-size: 8.5px;
+  letter-spacing: 0.26em;
+  color: var(--hz-clay);
+}
+
+.hz-sr-route {
+  position: absolute;
+  left: 0;
+  top: 804px;
+  width: 820px;
+  height: 110px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ---- Guest page (.xp) theming ------------------------------------------- */
+
+.xp[class*='xp--hz-'] {
+  background-color: var(--xp-paper);
+  color: var(--xp-ink);
+}
+
+.xp[class*='xp--hz-'] .xp-bar {
+  background: var(--xp-paper);
+  border-bottom: 1px solid var(--xp-line);
+}
+
+.xp[class*='xp--hz-'] .xp-title,
+.xp[class*='xp--hz-'] .xp-letter__names,
+.xp[class*='xp--hz-'] .xp-date__day,
+.xp[class*='xp--hz-'] .xp-closing__line,
+.xp[class*='xp--hz-'] .xp-foot__names {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+}
+
+.xp[class*='xp--hz-'] .xp-eyebrow {
+  letter-spacing: 0.32em;
+  color: var(--xp-accent);
+}
+
+.xp[class*='xp--hz-'] .xp-bar__mark {
+  border-color: var(--xp-accent);
+  color: var(--xp-accent);
+}
+
+.xp[class*='xp--hz-'] .xp main > section {
+  border-top: 1px solid var(--xp-line);
+  background: var(--xp-paper);
+}
+
+/* Opening cover follows each palette so text keeps contrast on dark leather
+   and navy designs. */
+.xp[class*='xp--hz-'] .co {
+  --co-paper: var(--xp-paper);
+  --co-ink: var(--xp-ink);
+  --co-muted: var(--xp-muted);
+  --co-accent: var(--xp-accent);
+  --co-line: var(--xp-line);
+  --co-sage: var(--xp-muted);
+  --co-display: 'Cormorant Garamond', 'Playfair Display', 'Times New Roman', serif;
+}
+
+.xp[class*='xp--hz-'] .co__light {
+  background: none;
+}
+
+.xp[class*='xp--hz-'] .co__frame {
+  background: var(--xp-surface);
+}
+
+.xp[class*='xp--hz-'] .co__names {
+  color: var(--xp-ink);
+}
+
+/* Modern Suzani — rose dashed panel, italic names. */
+.xp.xp--hz-suzani .xp-bar {
+  border-bottom: 2px dashed var(--xp-accent);
+}
+.xp.xp--hz-suzani .xp-letter__inner {
+  border: 1px dashed var(--xp-accent);
+  padding: clamp(20px, 5vw, 42px);
+  position: relative;
+}
+.xp.xp--hz-suzani .xp-letter__names {
+  font-style: italic;
+}
+
+/* Royal Bukhara — gold double frame, classical capitals. */
+.xp.xp--hz-bukhara .xp-bar {
+  border-bottom: 1.5px solid var(--xp-accent);
+}
+.xp.xp--hz-bukhara .xp main > section {
+  border-top: 1px solid rgba(201, 162, 75, 0.38);
+}
+.xp.xp--hz-bukhara .xp-letter__inner {
+  border: 1.5px solid var(--xp-accent);
+  outline: 1px solid rgba(201, 162, 75, 0.4);
+  outline-offset: 6px;
+  margin: 8px;
+  padding: clamp(24px, 6vw, 46px);
+}
+.xp.xp--hz-bukhara .xp-title,
+.xp.xp--hz-bukhara .xp-eyebrow,
+.xp.xp--hz-bukhara .xp-letter__names {
+  letter-spacing: 0.08em;
+}
+.xp.xp--hz-bukhara .xp-letter__names {
+  font-style: italic;
+}
+.xp.xp--hz-bukhara .xp-bar__mark {
+  border-radius: 2px;
+}
+
+/* Samarkand — pointed arch letter panel and lapis rules. */
+.xp.xp--hz-samarkand .xp-bar {
+  border-bottom: 2px solid var(--xp-accent);
+}
+.xp.xp--hz-samarkand .xp-letter__inner {
+  border: 1px solid var(--xp-accent);
+  border-top-width: 2px;
+  border-radius: 150px 150px 16px 16px;
+  padding: clamp(44px, 10vw, 82px) clamp(18px, 5vw, 40px) clamp(22px, 5vw, 40px);
+}
+.xp.xp--hz-samarkand .xp-letter__names {
+  font-style: italic;
+}
+.xp.xp--hz-samarkand .xp main > section {
+  border-top: 1px solid rgba(31, 94, 150, 0.32);
+}
+.xp.xp--hz-samarkand .xp-bar__mark {
+  border-radius: 0;
+}
+
+/* Oriental Floral — soft oval letter panel and italic names. */
+.xp.xp--hz-floral .xp-bar {
+  border-bottom: 1px solid var(--xp-accent);
+}
+.xp.xp--hz-floral .xp-letter__inner {
+  border: 1px solid rgba(190, 91, 108, 0.4);
+  border-radius: 190px 190px 28px 28px;
+  padding: clamp(34px, 9vw, 62px) clamp(18px, 5vw, 40px) clamp(22px, 5vw, 40px);
+}
+.xp.xp--hz-floral .xp-letter__names {
+  font-style: italic;
+}
+.xp.xp--hz-floral .xp-title::after {
+  content: '❀';
+  display: block;
+  margin: 10px auto 0;
+  font-size: 14px;
+  color: var(--xp-accent);
+}
+.xp.xp--hz-floral .xp-bar__mark {
+  border-radius: 50% 50% 50% 12px;
+}
+
+/* Traditional Embroidery — stitched dashed rules and red accents. */
+.xp.xp--hz-embroidery .xp-bar {
+  border-bottom: 2px dashed var(--xp-ink);
+}
+.xp.xp--hz-embroidery .xp main > section {
+  border-top: 2px dashed rgba(38, 32, 29, 0.35);
+}
+.xp.xp--hz-embroidery .xp-letter__inner {
+  border: 2px dashed var(--xp-accent);
+  outline: 1px solid rgba(38, 32, 29, 0.35);
+  outline-offset: 5px;
+  margin: 6px;
+  padding: clamp(20px, 5vw, 42px);
+}
+.xp.xp--hz-embroidery .xp-bar__mark {
+  border-radius: 0;
+  border-style: dashed;
+  color: var(--xp-accent);
+}
+
+/* Minimal National Ornament — square marks, quiet rules. */
+.xp.xp--hz-minimal .xp-bar {
+  border-bottom: 1px solid var(--xp-ink);
+}
+.xp.xp--hz-minimal .xp-letter__inner {
+  border-left: 1px solid var(--xp-accent);
+  padding: clamp(14px, 4vw, 32px) clamp(16px, 4vw, 34px);
+}
+.xp.xp--hz-minimal .xp-title {
+  font-family: 'Jost', 'Inter', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.xp.xp--hz-minimal .xp-letter__names {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+}
+.xp.xp--hz-minimal .xp-bar__mark {
+  border-radius: 0;
+  color: var(--xp-accent);
+}
+
+/* Heritage Wedding Book — leather palette, gold page frame. */
+.xp.xp--hz-book .xp-bar {
+  border-bottom: 1px solid var(--xp-accent);
+}
+.xp.xp--hz-book .xp-letter__inner {
+  border: 1px solid var(--xp-accent);
+  box-shadow: 0 0 0 6px rgba(201, 162, 75, 0.18);
+  margin: 6px;
+  padding: clamp(22px, 6vw, 44px);
+}
+.xp.xp--hz-book .xp-letter__names {
+  font-style: italic;
+}
+.xp.xp--hz-book .xp-bar__mark {
+  border-radius: 2px;
+}
+.xp.xp--hz-book .xp main > section {
+  border-top: 1px solid rgba(201, 162, 75, 0.32);
+}
+
+/* Contemporary Silk Road — left accent rail and modern labels. */
+.xp.xp--hz-silkroad .xp-bar {
+  border-bottom: 2px solid var(--xp-accent);
+}
+.xp.xp--hz-silkroad .xp-letter__inner {
+  border-left: 4px solid var(--xp-accent);
+  padding: clamp(18px, 5vw, 38px) clamp(18px, 5vw, 38px);
+}
+.xp.xp--hz-silkroad .xp-eyebrow {
+  font-family: 'Jost', 'Inter', sans-serif;
+}
+.xp.xp--hz-silkroad .xp-letter__names {
+  font-style: italic;
+}
+.xp.xp--hz-silkroad .xp main > section {
+  border-top: 1px solid rgba(194, 98, 60, 0.35);
+}

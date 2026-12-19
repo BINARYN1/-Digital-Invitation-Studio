@@ -8,7 +8,7 @@ type Entry = readonly [uz: string, ru: string, en: string];
 
 export const PAGE_ENTRIES = {
   /* ---------------- Categories ---------------- */
-  catNikoh: ["Nikoh to'yi", 'Свадьба', 'Wedding'],
+  catNikoh: ['Nikoh to‘yi', 'Свадьба', 'Wedding'],
   catNikohDesc: ['Kelin va kuyov uchun asosiy kun — ikki oilaning birlashuvi.', 'Главный день жениха и невесты — союз двух семей.', 'The main day for the couple — the union of two families.'],
   catFotiha: ['Fotiha', 'Помолвка', 'Engagement'],
   catFotihaDesc: ['Nikohdan oldingi fotiha marosimi va unashtiruv.', 'Церемония помолвки перед свадьбой.', 'The engagement ceremony before the wedding.'],
