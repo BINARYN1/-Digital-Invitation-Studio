@@ -3806,6 +3806,136 @@ const storytellingSeeds: TemplateSeed[] = [
 
 finalSeeds.push(...storytellingSeeds);
 
+/**
+ * Typography First — Premium Editorial. Eight templates where typography is
+ * the main visual element: oversized serif names, careful letter spacing,
+ * strong whitespace and sophisticated alignment. No unnecessary decoration.
+ */
+const typographyFirstSeeds: TemplateSeed[] = [
+  {
+    id: 'typo-oversized-serif',
+    name: 'Oversized Serif',
+    category: 'nikoh',
+    layout: 'minimal-type',
+    palette: 'ivory',
+    font: 'cormorant',
+    photo: 'secondary',
+    description:
+      "Katta serif ismlar va nozik harf oraliqlari — tipografiya asosiy vizual element.",
+    traits: ['Typography', 'Oversized serif', 'Minimal', 'Editorial'],
+    threeD: 'none',
+    style: 'typography-first',
+    featured: true,
+  },
+  {
+    id: 'typo-minimal-black-white',
+    name: 'Minimal Black & White',
+    category: 'nikoh',
+    layout: 'index-list',
+    palette: 'stone',
+    font: 'jost',
+    photo: 'secondary',
+    description:
+      "Qora va oq, faqat harf va chiziqlar — minimal tipografik kompozitsiya.",
+    traits: ['Typography', 'Black & white', 'Minimal', 'Grid'],
+    threeD: 'none',
+    style: 'typography-first',
+    featured: true,
+  },
+  {
+    id: 'typo-editorial-magazine',
+    name: 'Editorial Magazine',
+    category: 'nikoh',
+    layout: 'editorial-split',
+    palette: 'editorialInkPaper',
+    font: 'jost',
+    photo: 'cover',
+    description:
+      "Jurnal sahifasi kabi: assimetrik ustunlar va katta editorial tipografiya.",
+    traits: ['Typography', 'Editorial', 'Magazine', 'Asymmetric'],
+    threeD: 'book',
+    style: 'typography-first',
+    featured: true,
+  },
+  {
+    id: 'typo-modern-swiss',
+    name: 'Modern Swiss Typography',
+    category: 'nikoh',
+    layout: 'grid-poster',
+    palette: 'slate',
+    font: 'inter',
+    photo: 'secondary',
+    description:
+      "Shveytsariya plakati: raqamlangan panjara, katta sarlavha va aniq tekislash.",
+    traits: ['Typography', 'Swiss', 'Grid', 'Modern'],
+    threeD: 'none',
+    style: 'typography-first',
+    featured: true,
+  },
+  {
+    id: 'typo-classic-monogram',
+    name: 'Classic Monogram',
+    category: 'nikoh',
+    layout: 'classic-frame',
+    palette: 'sand',
+    font: 'cormorant',
+    photo: 'secondary',
+    description:
+      "Klassik monogramma va markazlashgan serif tipografiya — an'anaviy nafislik.",
+    traits: ['Typography', 'Monogram', 'Classic', 'Serif'],
+    threeD: 'envelope',
+    style: 'typography-first',
+    featured: true,
+  },
+  {
+    id: 'typo-asymmetric-typography',
+    name: 'Asymmetric Typography',
+    category: 'nikoh',
+    layout: 'duotone-band',
+    palette: 'indigo',
+    font: 'jost',
+    photo: 'cover',
+    description:
+      "Assimetrik joylashuv, yon tomonga burilgan ismlar va kuchli kontrast.",
+    traits: ['Typography', 'Asymmetric', 'Duotone', 'Modern'],
+    threeD: 'none',
+    style: 'typography-first',
+    featured: true,
+  },
+  {
+    id: 'typo-luxury-date-composition',
+    name: 'Luxury Date Composition',
+    category: 'nikoh',
+    layout: 'vertical-spine',
+    palette: 'midnight',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Katta sana va vertikal sarlavha — hashamatli tipografik kompozitsiya.",
+    traits: ['Typography', 'Date', 'Luxury', 'Vertical'],
+    threeD: 'envelope',
+    style: 'typography-first',
+    featured: true,
+  },
+  {
+    id: 'typo-contemporary-minimalism',
+    name: 'Contemporary Minimalism',
+    category: 'nikoh',
+    layout: 'letterpress',
+    palette: 'stone',
+    font: 'inter',
+    photo: 'secondary',
+    description:
+      "Nozik chiziqlar va kichik bosh harflar — zamonaviy minimal tipografiya.",
+    traits: ['Typography', 'Minimalism', 'Letterpress', 'Contemporary'],
+    threeD: 'none',
+    style: 'typography-first',
+    featured: true,
+  },
+];
+
+finalSeeds.push(...typographyFirstSeeds);
+
 // Backwards-compatible exports
 
 export const SEEDS: TemplateSeed[] = finalSeeds;

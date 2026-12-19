@@ -94,6 +94,11 @@ export const DESIGN_STYLES: DesignStyleMeta[] = [
     label: 'Immersive Story',
     description: "To'liq ekranli hikoya: suratlar, scroll-ochilishlar, katta editorial tipografiya va interaktiv tafsilotlar.",
   },
+  {
+    id: 'typography-first',
+    label: 'Typography First',
+    description: "Tipografiya asosiy vizual element: katta ismlar, nozik harf oraliqlari va kuchli bo'shliq.",
+  },
 ];
 
 const STYLE_BY_ID = new Map(DESIGN_STYLES.map((style) => [style.id, style]));

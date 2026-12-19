@@ -63,7 +63,8 @@ export type DesignStyleId =
   | 'shapes-editorial'
   | 'uzbek-heritage'
   | 'royal-palace'
-  | 'storytelling';
+  | 'storytelling'
+  | 'typography-first';
 
 export interface Palette {
   id: string;
