@@ -99,6 +99,11 @@ export const DESIGN_STYLES: DesignStyleMeta[] = [
     label: 'Typography First',
     description: "Tipografiya asosiy vizual element: katta ismlar, nozik harf oraliqlari va kuchli bo'shliq.",
   },
+  {
+    id: 'four-seasons',
+    label: 'Four Seasons',
+    description: "To'rt fasl ilhomi: bahor, yoz, kuz va qish uchun mavsumiy kompozitsiyalar.",
+  },
 ];
 
 const STYLE_BY_ID = new Map(DESIGN_STYLES.map((style) => [style.id, style]));

@@ -64,7 +64,8 @@ export type DesignStyleId =
   | 'uzbek-heritage'
   | 'royal-palace'
   | 'storytelling'
-  | 'typography-first';
+  | 'typography-first'
+  | 'four-seasons';
 
 export interface Palette {
   id: string;
