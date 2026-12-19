@@ -30,6 +30,7 @@ import { familyOfTemplate } from '../../lib/templates/families';
 import { recipeForTemplateId } from '../../lib/templates/identity';
 import { darkRomanceKeyOf } from '../../lib/templates/darkRomance';
 import { handPaintedKeyOf } from '../../lib/templates/handPainted';
+import { unusualShapeKeyOf } from '../../lib/templates/unusualShapes';
 import { FamilyMark } from './FamilyMark';
 import '../../styles/families.css';
 import '../../styles/luxury.css';
@@ -127,6 +128,7 @@ export function InvitationExperience({
   const family = familyOfTemplate(invitation.templateId);
   const darkRomance = darkRomanceKeyOf(invitation.templateId);
   const handPainted = handPaintedKeyOf(invitation.templateId);
+  const unusualShape = unusualShapeKeyOf(invitation.templateId);
   const script = family ? scriptFor(family) : null;
   useCinematicScroll(mainRef, script?.reveal ?? 'rise');
   useSmoothScroll(!embedded && active);
@@ -544,6 +546,7 @@ export function InvitationExperience({
         family ? `xp--family-${family}` : '',
         darkRomance ? `xp--dr-${darkRomance}` : '',
         handPainted ? `xp--hp-${handPainted}` : '',
+        unusualShape ? `xp--ue-${unusualShape}` : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -555,6 +558,7 @@ export function InvitationExperience({
       data-family={family || undefined}
       data-dr={darkRomance}
       data-hp={handPainted}
+      data-ue={unusualShape}
       data-name-size={nameSize(content.firstName, content.secondName)}
       style={style}
       id="top"

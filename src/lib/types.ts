@@ -59,7 +59,8 @@ export type DesignStyleId =
   | 'romantic'
   | 'cultural'
   | 'dark-romance'
-  | 'hand-painted';
+  | 'hand-painted'
+  | 'shapes-editorial';
 
 export interface Palette {
   id: string;

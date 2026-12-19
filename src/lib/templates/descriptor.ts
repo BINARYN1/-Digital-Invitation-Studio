@@ -43,6 +43,14 @@ const ART_DIRECTIONS: Record<string, string> = {
   floralSketch: 'Floral sketch',
   vintagePainting: 'Vintage painting',
   architecturalWash: 'Architectural illustration',
+  scallopRose: 'Scalloped die-cut',
+  modernArchSage: 'Modern arch',
+  waveTerracotta: 'Organic wave',
+  circleNavy: 'Circular disc',
+  windowPlum: 'Layered window',
+  editorialInkPaper: 'Asymmetric editorial',
+  coverIvory: 'Magazine cover',
+  foldedRust: 'Folded paper',
 };
 
 export function artDirection(template: Template): string {

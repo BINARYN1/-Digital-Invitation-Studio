@@ -74,6 +74,11 @@ export const DESIGN_STYLES: DesignStyleMeta[] = [
     label: 'Hand-painted',
     description: "Qo'lda chizilgan akvarel, botanika va siyoh illyustratsiyalari, qog'oz teksturasi.",
   },
+  {
+    id: 'shapes-editorial',
+    label: 'Shapes & editorial',
+    description: "Die-cut shakllar, qatlamli oynalar va jurnal uslubidagi assimetrik kompozitsiyalar.",
+  },
 ];
 
 const STYLE_BY_ID = new Map(DESIGN_STYLES.map((style) => [style.id, style]));
@@ -120,6 +125,14 @@ const STYLE_BY_PALETTE: Record<string, DesignStyleId> = {
   floralSketch: 'hand-painted',
   vintagePainting: 'hand-painted',
   architecturalWash: 'hand-painted',
+  scallopRose: 'shapes-editorial',
+  modernArchSage: 'shapes-editorial',
+  waveTerracotta: 'shapes-editorial',
+  circleNavy: 'shapes-editorial',
+  windowPlum: 'shapes-editorial',
+  editorialInkPaper: 'shapes-editorial',
+  coverIvory: 'shapes-editorial',
+  foldedRust: 'shapes-editorial',
 };
 
 /** Layout → movement, used when a seed names no style of its own. */
