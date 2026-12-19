@@ -14,6 +14,7 @@ import { getCategory, LAYOUTS } from '../lib/templates/catalog';
 import { artDirection, styleLine } from '../lib/templates/descriptor';
 import { previewOpening } from '../lib/templates/preview';
 import { darkRomanceCompositionName } from '../components/invitation/darkRomance';
+import { handPaintedCompositionName } from '../components/invitation/handPainted';
 import { styleOf } from '../lib/templates/styles';
 import { recordRecentTemplate } from '../lib/templates/recent';
 import { videoFamilyOf } from '../components/TemplateCard';
@@ -314,6 +315,7 @@ export function TemplateDetailPage() {
               <dt>{tr('tdFactLayout')}</dt>
               <dd>
                 {darkRomanceCompositionName(preview) ??
+                  handPaintedCompositionName(preview) ??
                   LAYOUTS.find((layout) => layout.id === template.layout)?.name}
               </dd>
             </div>

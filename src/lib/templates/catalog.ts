@@ -400,6 +400,94 @@ export const PALETTES: Record<string, Palette> = {
     surface: '#0D1A3A',
     dark: true,
   },
+  watercolorGarden: {
+    id: 'watercolorGarden',
+    name: 'Akvarel bog‘',
+    paper: '#FBF5EC',
+    ink: '#3B3031',
+    muted: '#89726F',
+    line: '#E9D8CC',
+    accent: '#B46876',
+    surface: '#FFFDF8',
+    dark: false,
+  },
+  illustratedVenue: {
+    id: 'illustratedVenue',
+    name: 'Illyustratsiya pergamenti',
+    paper: '#F6EFE1',
+    ink: '#332F28',
+    muted: '#877866',
+    line: '#E2D4BC',
+    accent: '#8D6A45',
+    surface: '#FCF8EE',
+    dark: false,
+  },
+  botanicalArt: {
+    id: 'botanicalArt',
+    name: 'Botanika varag‘i',
+    paper: '#F8F5EC',
+    ink: '#2C332B',
+    muted: '#76806B',
+    line: '#DFDDCD',
+    accent: '#748657',
+    surface: '#FFFDF6',
+    dark: false,
+  },
+  coupleStory: {
+    id: 'coupleStory',
+    name: 'Sketchbuk',
+    paper: '#FAF2E7',
+    ink: '#3A2E29',
+    muted: '#8A7367',
+    line: '#E8D6C4',
+    accent: '#AF6553',
+    surface: '#FFFBF4',
+    dark: false,
+  },
+  mediterraneanTile: {
+    id: 'mediterraneanTile',
+    name: 'O‘rta dengiz kafel',
+    paper: '#FBF6EB',
+    ink: '#22384A',
+    muted: '#6D8392',
+    line: '#D9E2E0',
+    accent: '#C4763A',
+    surface: '#FFFDF7',
+    dark: false,
+  },
+  floralSketch: {
+    id: 'floralSketch',
+    name: 'Qalam eskiz',
+    paper: '#F3EEE4',
+    ink: '#39352F',
+    muted: '#7D766C',
+    line: '#DCD4C7',
+    accent: '#97717D',
+    surface: '#FBF8F2',
+    dark: false,
+  },
+  vintagePainting: {
+    id: 'vintagePainting',
+    name: 'Antik moybo‘yoq',
+    paper: '#EEE1C9',
+    ink: '#2F2318',
+    muted: '#7E6A52',
+    line: '#D6C3A2',
+    accent: '#986639',
+    surface: '#F6EDD9',
+    dark: false,
+  },
+  architecturalWash: {
+    id: 'architecturalWash',
+    name: 'Arxitektura siyohi',
+    paper: '#F1EEE5',
+    ink: '#283341',
+    muted: '#6B7885',
+    line: '#D4D8D8',
+    accent: '#53768C',
+    surface: '#FAF8F1',
+    dark: false,
+  },
 };
 
 export const PALETTE_LIST: Palette[] = Object.values(PALETTES);
@@ -2828,8 +2916,139 @@ existingTemplates.forEach((t) => {
 
 
 
-// Dark Romance collection is appended last so existing templates keep their recipes.
+// New collections are appended last so existing templates keep their recipes.
 finalSeeds.push(...darkRomanceSeeds);
+
+/**
+ * Hand-painted Artistic — illustration-led wedding templates. Each has a
+ * painted composition of its own (`components/invitation/handPainted.tsx`)
+ * and a light paper palette: watercolour cream, parchment, herbarium ivory,
+ * sketchbook blush, Mediterranean blue, graphite, aged canvas and drafting paper.
+ */
+const handPaintedSeeds: TemplateSeed[] = [
+  {
+    id: 'hand-painted-watercolor-garden',
+    name: 'Watercolor Garden',
+    category: 'nikoh',
+    layout: 'floral-arch',
+    palette: 'watercolorGarden',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Akvarel yuvilgan gullar, barglar va notekis qirrali surat: mayin bog' kompozitsiyasi.",
+    traits: ['Hand-painted', 'Watercolor', 'Garden', 'Soft'],
+    threeD: 'none',
+    style: 'hand-painted',
+    featured: true,
+  },
+  {
+    id: 'hand-painted-illustrated-venue',
+    name: 'Illustrated Wedding Venue',
+    category: 'nikoh',
+    layout: 'photo-overlay',
+    palette: 'illustratedVenue',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Qo'lda chizilgan villa va bog' chodiri, ustida ochiq xat uslubidagi surat va tafsilotlar.",
+    traits: ['Hand-painted', 'Venue', 'Ink & wash', 'Postcard'],
+    threeD: 'none',
+    style: 'hand-painted',
+    featured: true,
+  },
+  {
+    id: 'hand-painted-botanical-art',
+    name: 'Botanical Art',
+    category: 'nikoh',
+    layout: 'index-list',
+    palette: 'botanicalArt',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Gerbariy varag'i: yorliqli botanik tadqiqot, oval portret va bo'yoqli poya kompozitsiyasi.",
+    traits: ['Hand-painted', 'Botanical', 'Plate', 'Study'],
+    threeD: 'none',
+    style: 'hand-painted',
+    featured: true,
+  },
+  {
+    id: 'hand-painted-couple-story',
+    name: 'Hand-drawn Couple Story',
+    category: 'nikoh',
+    layout: 'mosaic-collage',
+    palette: 'coupleStory',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Chizma juftlik, lenta bilan yopishtirilgan suratlar va qo'lyozma izohlar — hikoya daftari.",
+    traits: ['Hand-painted', 'Story', 'Sketch', 'Scrapbook'],
+    threeD: 'none',
+    style: 'hand-painted',
+    featured: true,
+  },
+  {
+    id: 'hand-painted-mediterranean',
+    name: 'Mediterranean Wedding',
+    category: 'nikoh',
+    layout: 'floral-arch',
+    palette: 'mediterraneanTile',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Ko'k kafel hoshiyasi, oq ravoq, limon va zaytun shoxlari — quyoshli O'rta dengiz uslubi.",
+    traits: ['Hand-painted', 'Mediterranean', 'Lemon', 'Tile'],
+    threeD: 'none',
+    style: 'hand-painted',
+    featured: true,
+  },
+  {
+    id: 'hand-painted-floral-sketch',
+    name: 'Floral Sketch',
+    category: 'nikoh',
+    layout: 'ticket-stub',
+    palette: 'floralSketch',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Grafit qalam bilan chizilgan gullar ismlarni o'rab turadi, och rangli yuvishlar bilan.",
+    traits: ['Hand-painted', 'Sketch', 'Graphite', 'Floral'],
+    threeD: 'none',
+    style: 'hand-painted',
+    featured: true,
+  },
+  {
+    id: 'hand-painted-vintage-painting',
+    name: 'Vintage Painting',
+    category: 'nikoh',
+    layout: 'classic-frame',
+    palette: 'vintagePainting',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Muzey ramkasidagi moybo'yoq manzara va natyurmort, eskirgan kanva qog'ozi va klassik serif.",
+    traits: ['Hand-painted', 'Oil painting', 'Antique', 'Gilded'],
+    threeD: 'envelope',
+    style: 'hand-painted',
+    featured: true,
+  },
+  {
+    id: 'hand-painted-architectural',
+    name: 'Architectural Illustration',
+    category: 'nikoh',
+    layout: 'grid-poster',
+    palette: 'architecturalWash',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Izohli fasad chizmasi, ko'k yuvishlar, chizma panjarasi va assimetrik surat bloki.",
+    traits: ['Hand-painted', 'Architecture', 'Ink & wash', 'Drafting'],
+    threeD: 'none',
+    style: 'hand-painted',
+    featured: true,
+  },
+];
+
+finalSeeds.push(...handPaintedSeeds);
 
 // Backwards-compatible exports
 

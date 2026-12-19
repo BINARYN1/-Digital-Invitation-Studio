@@ -69,6 +69,11 @@ export const DESIGN_STYLES: DesignStyleMeta[] = [
     label: 'Dark Romance',
     description: "Chuqur bordo, qora, to'q ko'k va zumrad — serif tipografiya, botanika va kinematik nafas.",
   },
+  {
+    id: 'hand-painted',
+    label: 'Hand-painted',
+    description: "Qo'lda chizilgan akvarel, botanika va siyoh illyustratsiyalari, qog'oz teksturasi.",
+  },
 ];
 
 const STYLE_BY_ID = new Map(DESIGN_STYLES.map((style) => [style.id, style]));
@@ -107,6 +112,14 @@ const STYLE_BY_PALETTE: Record<string, DesignStyleId> = {
   royalEmerald: 'dark-romance',
   gothicEditorial: 'dark-romance',
   midnightCelestial: 'dark-romance',
+  watercolorGarden: 'hand-painted',
+  illustratedVenue: 'hand-painted',
+  botanicalArt: 'hand-painted',
+  coupleStory: 'hand-painted',
+  mediterraneanTile: 'hand-painted',
+  floralSketch: 'hand-painted',
+  vintagePainting: 'hand-painted',
+  architecturalWash: 'hand-painted',
 };
 
 /** Layout → movement, used when a seed names no style of its own. */

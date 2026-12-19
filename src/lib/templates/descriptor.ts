@@ -35,6 +35,14 @@ const ART_DIRECTIONS: Record<string, string> = {
   royalEmerald: 'Royal emerald',
   gothicEditorial: 'Gothic editorial',
   midnightCelestial: 'Midnight celestial',
+  watercolorGarden: 'Watercolour garden',
+  illustratedVenue: 'Illustrated venue',
+  botanicalArt: 'Botanical art',
+  coupleStory: 'Hand-drawn story',
+  mediterraneanTile: 'Mediterranean',
+  floralSketch: 'Floral sketch',
+  vintagePainting: 'Vintage painting',
+  architecturalWash: 'Architectural illustration',
 };
 
 export function artDirection(template: Template): string {

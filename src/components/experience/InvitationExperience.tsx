@@ -29,6 +29,7 @@ import { resolveBackdrop } from '../../lib/templates/background';
 import { familyOfTemplate } from '../../lib/templates/families';
 import { recipeForTemplateId } from '../../lib/templates/identity';
 import { darkRomanceKeyOf } from '../../lib/templates/darkRomance';
+import { handPaintedKeyOf } from '../../lib/templates/handPainted';
 import { FamilyMark } from './FamilyMark';
 import '../../styles/families.css';
 import '../../styles/luxury.css';
@@ -125,6 +126,7 @@ export function InvitationExperience({
   // the signature mark and the small structural accents of the collection.
   const family = familyOfTemplate(invitation.templateId);
   const darkRomance = darkRomanceKeyOf(invitation.templateId);
+  const handPainted = handPaintedKeyOf(invitation.templateId);
   const script = family ? scriptFor(family) : null;
   useCinematicScroll(mainRef, script?.reveal ?? 'rise');
   useSmoothScroll(!embedded && active);
@@ -541,6 +543,7 @@ export function InvitationExperience({
         recipe ? `xp--orn-${recipe.ornament}` : '',
         family ? `xp--family-${family}` : '',
         darkRomance ? `xp--dr-${darkRomance}` : '',
+        handPainted ? `xp--hp-${handPainted}` : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -551,6 +554,7 @@ export function InvitationExperience({
       data-film={film.id}
       data-family={family || undefined}
       data-dr={darkRomance}
+      data-hp={handPainted}
       data-name-size={nameSize(content.firstName, content.secondName)}
       style={style}
       id="top"
