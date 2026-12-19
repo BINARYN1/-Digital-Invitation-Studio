@@ -84,6 +84,16 @@ export const DESIGN_STYLES: DesignStyleMeta[] = [
     label: 'Uzbek heritage',
     description: "Suzani, islimi, girih va Registon koshinlari — o‘zbek merosi zamonaviy tipografiya bilan.",
   },
+  {
+    id: 'royal-palace',
+    label: 'Royal Palace',
+    description: "Qirollik saroy uslubi: oltin hoshiyalar, gulchambarlar, relef qog‘oz va klassik serif tipografiya.",
+  },
+  {
+    id: 'storytelling',
+    label: 'Immersive Story',
+    description: "To'liq ekranli hikoya: suratlar, scroll-ochilishlar, katta editorial tipografiya va interaktiv tafsilotlar.",
+  },
 ];
 
 const STYLE_BY_ID = new Map(DESIGN_STYLES.map((style) => [style.id, style]));
@@ -146,6 +156,14 @@ const STYLE_BY_PALETTE: Record<string, DesignStyleId> = {
   minimalGirih: 'uzbek-heritage',
   heritageLeather: 'uzbek-heritage',
   silkRoadSand: 'uzbek-heritage',
+  ivoryPalace: 'royal-palace',
+  burgundyHall: 'royal-palace',
+  emeraldGarden: 'royal-palace',
+  goldenHeritage: 'royal-palace',
+  versaillesRomance: 'royal-palace',
+  royalBlueCeremony: 'royal-palace',
+  imperialPlum: 'royal-palace',
+  palaceStone: 'royal-palace',
 };
 
 /** Layout → movement, used when a seed names no style of its own. */

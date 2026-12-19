@@ -32,6 +32,7 @@ import { darkRomanceKeyOf } from '../../lib/templates/darkRomance';
 import { handPaintedKeyOf } from '../../lib/templates/handPainted';
 import { unusualShapeKeyOf } from '../../lib/templates/unusualShapes';
 import { heritageKeyOf } from '../../lib/templates/heritage';
+import { royalKeyOf } from '../../lib/templates/royal';
 import { FamilyMark } from './FamilyMark';
 import '../../styles/families.css';
 import '../../styles/luxury.css';
@@ -131,6 +132,7 @@ export function InvitationExperience({
   const handPainted = handPaintedKeyOf(invitation.templateId);
   const unusualShape = unusualShapeKeyOf(invitation.templateId);
   const heritage = heritageKeyOf(invitation.templateId);
+  const royal = royalKeyOf(invitation.templateId);
   const script = family ? scriptFor(family) : null;
   useCinematicScroll(mainRef, script?.reveal ?? 'rise');
   useSmoothScroll(!embedded && active);
@@ -550,6 +552,7 @@ export function InvitationExperience({
         handPainted ? `xp--hp-${handPainted}` : '',
         unusualShape ? `xp--ue-${unusualShape}` : '',
         heritage ? `xp--hz-${heritage}` : '',
+        royal ? `xp--ry-${royal}` : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -563,6 +566,7 @@ export function InvitationExperience({
       data-hp={handPainted}
       data-ue={unusualShape}
       data-hz={heritage}
+      data-ry={royal}
       data-name-size={nameSize(content.firstName, content.secondName)}
       style={style}
       id="top"

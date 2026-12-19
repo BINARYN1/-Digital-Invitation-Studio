@@ -1,0 +1,2432 @@
+/* ==========================================================================
+   Royal Palace — Ultra Luxury wedding collection
+   --------------------------------------------------------------------------
+   Eight original royal compositions (820 × 1180): Royal Ivory Palace,
+   Burgundy Royal Hall, Emerald Royal Garden, Golden Heritage, Versailles
+   Romance, Royal Blue Ceremony, Imperial Floral and Palace Architecture.
+   Ornament is drawn in SVG (crown, laurel wreath, acanthus corners,
+   guilloche bands, rococo cartouche, ribbon bow and banner, pergola vines,
+   peony garlands, palace elevation). Paper gets a solid colour plus an SVG
+   noise grain for the embossed look; there are no gradient fills.
+   ========================================================================== */
+
+.ry-shell {
+  width: 100%;
+  height: 100%;
+}
+
+.ry {
+  --ry-lines: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --ry-caps: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
+  --ry-sans: 'Jost', 'Inter', system-ui, sans-serif;
+  --ry-scroll: var(--inv-accent);
+  --ry-ink: var(--inv-ink);
+  --ry-gold: var(--inv-accent);
+  --ry-grain-op: 0.16;
+  --ry-grain-blend: multiply;
+  --ry-hi: rgba(255, 255, 255, 0.8);
+  --ry-lo: rgba(46, 42, 36, 0.14);
+  --ry-leaf: #7c8b6e;
+  --ry-leaf-soft: #9aa88a;
+  --ry-bloom: #f0e2d2;
+  --ry-bloom-rose: #d9a6a6;
+  --ry-bloom-line: #8a5e63;
+  --ry-vine: var(--inv-accent);
+  position: relative;
+  width: 820px;
+  height: 1180px;
+  overflow: hidden;
+  background: var(--inv-paper);
+  color: var(--inv-ink);
+  font-family: var(--ry-lines);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ry *,
+.ry *::before,
+.ry *::after {
+  box-sizing: border-box;
+}
+
+.ry p {
+  margin: 0;
+}
+
+/* Embossed paper grain laid over the whole sheet like a fine print. */
+.ry::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: var(--ry-grain-op);
+  mix-blend-mode: var(--ry-grain-blend);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.inv--ry .inv-pattern,
+.inv--ry .inv-ornament-layer,
+.inv--ry .inv-cameo {
+  display: none;
+}
+
+.inv--ry .inv-layout {
+  inset: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.ry-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ry-art {
+  display: block;
+  overflow: visible;
+}
+
+/* --------------------------------------------------------------------------
+   Shared typography
+   -------------------------------------------------------------------------- */
+
+.ry-eyebrow {
+  font-family: var(--ry-caps);
+  font-size: 11px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  line-height: 1.4;
+}
+
+.ry-message {
+  font-family: var(--ry-lines);
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ry-ink);
+  opacity: 0.92;
+}
+
+.ry-sub {
+  display: block;
+  font-family: var(--ry-sans);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: var(--inv-muted);
+  margin-top: 4px;
+}
+
+.ry-label {
+  display: block;
+  font-family: var(--ry-caps);
+  font-size: 9px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.ry-meta {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ry-meta dt {
+  font-family: var(--ry-caps);
+  font-size: 9px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.ry-meta dd {
+  margin: 5px 0 0;
+  font-family: var(--ry-lines);
+  font-size: 16.5px;
+  font-weight: 500;
+  line-height: 1.28;
+  color: var(--ry-ink);
+}
+
+.ry-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  font-family: var(--ry-caps);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+}
+
+.ry-foot .inv-parents {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--ry-lines);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ry-ink);
+}
+
+.ry-foot .inv-parents__sep {
+  color: var(--inv-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Ornament kit styling
+   -------------------------------------------------------------------------- */
+
+.ry-crown__gold {
+  fill: var(--inv-accent);
+}
+
+.ry-crown__fill {
+  fill: var(--inv-accent);
+  fill-opacity: 0.18;
+  stroke: var(--inv-accent);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.ry-crown__line {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ry-crown__line--thin {
+  stroke-width: 1.2;
+  opacity: 0.75;
+}
+
+.ry-crown__band {
+  fill: var(--inv-accent);
+  stroke: none;
+}
+
+.ry-crown__gold circle {
+  fill: var(--inv-accent);
+  stroke: none;
+}
+
+/* laurel wreath */
+.ry-wreath__leaf {
+  fill: var(--inv-accent);
+  fill-opacity: 0.42;
+  stroke: var(--inv-accent);
+  stroke-width: 0.9;
+}
+
+.ry-wreath__leaf--light {
+  fill: var(--inv-surface);
+  fill-opacity: 0.82;
+}
+
+.ry-wreath__berry {
+  fill: var(--inv-accent);
+  opacity: 0.8;
+}
+
+.ry-wreath__knot {
+  fill: var(--inv-accent);
+}
+
+.ry-wreath__ribbon {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* acanthus corners */
+.ry-acanthus__line {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ry-acanthus__line--thin {
+  stroke-width: 0.9;
+  opacity: 0.65;
+}
+
+.ry-acanthus__leaf {
+  fill: var(--inv-accent);
+  fill-opacity: 0.3;
+  stroke: var(--inv-accent);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.ry-acanthus__leaf--soft {
+  fill: var(--inv-accent);
+  fill-opacity: 0.1;
+}
+
+.ry-acanthus__dot {
+  fill: var(--inv-accent);
+}
+
+/* guilloche band */
+.ry-guilloche__line {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.35;
+  opacity: 0.9;
+}
+
+.ry-guilloche__line--thin {
+  stroke-width: 0.9;
+  opacity: 0.65;
+}
+
+.ry-guilloche__dot {
+  fill: var(--inv-accent);
+}
+
+/* classical divider */
+.ry-classic-div__line {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.2;
+  opacity: 0.8;
+}
+
+.ry-classic-div__leaf {
+  fill: var(--inv-accent);
+  fill-opacity: 0.4;
+  stroke: var(--inv-accent);
+  stroke-width: 0.9;
+}
+
+.ry-classic-div__star {
+  fill: var(--inv-accent);
+  stroke: none;
+}
+
+.ry-classic-div__star--inner {
+  fill: var(--inv-paper);
+  stroke: var(--inv-accent);
+  stroke-width: 1;
+}
+
+/* rococo cartouche */
+.ry-rocoque__line {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ry-rocoque__line--thin {
+  stroke-width: 1;
+  opacity: 0.65;
+}
+
+.ry-rocoque__leaf {
+  fill: var(--inv-accent);
+  fill-opacity: 0.28;
+  stroke: var(--inv-accent);
+  stroke-width: 0.9;
+}
+
+.ry-rocoque__leaf--soft {
+  fill-opacity: 0.1;
+}
+
+.ry-rocoque__ring {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.5;
+}
+
+.ry-rocoque__ring--thin {
+  stroke-width: 1;
+  opacity: 0.65;
+}
+
+.ry-rocoque__dot {
+  fill: var(--inv-accent);
+}
+
+/* ribbon bow */
+.ry-bow__loop {
+  fill: #fbf3ef;
+  stroke: var(--inv-accent);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.ry-bow__tail {
+  fill: #ead3d0;
+  stroke: var(--inv-accent);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.ry-bow__fold {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.65;
+}
+
+.ry-bow__knot {
+  fill: var(--inv-accent);
+  stroke: #fbf3ef;
+  stroke-width: 0.8;
+}
+
+/* corner rosette */
+.ry-rosette__box {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.5;
+}
+
+.ry-rosette__box--inner {
+  stroke-width: 0.8;
+  opacity: 0.55;
+}
+
+.ry-rosette__petal {
+  fill: var(--inv-accent);
+  fill-opacity: 0.24;
+  stroke: var(--inv-accent);
+  stroke-width: 1;
+}
+
+.ry-rosette__heart {
+  fill: var(--inv-accent);
+}
+
+/* ribbon banner */
+.ry-banner__tail {
+  fill: #6e4516;
+}
+
+.ry-banner__tail--fold {
+  fill: #4f300f;
+}
+
+.ry-banner__band {
+  fill: var(--inv-accent);
+}
+
+.ry-banner__stitch {
+  fill: none;
+  stroke: rgba(255, 244, 224, 0.55);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+/* pergola pillar */
+.ry-pergola__line {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.5;
+  opacity: 0.85;
+  stroke-linecap: round;
+}
+
+.ry-pergola__line--thin {
+  stroke-width: 0.8;
+  opacity: 0.45;
+}
+
+.ry-pergola__diamond {
+  fill: var(--inv-accent);
+  fill-opacity: 0.55;
+}
+
+.ry-pergola__leaf {
+  fill: var(--ry-leaf);
+  stroke: rgba(210, 176, 106, 0.6);
+  stroke-width: 0.8;
+}
+
+.ry-pergola__leaf--soft {
+  fill: var(--ry-leaf-soft);
+}
+
+.ry-pergola__berry {
+  fill: var(--inv-accent);
+}
+
+.ry-pergola__urn {
+  fill: var(--inv-accent);
+  fill-opacity: 0.2;
+  stroke: var(--inv-accent);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+/* garlands, roses and peonies */
+.ry-garland__vine {
+  fill: none;
+  stroke: var(--ry-vine);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ry-garland__vine--thin {
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.ry-garland__leaf {
+  fill: var(--ry-leaf);
+  stroke: rgba(214, 169, 106, 0.55);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.ry-garland__leaf--soft {
+  fill: var(--ry-leaf-soft);
+}
+
+.ry-garland__bloom {
+  fill: var(--ry-bloom);
+  stroke: var(--ry-bloom-line);
+  stroke-width: 0.8;
+}
+
+.ry-garland__bloom--rose {
+  fill: var(--ry-bloom-rose);
+}
+
+.ry-garland__bloom--inner {
+  fill: #fbf3ec;
+  stroke-width: 0.6;
+  opacity: 0.95;
+}
+
+.ry-garland__heart {
+  fill: var(--inv-accent);
+  stroke: none;
+}
+
+.ry-garland__bud {
+  fill: var(--inv-accent);
+}
+
+.ry-peony__petal {
+  fill: var(--ry-bloom);
+  stroke: var(--ry-bloom-line);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  opacity: 0.95;
+}
+
+.ry-peony__petal--rose {
+  fill: var(--ry-bloom-rose);
+}
+
+.ry-peony__petal--inner {
+  fill: #f8ede4;
+  opacity: 0.92;
+}
+
+.ry-peony__heart {
+  fill: var(--inv-accent);
+  stroke: #7a5320;
+  stroke-width: 0.6;
+}
+
+.ry-peony__dot {
+  fill: rgba(42, 28, 36, 0.45);
+}
+
+/* palace elevation */
+.ry-facade__line {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.5;
+  opacity: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ry-facade__line--thin {
+  stroke-width: 1;
+  opacity: 0.62;
+}
+
+.ry-facade__window {
+  fill: rgba(140, 116, 74, 0.14);
+  stroke: var(--inv-accent);
+  stroke-width: 1.2;
+}
+
+.ry-facade__dot {
+  fill: var(--inv-accent);
+  opacity: 0.85;
+}
+
+.ry-facade__dot--soft {
+  opacity: 0.55;
+}
+
+.ry-facade__dash {
+  fill: none;
+  stroke: rgba(140, 116, 74, 0.45);
+  stroke-width: 0.9;
+  stroke-dasharray: 3 5;
+}
+
+/* palace star */
+.ry-star__main {
+  fill: currentColor;
+}
+
+.ry-star__inner {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.ry-star__dot {
+  fill: currentColor;
+}
+
+/* ==========================================================================
+   1 — Royal Ivory Palace
+   ========================================================================== */
+
+.ry--ivory {
+  --ry-grain-op: 0.15;
+  --ry-hi: rgba(255, 255, 255, 0.9);
+  --ry-lo: rgba(46, 42, 36, 0.16);
+}
+
+.ry-ip-frame {
+  position: absolute;
+  inset: 32px;
+  border: 2px solid var(--inv-accent);
+  z-index: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.ry-ip-frame::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(176, 138, 74, 0.55);
+}
+
+.ry-ip-frame::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(176, 138, 74, 0.24);
+}
+
+.ry-ip-corner {
+  position: absolute;
+  width: 104px;
+  height: 104px;
+  z-index: 2;
+  filter: drop-shadow(0 1px 0 var(--ry-hi));
+}
+
+.ry-ip-corner--tl { left: 44px; top: 44px; }
+.ry-ip-corner--tr { right: 44px; top: 44px; transform: scaleX(-1); }
+.ry-ip-corner--bl { left: 44px; bottom: 44px; transform: scaleY(-1); }
+.ry-ip-corner--br { right: 44px; bottom: 44px; transform: scale(-1, -1); }
+
+.ry-ip-crown {
+  position: absolute;
+  top: 68px;
+  left: 50%;
+  width: 172px;
+  height: auto;
+  margin-left: -86px;
+  z-index: 3;
+  filter: drop-shadow(0 1px 0 var(--ry-hi));
+}
+
+.ry-ip-eyebrow {
+  position: absolute;
+  top: 206px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-ip-names {
+  position: absolute;
+  top: 230px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 20px;
+  z-index: 3;
+}
+
+.ry-ip-name {
+  font-family: var(--ry-lines);
+  font-size: 84px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--ry-ink);
+  text-shadow: 0 1px 0 var(--ry-hi);
+}
+
+.ry-ip-name--second {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.ry-ip-amp {
+  font-family: var(--ry-lines);
+  font-size: 42px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.ry-ip-band {
+  position: absolute;
+  top: 342px;
+  left: 110px;
+  width: 600px;
+  height: auto;
+  z-index: 3;
+}
+
+.ry-ip-wreath {
+  position: absolute;
+  top: 356px;
+  left: 190px;
+  width: 440px;
+  height: 500px;
+  z-index: 2;
+}
+
+.ry-ip-photo {
+  position: absolute;
+  top: 420px;
+  left: 267px;
+  width: 286px;
+  height: 356px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--inv-surface);
+  border: 5px solid var(--inv-surface);
+  box-shadow:
+    0 0 0 2px var(--inv-accent),
+    0 0 0 7px rgba(176, 138, 74, 0.24),
+    0 10px 18px rgba(46, 42, 36, 0.1),
+    0 20px 34px rgba(46, 42, 36, 0.16);
+  z-index: 3;
+}
+
+.ry-ip-photo img {
+  border-radius: 50%;
+}
+
+.ry-ip-message {
+  position: absolute;
+  top: 862px;
+  left: 158px;
+  right: 158px;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-ip-meta {
+  position: absolute;
+  top: 954px;
+  left: 140px;
+  right: 140px;
+  gap: 20px;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-ip-meta > div {
+  padding-top: 12px;
+  border-top: 1px solid rgba(176, 138, 74, 0.45);
+}
+
+.ry-foot.ry-ip-foot {
+  position: absolute;
+  left: 122px;
+  right: 122px;
+  bottom: 48px;
+  z-index: 3;
+}
+
+/* ==========================================================================
+   2 — Burgundy Royal Hall
+   ========================================================================== */
+
+.ry--burgundy {
+  --ry-grain-op: 0.2;
+  --ry-grain-blend: soft-light;
+  --ry-hi: rgba(255, 255, 255, 0.2);
+  --ry-lo: rgba(0, 0, 0, 0.4);
+}
+
+.ry-bh-frame {
+  position: absolute;
+  inset: 28px;
+  border: 1.5px solid rgba(217, 179, 108, 0.85);
+  z-index: 1;
+}
+
+.ry-bh-frame::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(217, 179, 108, 0.35);
+}
+
+.ry-bh-frame::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  background: var(--inv-accent);
+  transform: rotate(45deg);
+}
+
+.ry-bh-crown {
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  width: 96px;
+  height: auto;
+  margin-left: -48px;
+  z-index: 3;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
+}
+
+.ry-bh-eyebrow {
+  position: absolute;
+  top: 102px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-bh-names {
+  position: absolute;
+  top: 124px;
+  left: 0;
+  right: 0;
+  height: 196px;
+  z-index: 3;
+}
+
+.ry-bh-name {
+  position: absolute;
+  margin: 0;
+  font-family: var(--ry-lines);
+  line-height: 0.92;
+  color: var(--ry-ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.ry-bh-name--first {
+  left: 90px;
+  top: 0;
+  font-size: 118px;
+  font-weight: 500;
+}
+
+.ry-bh-name--second {
+  right: 90px;
+  top: 90px;
+  font-size: 108px;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.ry-bh-amp {
+  position: absolute;
+  left: 398px;
+  top: 108px;
+  font-family: var(--ry-lines);
+  font-style: italic;
+  font-size: 52px;
+  line-height: 1;
+  color: var(--inv-accent);
+  z-index: 4;
+}
+
+.ry-bh-div {
+  position: absolute;
+  top: 312px;
+  left: 50%;
+  width: 280px;
+  height: auto;
+  margin-left: -140px;
+  z-index: 3;
+}
+
+.ry-bh-cols {
+  position: absolute;
+  top: 372px;
+  left: 64px;
+  right: 64px;
+  height: 326px;
+  z-index: 3;
+}
+
+.ry-bh-vrule {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: rgba(217, 179, 108, 0.38);
+}
+
+.ry-bh-vrule--one { left: 33.33%; }
+.ry-bh-vrule--two { right: 33.33%; }
+
+.ry-bh-col {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 205px;
+  text-align: center;
+}
+
+.ry-bh-col--left {
+  left: 0;
+  padding-top: 22px;
+}
+
+.ry-bh-col--right {
+  right: 0;
+  padding-top: 22px;
+}
+
+.ry-bh-col--center {
+  left: 50%;
+  width: 238px;
+  margin-left: -119px;
+}
+
+.ry-bh-value {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--ry-lines);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ry-ink);
+}
+
+.ry-bh-value--time {
+  font-size: 30px;
+  letter-spacing: 0.04em;
+}
+
+.ry-bh-note {
+  display: block;
+  margin-top: 7px;
+  font-family: var(--ry-sans);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  line-height: 1.65;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+}
+
+.ry-bh-label--gap {
+  margin-top: 24px;
+}
+
+.ry-bh-col-crown {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  width: 58px;
+  height: auto;
+  margin-left: -29px;
+  z-index: 5;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+}
+
+.ry-bh-photo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 230px;
+  height: 326px;
+  margin: 0 0 0 -115px;
+  padding: 7px;
+  overflow: hidden;
+  border: 1.5px solid var(--inv-accent);
+  border-radius: 115px 115px 8px 8px;
+  background: #350b13;
+  box-shadow:
+    0 0 0 5px #4a121b,
+    0 0 0 6px rgba(217, 179, 108, 0.45),
+    0 20px 34px rgba(0, 0, 0, 0.35);
+}
+
+.ry-bh-photo img {
+  border-radius: 107px 107px 5px 5px;
+}
+
+.ry-bh-cols .ry-label {
+  color: var(--inv-accent);
+}
+
+.ry-bh-message {
+  position: absolute;
+  top: 728px;
+  left: 168px;
+  right: 168px;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-bh-seal {
+  position: absolute;
+  top: 822px;
+  left: 50%;
+  width: 104px;
+  height: 104px;
+  margin-left: -52px;
+  border-radius: 50%;
+  border: 1.5px solid var(--inv-accent);
+  background: #350b13;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  box-shadow:
+    inset 0 0 0 5px #350b13,
+    inset 0 0 0 6px rgba(217, 179, 108, 0.45),
+    0 10px 18px rgba(0, 0, 0, 0.3);
+}
+
+.ry-bh-seal::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border: 1px dashed rgba(217, 179, 108, 0.6);
+}
+
+.ry-bh-seal span {
+  font-family: var(--ry-lines);
+  font-size: 32px;
+  letter-spacing: 0.08em;
+  padding-left: 0.08em;
+  color: var(--inv-accent);
+}
+
+.ry-bh-motto {
+  position: absolute;
+  top: 944px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--ry-lines);
+  font-style: italic;
+  font-size: 22px;
+  color: var(--inv-accent);
+  opacity: 0.9;
+  z-index: 3;
+}
+
+.ry-foot.ry-bh-foot {
+  position: absolute;
+  left: 104px;
+  right: 104px;
+  bottom: 44px;
+  z-index: 3;
+}
+
+/* ==========================================================================
+   3 — Emerald Royal Garden
+   ========================================================================== */
+
+.ry--emerald {
+  --ry-grain-op: 0.2;
+  --ry-grain-blend: soft-light;
+  --ry-hi: rgba(255, 255, 255, 0.2);
+  --ry-lo: rgba(0, 0, 0, 0.4);
+  --ry-leaf: #2f6f57;
+  --ry-leaf-soft: #3e8468;
+  --ry-bloom: #f1e3ce;
+  --ry-bloom-rose: #d9a6a6;
+  --ry-vine: #d2b06a;
+  --ry-bloom-line: #9c7b5e;
+}
+
+.ry-eg-frame {
+  position: absolute;
+  inset: 28px;
+  border: 1.5px solid rgba(210, 176, 106, 0.8);
+  z-index: 1;
+}
+
+.ry-eg-frame::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(210, 176, 106, 0.3);
+}
+
+.ry-eg-pillar {
+  position: absolute;
+  top: 108px;
+  width: 54px;
+  height: 900px;
+  z-index: 2;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
+}
+
+.ry-eg-pillar--left { left: 44px; }
+.ry-eg-pillar--right { right: 44px; transform: scaleX(-1); }
+
+.ry-eg-garland {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  width: 640px;
+  height: 160px;
+  margin-left: -320px;
+  z-index: 3;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.ry-eg-eyebrow {
+  position: absolute;
+  top: 190px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-eg-names {
+  position: absolute;
+  top: 214px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 18px;
+  z-index: 3;
+}
+
+.ry-eg-name {
+  font-family: var(--ry-lines);
+  font-size: 78px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ry-ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.ry-eg-name--second {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.ry-eg-amp {
+  font-family: var(--ry-lines);
+  font-size: 40px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.ry-eg-div {
+  position: absolute;
+  top: 312px;
+  left: 50%;
+  width: 270px;
+  height: auto;
+  margin-left: -135px;
+  z-index: 3;
+}
+
+.ry-eg-finial {
+  position: absolute;
+  top: 328px;
+  left: 50%;
+  width: 54px;
+  height: 54px;
+  margin-left: -27px;
+  z-index: 4;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+.ry-eg-photo {
+  position: absolute;
+  top: 360px;
+  left: 50%;
+  width: 284px;
+  height: 360px;
+  margin: 0 0 0 -142px;
+  padding: 8px;
+  overflow: hidden;
+  border: 1.5px solid var(--inv-accent);
+  border-radius: 142px 142px 10px 10px;
+  background: #0c2b22;
+  box-shadow:
+    0 0 0 5px #123a2e,
+    0 0 0 6.5px rgba(210, 176, 106, 0.5),
+    0 0 0 12px rgba(210, 176, 106, 0.08),
+    0 20px 36px rgba(0, 0, 0, 0.4);
+  z-index: 3;
+}
+
+.ry-eg-photo img {
+  border-radius: 132px 132px 5px 5px;
+}
+
+.ry-eg-message {
+  position: absolute;
+  top: 762px;
+  left: 166px;
+  right: 166px;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-eg-meta {
+  position: absolute;
+  top: 866px;
+  left: 104px;
+  right: 104px;
+  gap: 18px;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-eg-meta > div {
+  padding-top: 12px;
+  border-top: 1px solid rgba(210, 176, 106, 0.42);
+}
+
+.ry-foot.ry-eg-foot {
+  position: absolute;
+  left: 110px;
+  right: 110px;
+  bottom: 62px;
+  z-index: 3;
+}
+
+/* ==========================================================================
+   4 — Golden Heritage
+   ========================================================================== */
+
+.ry--golden {
+  --ry-grain-op: 0.24;
+  --ry-grain-blend: multiply;
+  --ry-hi: rgba(255, 250, 235, 0.7);
+  --ry-lo: rgba(47, 33, 20, 0.18);
+}
+
+.ry-gh-frame {
+  position: absolute;
+  inset: 24px;
+  border: 2px solid var(--inv-accent);
+  z-index: 1;
+}
+
+.ry-gh-frame::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(143, 94, 34, 0.5);
+}
+
+.ry-gh-band {
+  position: absolute;
+  left: 50px;
+  width: 720px;
+  height: auto;
+  z-index: 2;
+}
+
+.ry-gh-band--top { top: 40px; }
+.ry-gh-band--bottom { bottom: 40px; }
+.ry-gh-band--mid {
+  top: 950px;
+  left: 130px;
+  width: 560px;
+  opacity: 0.6;
+}
+
+.ry-gh-corner {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  z-index: 4;
+  background: var(--inv-paper);
+}
+
+.ry-gh-corner--tl { left: 34px; top: 34px; }
+.ry-gh-corner--tr { right: 34px; top: 34px; }
+.ry-gh-corner--bl { left: 34px; bottom: 34px; }
+.ry-gh-corner--br { right: 34px; bottom: 34px; }
+
+.ry-gh-banner {
+  position: absolute;
+  top: 84px;
+  left: 50%;
+  width: 420px;
+  height: 96px;
+  margin-left: -210px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 3px 4px rgba(47, 33, 20, 0.22));
+}
+
+.ry-gh-ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ry-gh-banner-text {
+  position: relative;
+  z-index: 1;
+  max-width: 290px;
+  padding-left: 0.32em;
+  font-family: var(--ry-caps);
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  line-height: 1.45;
+  text-align: center;
+  text-transform: uppercase;
+  color: #fbf3df;
+}
+
+.ry-gh-names {
+  position: absolute;
+  top: 194px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 16px;
+  z-index: 3;
+}
+
+.ry-gh-name {
+  font-family: var(--ry-lines);
+  font-size: 84px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ry-ink);
+}
+
+.ry-gh-name--second {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.ry-gh-amp {
+  font-family: var(--ry-lines);
+  font-size: 40px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.ry-gh-div {
+  position: absolute;
+  top: 298px;
+  left: 50%;
+  width: 300px;
+  height: auto;
+  margin-left: -150px;
+  z-index: 3;
+}
+
+.ry-gh-photo {
+  position: absolute;
+  top: 366px;
+  left: 92px;
+  width: 330px;
+  height: 410px;
+  margin: 0;
+  padding: 10px;
+  background: #fbf3df;
+  border: 2px solid var(--inv-accent);
+  box-shadow:
+    inset 0 0 0 4px #fbf3df,
+    inset 0 0 0 5px rgba(143, 94, 34, 0.5),
+    0 16px 26px rgba(47, 33, 20, 0.2);
+  z-index: 3;
+}
+
+.ry-gh-seal {
+  position: absolute;
+  top: 704px;
+  left: 356px;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: #6e4516;
+  color: #f4e4c3;
+  border: 2px solid #c9a45c;
+  box-shadow:
+    0 0 0 5px #ead9b6,
+    0 0 0 6px var(--inv-accent),
+    0 12px 20px rgba(47, 33, 20, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  z-index: 5;
+}
+
+.ry-gh-seal::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 1px dashed rgba(244, 228, 195, 0.55);
+}
+
+.ry-gh-seal-initials {
+  font-family: var(--ry-lines);
+  font-size: 32px;
+  letter-spacing: 0.08em;
+  padding-left: 0.08em;
+  line-height: 1.1;
+}
+
+.ry-gh-seal-mark {
+  font-size: 10px;
+  color: #d9b36c;
+  line-height: 1;
+}
+
+.ry-gh-side {
+  position: absolute;
+  top: 374px;
+  left: 482px;
+  width: 252px;
+  z-index: 3;
+}
+
+.ry-gh-meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ry-gh-meta > div {
+  padding-bottom: 13px;
+  margin-bottom: 13px;
+  border-bottom: 1px solid rgba(143, 94, 34, 0.35);
+}
+
+.ry-gh-meta dt {
+  font-family: var(--ry-caps);
+  font-size: 9px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+
+.ry-gh-meta dd {
+  margin: 5px 0 0;
+  font-family: var(--ry-lines);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ry-ink);
+}
+
+.ry-gh-message {
+  margin-top: 22px;
+  font-size: 14px;
+  line-height: 1.68;
+  text-align: left;
+}
+
+.ry-gh-motto {
+  display: block;
+  margin-top: 16px;
+  font-family: var(--ry-lines);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--inv-accent);
+}
+
+.ry-foot.ry-gh-foot {
+  position: absolute;
+  left: 100px;
+  right: 100px;
+  bottom: 74px;
+  z-index: 3;
+}
+
+/* ==========================================================================
+   5 — Versailles Romance
+   ========================================================================== */
+
+.ry--versailles {
+  --ry-grain-op: 0.16;
+  --ry-hi: rgba(255, 255, 255, 0.9);
+  --ry-lo: rgba(58, 42, 51, 0.14);
+  --ry-leaf: #8a9a88;
+  --ry-leaf-soft: #b3b9a4;
+  --ry-bloom: #f4e6e0;
+  --ry-bloom-rose: #d9a6a6;
+  --ry-vine: #b08a4a;
+  --ry-bloom-line: #a56a7a;
+}
+
+.ry-vr-frame {
+  position: absolute;
+  inset: 28px;
+  border: 1px solid rgba(165, 106, 122, 0.45);
+  z-index: 1;
+}
+
+.ry-vr-panel {
+  position: absolute;
+  top: 58px;
+  width: 344px;
+  height: 872px;
+  border: 1.5px solid rgba(165, 106, 122, 0.55);
+  box-shadow:
+    inset 0 0 0 6px #f3e5e1,
+    inset 0 0 0 7px rgba(165, 106, 122, 0.3),
+    0 1px 0 var(--ry-hi);
+  z-index: 1;
+}
+
+.ry-vr-panel--left { left: 50px; }
+.ry-vr-panel--right { left: 426px; }
+
+.ry-vr-curl {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  color: #a56a7a;
+  opacity: 0.6;
+  fill: none;
+}
+
+.ry-vr-curl--tl { left: 14px; top: 14px; }
+.ry-vr-curl--tr { right: 14px; top: 14px; transform: scaleX(-1); }
+.ry-vr-curl--bl { left: 14px; bottom: 14px; transform: scaleY(-1); }
+.ry-vr-curl--br { right: 14px; bottom: 14px; transform: scale(-1, -1); }
+
+.ry-vr-curl .ry-acanthus__leaf {
+  fill: #a56a7a;
+  fill-opacity: 0.2;
+  stroke: #a56a7a;
+}
+
+.ry-vr-curl .ry-acanthus__line {
+  stroke: #a56a7a;
+}
+
+.ry-vr-curl .ry-acanthus__dot {
+  fill: #a56a7a;
+}
+
+.ry-vr-cartouche {
+  position: absolute;
+  top: 82px;
+  left: 50%;
+  width: 190px;
+  height: auto;
+  margin-left: -95px;
+  z-index: 3;
+  filter: drop-shadow(0 1px 0 var(--ry-hi));
+}
+
+.ry-vr-photo {
+  position: absolute;
+  top: 186px;
+  left: 90px;
+  width: 264px;
+  height: 344px;
+  margin: 0;
+  padding: 6px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fdf6f3;
+  border: 1px solid rgba(176, 138, 74, 0.8);
+  box-shadow:
+    0 0 0 5px #fdf6f3,
+    0 0 0 6px rgba(165, 106, 122, 0.55),
+    0 16px 28px rgba(58, 42, 51, 0.18);
+  z-index: 3;
+}
+
+.ry-vr-photo img {
+  border-radius: 50%;
+}
+
+.ry-vr-bow {
+  position: absolute;
+  top: 142px;
+  left: 152px;
+  width: 140px;
+  height: 92px;
+  z-index: 4;
+  filter: drop-shadow(0 2px 3px rgba(58, 42, 51, 0.16));
+}
+
+.ry-vr-script {
+  position: absolute;
+  top: 546px;
+  left: 50px;
+  width: 344px;
+  text-align: center;
+  font-family: var(--ry-lines);
+  font-style: italic;
+  font-size: 23px;
+  color: #a56a7a;
+  z-index: 3;
+}
+
+.ry-vr-date {
+  position: absolute;
+  top: 578px;
+  left: 50px;
+  width: 344px;
+  text-align: center;
+  font-family: var(--ry-lines);
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ry-ink);
+  z-index: 3;
+}
+
+.ry-vr-weekday {
+  position: absolute;
+  top: 634px;
+  left: 50px;
+  width: 344px;
+  text-align: center;
+  font-family: var(--ry-sans);
+  font-size: 10px;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  z-index: 3;
+}
+
+.ry-vr-left-div {
+  position: absolute;
+  top: 668px;
+  left: 122px;
+  width: 200px;
+  height: auto;
+  z-index: 3;
+}
+
+.ry-vr-closing {
+  position: absolute;
+  top: 712px;
+  left: 70px;
+  width: 304px;
+  text-align: center;
+  font-family: var(--ry-lines);
+  font-style: italic;
+  font-size: 21px;
+  color: #a56a7a;
+  z-index: 3;
+}
+
+.ry-vr-closing::after {
+  content: '✦';
+  display: block;
+  margin-top: 14px;
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0;
+  color: var(--inv-accent);
+}
+
+.ry-vr-eyebrow {
+  position: absolute;
+  top: 94px;
+  left: 426px;
+  width: 344px;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-vr-names {
+  position: absolute;
+  top: 118px;
+  left: 432px;
+  width: 332px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 3;
+}
+
+.ry-vr-name {
+  font-family: var(--ry-lines);
+  font-size: 70px;
+  font-weight: 500;
+  line-height: 1.02;
+  text-align: center;
+  color: var(--ry-ink);
+  text-shadow: 0 1px 0 var(--ry-hi);
+}
+
+.ry-vr-name--second {
+  font-size: 66px;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.ry-vr-amp {
+  font-family: var(--ry-lines);
+  font-size: 34px;
+  font-style: italic;
+  line-height: 1.15;
+  color: #a56a7a;
+}
+
+.ry-vr-div {
+  position: absolute;
+  top: 318px;
+  left: 498px;
+  width: 200px;
+  height: auto;
+  z-index: 3;
+}
+
+.ry-vr-message {
+  position: absolute;
+  top: 350px;
+  left: 462px;
+  width: 272px;
+  text-align: center;
+  font-size: 13.8px;
+  line-height: 1.68;
+  z-index: 3;
+}
+
+.ry-vr-meta {
+  position: absolute;
+  top: 496px;
+  left: 460px;
+  width: 276px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-vr-meta dd {
+  margin-top: 3px;
+}
+
+.ry-vr-meta dt {
+  color: #a56a7a;
+}
+
+.ry-vr-swag {
+  position: absolute;
+  top: 996px;
+  left: 50%;
+  width: 500px;
+  height: 92px;
+  margin-left: -250px;
+  z-index: 3;
+  filter: drop-shadow(0 2px 3px rgba(58, 42, 51, 0.1));
+}
+
+.ry-foot.ry-vr-foot {
+  position: absolute;
+  top: 836px;
+  left: 446px;
+  width: 304px;
+  z-index: 3;
+}
+
+/* ==========================================================================
+   6 — Royal Blue Ceremony
+   ========================================================================== */
+
+.ry--blue {
+  --ry-grain-op: 0.2;
+  --ry-grain-blend: soft-light;
+  --ry-hi: rgba(255, 255, 255, 0.2);
+  --ry-lo: rgba(0, 0, 0, 0.4);
+}
+
+.ry-bc-frame {
+  position: absolute;
+  inset: 24px;
+  border: 1.5px solid rgba(201, 164, 92, 0.85);
+  z-index: 1;
+}
+
+.ry-bc-frame::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(201, 164, 92, 0.35);
+}
+
+.ry-bc-star {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  color: var(--inv-accent);
+  z-index: 2;
+}
+
+.ry-bc-star--tl { left: 38px; top: 38px; }
+.ry-bc-star--tr { right: 38px; top: 38px; }
+.ry-bc-star--bl { left: 38px; bottom: 38px; }
+.ry-bc-star--br { right: 38px; bottom: 38px; }
+
+.ry-bc-crown {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  width: 120px;
+  height: auto;
+  margin-left: -60px;
+  z-index: 3;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
+}
+
+.ry-bc-eyebrow {
+  position: absolute;
+  top: 140px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-bc-names {
+  position: absolute;
+  top: 164px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 16px;
+  z-index: 3;
+}
+
+.ry-bc-name {
+  font-family: var(--ry-lines);
+  font-size: 76px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ry-ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.ry-bc-name--second {
+  font-size: 74px;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.ry-bc-amp {
+  font-family: var(--ry-lines);
+  font-size: 36px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.ry-bc-div {
+  position: absolute;
+  top: 264px;
+  left: 50%;
+  width: 260px;
+  height: auto;
+  margin-left: -130px;
+  z-index: 3;
+}
+
+.ry-bc-card {
+  --inv-ink: #232a33;
+  --inv-muted: #6e7480;
+  --inv-accent: #9a7838;
+  --inv-paper: #f7f1e3;
+  --inv-surface: #fffdf7;
+  --ry-ink: #232a33;
+  --ry-gold: #9a7838;
+  position: absolute;
+  top: 322px;
+  left: 50px;
+  width: 720px;
+  height: 800px;
+  background: #f7f1e3;
+  border: 1.5px solid #c9a45c;
+  box-shadow:
+    0 0 0 6px #10243f,
+    0 0 0 7px rgba(201, 164, 92, 0.55),
+    0 24px 40px rgba(0, 0, 0, 0.35);
+  color: #232a33;
+  z-index: 3;
+}
+
+.ry-bc-curl {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  color: #9a7838;
+  opacity: 0.8;
+  z-index: 4;
+}
+
+.ry-bc-curl--tl { left: 14px; top: 14px; }
+.ry-bc-curl--tr { right: 14px; top: 14px; transform: scaleX(-1); }
+.ry-bc-curl--bl { left: 14px; bottom: 14px; transform: scaleY(-1); }
+.ry-bc-curl--br { right: 14px; bottom: 14px; transform: scale(-1, -1); }
+
+.ry-bc-photo {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  width: 300px;
+  height: 332px;
+  margin: 0 0 0 -150px;
+  padding: 8px;
+  overflow: hidden;
+  background: #fffdf7;
+  border: 1px solid #b08a4a;
+  box-shadow:
+    0 0 0 4px #f7f1e3,
+    0 0 0 5px rgba(176, 138, 74, 0.55),
+    0 14px 24px rgba(35, 42, 51, 0.18);
+  z-index: 4;
+}
+
+.ry-bc-meta {
+  position: absolute;
+  top: 412px;
+  left: 58px;
+  right: 58px;
+  gap: 16px;
+  text-align: center;
+  z-index: 4;
+}
+
+.ry-bc-meta > div {
+  padding-top: 12px;
+  border-top: 1px solid rgba(154, 120, 56, 0.5);
+}
+
+.ry-bc-meta dd {
+  font-size: 16.5px;
+}
+
+.ry-bc-message {
+  position: absolute;
+  top: 538px;
+  left: 112px;
+  right: 112px;
+  text-align: center;
+  font-size: 14.2px;
+  color: #2b3038;
+  z-index: 4;
+}
+
+.ry-bc-cardmark {
+  position: absolute;
+  top: 668px;
+  left: 50%;
+  width: 42px;
+  height: 42px;
+  margin-left: -21px;
+  color: #9a7838;
+  z-index: 4;
+}
+
+.ry-foot.ry-bc-foot {
+  position: absolute;
+  left: 66px;
+  right: 66px;
+  bottom: 32px;
+  z-index: 4;
+  color: #6e7480;
+}
+
+.ry-bc-foot span:last-child {
+  color: #9a7838;
+}
+
+.ry-bc-foot .inv-parents {
+  color: #232a33;
+}
+
+.ry-bc-meta dd {
+  color: #232a33;
+}
+
+.ry-bc-card .ry-message {
+  color: #2b3038;
+}
+
+/* ==========================================================================
+   7 — Imperial Floral
+   ========================================================================== */
+
+.ry--imperial {
+  --ry-grain-op: 0.22;
+  --ry-grain-blend: soft-light;
+  --ry-hi: rgba(255, 255, 255, 0.18);
+  --ry-lo: rgba(0, 0, 0, 0.4);
+  --ry-leaf: #67765f;
+  --ry-leaf-soft: #8b997c;
+  --ry-bloom: #f0dcd2;
+  --ry-bloom-rose: #d9a6a6;
+  --ry-vine: #d6a96a;
+  --ry-bloom-line: #9c6f70;
+}
+
+.ry-im-frame {
+  position: absolute;
+  inset: 28px;
+  border: 1.2px solid rgba(214, 169, 106, 0.7);
+  z-index: 1;
+}
+
+.ry-im-frame::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(214, 169, 106, 0.28);
+}
+
+.ry-im-plate {
+  position: absolute;
+  top: 38px;
+  font-size: 11px;
+  color: var(--inv-accent);
+  opacity: 0.85;
+  z-index: 4;
+}
+
+.ry-im-plate--left { left: 48px; }
+.ry-im-plate--right { right: 48px; }
+
+.ry-im-garland {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 820px;
+  height: 240px;
+  z-index: 3;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.3));
+}
+
+.ry-im-copy {
+  position: absolute;
+  top: 250px;
+  left: 82px;
+  width: 372px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  z-index: 4;
+}
+
+.ry-im-eyebrow {
+  text-align: left;
+}
+
+.ry-im-names {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 10px;
+}
+
+.ry-im-name {
+  font-family: var(--ry-lines);
+  font-size: 86px;
+  font-weight: 500;
+  line-height: 0.95;
+  color: var(--ry-ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.ry-im-name--second {
+  margin-left: 36px;
+  font-size: 80px;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.ry-im-amp {
+  margin-left: 4px;
+  font-family: var(--ry-lines);
+  font-size: 40px;
+  font-style: italic;
+  line-height: 1.05;
+  color: var(--inv-accent);
+}
+
+.ry-im-rule {
+  width: 64px;
+  height: 2px;
+  margin-top: 22px;
+  background: var(--inv-accent);
+  opacity: 0.85;
+}
+
+.ry-im-date {
+  margin-top: 16px;
+  font-family: var(--ry-sans);
+  font-size: 11.5px;
+  letter-spacing: 0.2em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--ry-ink);
+}
+
+.ry-im-venue {
+  margin-top: 10px;
+  font-family: var(--ry-lines);
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--ry-ink);
+}
+
+.ry-im-address {
+  margin-top: 4px;
+  font-family: var(--ry-sans);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  line-height: 1.55;
+  color: var(--inv-muted);
+}
+
+.ry-im-message {
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.ry-foot.ry-im-foot {
+  margin-top: 26px;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.ry-im-photo {
+  position: absolute;
+  top: 262px;
+  left: 486px;
+  width: 268px;
+  height: 372px;
+  margin: 0;
+  padding: 8px;
+  overflow: hidden;
+  background: #33222c;
+  border: 1px solid rgba(214, 169, 106, 0.85);
+  border-radius: 134px 134px 10px 10px;
+  box-shadow:
+    0 0 0 5px #2a1c24,
+    0 0 0 6.5px rgba(214, 169, 106, 0.45),
+    0 20px 36px rgba(0, 0, 0, 0.4);
+  z-index: 4;
+}
+
+.ry-im-photo img {
+  border-radius: 126px 126px 5px 5px;
+}
+
+.ry-im-seal {
+  position: absolute;
+  top: 668px;
+  left: 574px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 1px solid var(--inv-accent);
+  background: #33222c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  box-shadow:
+    0 0 0 5px #2a1c24,
+    inset 0 0 0 5px #33222c,
+    inset 0 0 0 5.8px rgba(214, 169, 106, 0.5),
+    0 10px 18px rgba(0, 0, 0, 0.35);
+}
+
+.ry-im-seal::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border: 1px dashed rgba(214, 169, 106, 0.55);
+}
+
+.ry-im-seal span {
+  font-family: var(--ry-lines);
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  padding-left: 0.08em;
+  color: var(--inv-accent);
+}
+
+.ry-im-meta {
+  position: absolute;
+  top: 804px;
+  left: 82px;
+  right: 82px;
+  gap: 20px;
+  text-align: center;
+  z-index: 4;
+}
+
+.ry-im-meta > div {
+  padding-top: 12px;
+  border-top: 1px solid rgba(214, 169, 106, 0.42);
+}
+
+.ry-im-swag {
+  position: absolute;
+  top: 932px;
+  left: 50%;
+  width: 560px;
+  height: 163px;
+  margin-left: -280px;
+  z-index: 3;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.3));
+}
+
+/* ==========================================================================
+   8 — Palace Architecture
+   ========================================================================== */
+
+.ry--architecture {
+  --ry-grain-op: 0.2;
+  --ry-grain-blend: multiply;
+  --ry-hi: rgba(255, 255, 255, 0.85);
+  --ry-lo: rgba(38, 43, 48, 0.14);
+}
+
+.ry-pa-frame {
+  position: absolute;
+  inset: 26px;
+  border: 1px solid rgba(140, 116, 74, 0.7);
+  z-index: 1;
+}
+
+.ry-pa-frame::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(140, 116, 74, 0.3);
+}
+
+.ry-pa-plate,
+.ry-pa-year {
+  position: absolute;
+  top: 48px;
+  font-family: var(--ry-sans);
+  font-size: 8.5px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  z-index: 3;
+}
+
+.ry-pa-plate { left: 56px; }
+.ry-pa-year { right: 56px; }
+
+.ry-pa-eyebrow {
+  position: absolute;
+  top: 70px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-pa-names {
+  position: absolute;
+  top: 94px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 16px;
+  z-index: 3;
+}
+
+.ry-pa-name {
+  font-family: var(--ry-lines);
+  font-size: 82px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ry-ink);
+  text-shadow: 0 1px 0 var(--ry-hi);
+}
+
+.ry-pa-name--second {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.ry-pa-amp {
+  font-family: var(--ry-lines);
+  font-size: 38px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.ry-pa-div {
+  position: absolute;
+  top: 190px;
+  left: 50%;
+  width: 250px;
+  height: auto;
+  margin-left: -125px;
+  z-index: 3;
+}
+
+.ry-pa-facade {
+  position: absolute;
+  top: 196px;
+  left: 60px;
+  width: 700px;
+  height: 560px;
+  z-index: 2;
+}
+
+.ry-pa-photo {
+  position: absolute;
+  top: 418px;
+  left: 310px;
+  width: 200px;
+  height: 298px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 100px 100px 0 0;
+  background: var(--inv-line);
+  box-shadow: inset 0 0 0 1px rgba(140, 116, 74, 0.5);
+  z-index: 3;
+}
+
+.ry-pa-message {
+  position: absolute;
+  top: 790px;
+  left: 170px;
+  right: 170px;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-pa-meta {
+  position: absolute;
+  top: 892px;
+  left: 106px;
+  right: 106px;
+  gap: 18px;
+  text-align: center;
+  z-index: 3;
+}
+
+.ry-pa-meta > div {
+  padding-top: 12px;
+  border-top: 1px solid rgba(140, 116, 74, 0.42);
+}
+
+.ry-foot.ry-pa-foot {
+  position: absolute;
+  left: 110px;
+  right: 110px;
+  bottom: 50px;
+  z-index: 3;
+}
+
+/* ==========================================================================
+   Public page (.xp) theming for the Royal Palace collection
+   --------------------------------------------------------------------------
+   The public invitation page is styled from the palette; these overrides
+   give the collection its serif voice, solid paper panels and gold rules,
+   including the opening cover. No gradient overrides are added.
+   ========================================================================== */
+
+.xp[class*='xp--ry-'] {
+  --xp-font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --xp-font-body: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --xp-font-caps: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
+}
+
+.xp[class*='xp--ry-'] .xp-title,
+.xp[class*='xp--ry-'] .xp-letter__names {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.xp[class*='xp--ry-'] .xp-eyebrow,
+.xp[class*='xp--ry-'] .xp-caps {
+  font-family: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+
+.xp[class*='xp--ry-'] .co__frame {
+  background: var(--xp-paper);
+}
+
+.xp[class*='xp--ry-'] .co__names {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+}
+
+@media (max-width: 760px) {
+  .ry {
+    font-size: 15px;
+  }
+}

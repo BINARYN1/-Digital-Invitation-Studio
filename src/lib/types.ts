@@ -61,7 +61,9 @@ export type DesignStyleId =
   | 'dark-romance'
   | 'hand-painted'
   | 'shapes-editorial'
-  | 'uzbek-heritage';
+  | 'uzbek-heritage'
+  | 'royal-palace'
+  | 'storytelling';
 
 export interface Palette {
   id: string;

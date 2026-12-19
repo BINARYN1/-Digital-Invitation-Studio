@@ -59,6 +59,14 @@ const ART_DIRECTIONS: Record<string, string> = {
   minimalGirih: 'Minimal girih',
   heritageLeather: 'Heirloom wedding book',
   silkRoadSand: 'Contemporary Silk Road',
+  ivoryPalace: 'Royal ivory palace',
+  burgundyHall: 'Burgundy royal hall',
+  emeraldGarden: 'Emerald royal garden',
+  goldenHeritage: 'Golden heritage',
+  versaillesRomance: 'Versailles romance',
+  royalBlueCeremony: 'Royal blue ceremony',
+  imperialPlum: 'Imperial floral',
+  palaceStone: 'Palace architecture',
 };
 
 export function artDirection(template: Template): string {

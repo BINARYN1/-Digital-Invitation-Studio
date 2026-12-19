@@ -905,6 +905,7 @@ const RECOMMENDED: { match: RegExp; track: string }[] = [
   { match: /^bnw/, track: 'kechki-seans' },
   { match: /^contemp/, track: 'zarafshon' },
   { match: /^interactive/, track: 'nur' },
+  { match: /^story-/, track: 'oqshom' },
 ];
 
 export function recommendedTrackFor(templateId: string): string {

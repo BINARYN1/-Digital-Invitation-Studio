@@ -664,6 +664,94 @@ export const PALETTES: Record<string, Palette> = {
     surface: '#FAF3E6',
     dark: false,
   },
+  ivoryPalace: {
+    id: 'ivoryPalace',
+    name: 'Saroy fil suyagi',
+    paper: '#F7F1E4',
+    ink: '#2E2A24',
+    muted: '#857866',
+    line: '#DDD0B8',
+    accent: '#B08A4A',
+    surface: '#FFFDF7',
+    dark: false,
+  },
+  burgundyHall: {
+    id: 'burgundyHall',
+    name: 'Bordo saroy zali',
+    paper: '#4A121B',
+    ink: '#F3E3CB',
+    muted: '#C9AC97',
+    line: '#6B2530',
+    accent: '#D9B36C',
+    surface: '#5A1822',
+    dark: true,
+  },
+  emeraldGarden: {
+    id: 'emeraldGarden',
+    name: 'Zumrad bog‘',
+    paper: '#123A2E',
+    ink: '#F1EAD6',
+    muted: '#A9BCAE',
+    line: '#235243',
+    accent: '#D2B06A',
+    surface: '#184536',
+    dark: true,
+  },
+  goldenHeritage: {
+    id: 'goldenHeritage',
+    name: 'Oltin meros',
+    paper: '#EAD9B6',
+    ink: '#2F2114',
+    muted: '#7C6240',
+    line: '#D2BD92',
+    accent: '#8F5E22',
+    surface: '#F7EBCF',
+    dark: false,
+  },
+  versaillesRomance: {
+    id: 'versaillesRomance',
+    name: 'Versal ishqi',
+    paper: '#F3E5E1',
+    ink: '#3A2A33',
+    muted: '#8A6F7B',
+    line: '#E2CBCB',
+    accent: '#A56A7A',
+    surface: '#FDF6F3',
+    dark: false,
+  },
+  royalBlueCeremony: {
+    id: 'royalBlueCeremony',
+    name: 'Qirollik ko‘ki',
+    paper: '#10243F',
+    ink: '#EEF1F6',
+    muted: '#A8B6C9',
+    line: '#223A5C',
+    accent: '#C9A45C',
+    surface: '#172E4E',
+    dark: true,
+  },
+  imperialPlum: {
+    id: 'imperialPlum',
+    name: 'Imperator olxo‘risi',
+    paper: '#2A1C24',
+    ink: '#F4E9DF',
+    muted: '#BCA6AE',
+    line: '#45303B',
+    accent: '#D6A96A',
+    surface: '#35232D',
+    dark: true,
+  },
+  palaceStone: {
+    id: 'palaceStone',
+    name: 'Saroy toshi',
+    paper: '#E9E4DA',
+    ink: '#262B30',
+    muted: '#6F757A',
+    line: '#CFC8B8',
+    accent: '#8C744A',
+    surface: '#F8F5EE',
+    dark: false,
+  },
 };
 
 export const PALETTE_LIST: Palette[] = Object.values(PALETTES);
@@ -3486,6 +3574,237 @@ const heritageSeeds: TemplateSeed[] = [
 ];
 
 finalSeeds.push(...heritageSeeds);
+
+/**
+ * Royal Palace — Ultra Luxury. Eight royal wedding experiences with their own
+ * hand-built compositions (`components/invitation/royal.tsx`), ornate frames,
+ * embossed paper and serif typography.
+ */
+const royalSeeds: TemplateSeed[] = [
+  {
+    id: 'royal-ivory-palace',
+    name: 'Royal Ivory Palace',
+    category: 'nikoh',
+    layout: 'classic-frame',
+    palette: 'ivoryPalace',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Fil suyagi relef qog‘ozda qirollik farmoni: toj, dafna gulchambari ichida oval portret va akantus hoshiyasi.",
+    traits: ['Royal Palace', 'Ivory', 'Laurel wreath', 'Gold frame'],
+    threeD: 'envelope',
+    style: 'royal-palace',
+    featured: true,
+  },
+  {
+    id: 'royal-burgundy-hall',
+    name: 'Burgundy Royal Hall',
+    category: 'nikoh',
+    layout: 'night-gold',
+    palette: 'burgundyHall',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Bordo zal uslubidagi triptix: yirik tahririy ismlar, oltin chiziqlar orasida ravoq portret va sana hamda joy ustunlari.",
+    traits: ['Royal Palace', 'Burgundy', 'Triptych', 'Editorial'],
+    threeD: 'book',
+    style: 'royal-palace',
+    featured: true,
+  },
+  {
+    id: 'royal-emerald-garden',
+    name: 'Emerald Royal Garden',
+    category: 'nikoh',
+    layout: 'floral-arch',
+    palette: 'emeraldGarden',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Zumrad fonda oltin pergola, chirmashib turgan barglar, gulchambar va ravoq shaklidagi portret.",
+    traits: ['Royal Palace', 'Emerald', 'Garden', 'Pergola'],
+    threeD: 'none',
+    style: 'royal-palace',
+    featured: true,
+  },
+  {
+    id: 'royal-golden-heritage',
+    name: 'Golden Heritage',
+    category: 'nikoh',
+    layout: 'program-timeline',
+    palette: 'goldenHeritage',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Oltin guilloche hoshiya, lenta banner, oltin ramkali portret va mum muhrli qirollik guvohnomasi.",
+    traits: ['Royal Palace', 'Golden', 'Certificate', 'Wax seal'],
+    threeD: 'envelope',
+    style: 'royal-palace',
+    featured: true,
+  },
+  {
+    id: 'royal-versailles-romance',
+    name: 'Versailles Romance',
+    category: 'nikoh',
+    layout: 'ribbon',
+    palette: 'versaillesRomance',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Ikki relef boiserie paneli: chapda lenta bankli oval portret, o‘ngda maktub va tafsilotlar.",
+    traits: ['Royal Palace', 'Versailles', 'Boiserie', 'Ribbon bow'],
+    threeD: 'none',
+    style: 'royal-palace',
+    featured: true,
+  },
+  {
+    id: 'royal-blue-ceremony',
+    name: 'Royal Blue Ceremony',
+    category: 'nikoh',
+    layout: 'grid-poster',
+    palette: 'royalBlueCeremony',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Qirollik ko‘k fonda oltin ismlar va marosim uchun fil suyagi karta: akantus burchaklar, portret va uch ustunli qator.",
+    traits: ['Royal Palace', 'Royal blue', 'Ceremony', 'Ivory card'],
+    threeD: 'none',
+    style: 'royal-palace',
+    featured: true,
+  },
+  {
+    id: 'royal-imperial-floral',
+    name: 'Imperial Floral',
+    category: 'nikoh',
+    layout: 'mosaic-collage',
+    palette: 'imperialPlum',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Olxo‘ri fonda piyon gulchambarlari: chapda maktub, o‘ngda ravoq portret, pastda gulli yoy.",
+    traits: ['Royal Palace', 'Imperial', 'Peony garland', 'Asymmetric'],
+    threeD: 'book',
+    style: 'royal-palace',
+    featured: true,
+  },
+  {
+    id: 'royal-palace-architecture',
+    name: 'Palace Architecture',
+    category: 'nikoh',
+    layout: 'vertical-spine',
+    palette: 'palaceStone',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Klassik saroy fasadining me’moriy chizmasi: markaziy ravoq ichida portret, ustunlar, fronton va o‘lchov chiziqlari.",
+    traits: ['Royal Palace', 'Architecture', 'Elevation', 'Plate'],
+    threeD: 'none',
+    style: 'royal-palace',
+    featured: true,
+  },
+];
+
+finalSeeds.push(...royalSeeds);
+
+/**
+ * Immersive Storytelling — six presentation styles that turn the invitation
+ * into a full-screen visual story. Each keeps the standard printable canvas
+ * (so the editor stays fully editable) while the published page reads as an
+ * immersive, scroll-driven narrative.
+ */
+const storytellingSeeds: TemplateSeed[] = [
+  {
+    id: 'story-our-love-story',
+    name: 'Our Love Story',
+    category: 'nikoh',
+    layout: 'photo-overlay',
+    palette: 'watercolorGarden',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "To'liq ekranli sevgi hikoyasi: katta surat, scroll-ochilishlar va editorial tipografiya.",
+    traits: ['Storytelling', 'Immersive', 'Full-screen', 'Love story'],
+    threeD: 'envelope',
+    style: 'storytelling',
+    featured: true,
+  },
+  {
+    id: 'story-a-journey-together',
+    name: 'A Journey Together',
+    category: 'nikoh',
+    layout: 'program-timeline',
+    palette: 'terracotta',
+    font: 'jost',
+    photo: 'secondary',
+    description:
+      "Birgalikdagi sayohat: vaqt chizig'i, manzil va xotiralar bir oqimda.",
+    traits: ['Storytelling', 'Journey', 'Timeline', 'Travel'],
+    threeD: 'book',
+    style: 'storytelling',
+    featured: true,
+  },
+  {
+    id: 'story-the-wedding-film',
+    name: 'The Wedding Film',
+    category: 'nikoh',
+    layout: 'night-gold',
+    palette: 'midnight',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Kino kadr kabi: qorong'i fon, oltin yozuv va kinematik ochilish.",
+    traits: ['Storytelling', 'Cinematic', 'Film', 'Night gold'],
+    threeD: 'envelope',
+    style: 'storytelling',
+    featured: true,
+  },
+  {
+    id: 'story-memories-gallery',
+    name: 'Memories Gallery',
+    category: 'nikoh',
+    layout: 'mosaic-collage',
+    palette: 'blush',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Xotiralar galereyasi: assimetrik suratlar mozaikasi va nafis serif.",
+    traits: ['Storytelling', 'Gallery', 'Mosaic', 'Memories'],
+    threeD: 'none',
+    style: 'storytelling',
+    featured: true,
+  },
+  {
+    id: 'story-the-garden-story',
+    name: 'The Garden Story',
+    category: 'nikoh',
+    layout: 'floral-arch',
+    palette: 'sage',
+    font: 'cormorant',
+    photo: 'secondary',
+    description:
+      "Bog' hikoyasi: gullar, ravoq va tabiiy yashil ohanglar.",
+    traits: ['Storytelling', 'Garden', 'Floral', 'Nature'],
+    threeD: 'none',
+    style: 'storytelling',
+    featured: true,
+  },
+  {
+    id: 'story-editorial-love-story',
+    name: 'Editorial Love Story',
+    category: 'nikoh',
+    layout: 'editorial-split',
+    palette: 'indigo',
+    font: 'jost',
+    photo: 'cover',
+    description:
+      "Jurnal uslubidagi sevgi hikoyasi: assimetrik ustunlar va katta bo'shliq.",
+    traits: ['Storytelling', 'Editorial', 'Magazine', 'Modern'],
+    threeD: 'book',
+    style: 'storytelling',
+    featured: true,
+  },
+];
+
+finalSeeds.push(...storytellingSeeds);
 
 // Backwards-compatible exports
 
