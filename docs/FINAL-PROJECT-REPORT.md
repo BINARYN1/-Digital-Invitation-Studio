@@ -266,8 +266,11 @@ See `.env.example`:
 
 ## 18. Git commit hashes
 
-To be completed after the final commit.
+- `12b9f89` — feat: repair invitation video, openings, editor state and premium
+  product docs (54 files changed).
 
 ## 19. GitHub push status
 
-To be completed after the push attempt.
+- Pushed successfully to `origin main`.
+- Remote: `https://github.com/BINARYN1/-Digital-Invitation-Studio.git`
+- Result: `6d69843..12b9f89 main -> main`.
