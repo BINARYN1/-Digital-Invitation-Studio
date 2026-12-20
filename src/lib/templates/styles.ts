@@ -109,6 +109,11 @@ export const DESIGN_STYLES: DesignStyleMeta[] = [
     label: 'Pressed Flowers',
     description: "Bosilgan gullar va botanika san'ati: quritilgan o'simliklar, tabiiy qog'oz va nozik serif tipografiya.",
   },
+  {
+    id: 'wax-stationery',
+    label: 'Wax & Stationery',
+    description: "Qo'l yozma stansiya: mum muhrlar, tabiiy qog'oz, konvertlar va atlas lentalar.",
+  },
 ];
 
 const STYLE_BY_ID = new Map(DESIGN_STYLES.map((style) => [style.id, style]));
@@ -187,6 +192,14 @@ const STYLE_BY_PALETTE: Record<string, DesignStyleId> = {
   pressHerbarium: 'pressed-flowers',
   pressVintage: 'pressed-flowers',
   pressGarden: 'pressed-flowers',
+  waxIvory: 'wax-stationery',
+  waxHandmade: 'wax-stationery',
+  waxVintage: 'wax-stationery',
+  waxDeckle: 'wax-stationery',
+  waxBurgundy: 'wax-stationery',
+  waxFloral: 'wax-stationery',
+  waxRibbon: 'wax-stationery',
+  waxHeritage: 'wax-stationery',
 };
 
 /** Layout → movement, used when a seed names no style of its own. */

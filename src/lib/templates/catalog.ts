@@ -840,6 +840,94 @@ export const PALETTES: Record<string, Palette> = {
     surface: '#FCFAF2',
     dark: false,
   },
+  waxIvory: {
+    id: 'waxIvory',
+    name: 'Mumli fil suyagi',
+    paper: '#F6F0E4',
+    ink: '#2A241F',
+    muted: '#7C6E60',
+    line: '#DDD0BD',
+    accent: '#9E2B2B',
+    surface: '#FCF8F0',
+    dark: false,
+  },
+  waxHandmade: {
+    id: 'waxHandmade',
+    name: 'Qo‘l yasalgan qog‘oz',
+    paper: '#E9DFCC',
+    ink: '#2E2820',
+    muted: '#7B6E5C',
+    line: '#D3C4AC',
+    accent: '#9C5B3D',
+    surface: '#F8F1E3',
+    dark: false,
+  },
+  waxVintage: {
+    id: 'waxVintage',
+    name: 'Vintage konvert',
+    paper: '#EADCC3',
+    ink: '#35281B',
+    muted: '#806C52',
+    line: '#D1BC9A',
+    accent: '#7E3A2C',
+    surface: '#F7ECD9',
+    dark: false,
+  },
+  waxDeckle: {
+    id: 'waxDeckle',
+    name: 'Deckle qirrali qog‘oz',
+    paper: '#EFE8DA',
+    ink: '#2C2A24',
+    muted: '#7A7365',
+    line: '#D8CFBD',
+    accent: '#6B5641',
+    surface: '#FBF7EE',
+    dark: false,
+  },
+  waxBurgundy: {
+    id: 'waxBurgundy',
+    name: 'Bordo mum muhr',
+    paper: '#3A141A',
+    ink: '#F4E8D6',
+    muted: '#C3A99B',
+    line: '#5B2730',
+    accent: '#D7B276',
+    surface: '#F7EFE2',
+    dark: true,
+  },
+  waxFloral: {
+    id: 'waxFloral',
+    name: 'Gulli mum',
+    paper: '#F7F1EA',
+    ink: '#332A2C',
+    muted: '#857377',
+    line: '#E5D6D2',
+    accent: '#A34E5A',
+    surface: '#FCF8F4',
+    dark: false,
+  },
+  waxRibbon: {
+    id: 'waxRibbon',
+    name: 'Lentali konvert',
+    paper: '#F1EBE0',
+    ink: '#2D2A26',
+    muted: '#7B7265',
+    line: '#D9CFBF',
+    accent: '#66755F',
+    surface: '#FBF7EF',
+    dark: false,
+  },
+  waxHeritage: {
+    id: 'waxHeritage',
+    name: 'Meros maktubi',
+    paper: '#EFE3CC',
+    ink: '#30251A',
+    muted: '#7E6C55',
+    line: '#CEBA98',
+    accent: '#7D3B2E',
+    surface: '#F8EFDD',
+    dark: false,
+  },
 };
 
 export const PALETTE_LIST: Palette[] = Object.values(PALETTES);
@@ -4341,6 +4429,139 @@ const pressedFlowerSeeds: TemplateSeed[] = [
 ];
 
 finalSeeds.push(...pressedFlowerSeeds);
+
+/**
+ * Wax Seal & Handmade — Luxury Stationery. Eight wedding templates built
+ * around handmade paper, wax seals, envelopes and ribbon: Classic Wax Seal,
+ * Handmade Ivory, Vintage Envelope, Deckle Edge Paper, Burgundy Seal, Floral
+ * Wax, Ribbon Envelope and Heritage Letter. Each has its own composition in
+ * `components/invitation/waxSeal.tsx` and a wax seal monogram from the couple's
+ * initials.
+ */
+const waxSealSeeds: TemplateSeed[] = [
+  {
+    id: 'wax-classic-seal',
+    name: 'Classic Wax Seal',
+    category: 'nikoh',
+    layout: 'classic-frame',
+    palette: 'waxIvory',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Klassik mum muhr: qizil mum muhri, lenta uchlari va ikki ingichka ramka ichida markazlashgan serif.",
+    traits: ['Wax Seal', 'Classic', 'Stationery', 'Monogram'],
+    threeD: 'envelope',
+    style: 'wax-stationery',
+    featured: true,
+  },
+  {
+    id: 'wax-handmade-ivory',
+    name: 'Handmade Ivory',
+    category: 'nikoh',
+    layout: 'editorial-split',
+    palette: 'waxHandmade',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Qo'l yasalgan fil suyagi: deckle qirrali varaq, lenta bilan yopishtirilgan surat va mum muhr.",
+    traits: ['Wax Seal', 'Handmade', 'Ivory', 'Deckle'],
+    threeD: 'none',
+    style: 'wax-stationery',
+    featured: true,
+  },
+  {
+    id: 'wax-vintage-envelope',
+    name: 'Vintage Envelope',
+    category: 'nikoh',
+    layout: 'photo-overlay',
+    palette: 'waxVintage',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Vintage konvert: ochilgan konvert cho'ntagidan ko'tarilayotgan xat va mum muhr.",
+    traits: ['Wax Seal', 'Envelope', 'Vintage', 'Letter'],
+    threeD: 'envelope',
+    style: 'wax-stationery',
+    featured: true,
+  },
+  {
+    id: 'wax-deckle-edge',
+    name: 'Deckle Edge Paper',
+    category: 'nikoh',
+    layout: 'minimal-type',
+    palette: 'waxDeckle',
+    font: 'cormorant',
+    photo: 'secondary',
+    description:
+      "Deckle qirrali qog'oz: ikki qatlam qo'lda yirtilgan varaq va pastda mumli muhr.",
+    traits: ['Wax Seal', 'Deckle edge', 'Handmade paper', 'Minimal'],
+    threeD: 'none',
+    style: 'wax-stationery',
+    featured: true,
+  },
+  {
+    id: 'wax-burgundy-seal',
+    name: 'Burgundy Seal',
+    category: 'nikoh',
+    layout: 'night-gold',
+    palette: 'waxBurgundy',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Bordo mum muhr: oltin chiziqlar, fil suyagi panel va katta bordo mum muhri.",
+    traits: ['Wax Seal', 'Burgundy', 'Gold', 'Luxury'],
+    threeD: 'book',
+    style: 'wax-stationery',
+    featured: true,
+  },
+  {
+    id: 'wax-floral-seal',
+    name: 'Floral Wax',
+    category: 'nikoh',
+    layout: 'floral-arch',
+    palette: 'waxFloral',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Gulli mum: atirgul rangli mum muhr atrofida qo'lda chizilgan gul shoxlari va ravoq portret.",
+    traits: ['Wax Seal', 'Floral', 'Botanical', 'Rose'],
+    threeD: 'none',
+    style: 'wax-stationery',
+    featured: true,
+  },
+  {
+    id: 'wax-ribbon-envelope',
+    name: 'Ribbon Envelope',
+    category: 'nikoh',
+    layout: 'ribbon',
+    palette: 'waxRibbon',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Lentali konvert: atlas lenta bilan bog'langan konvert, kamon va ustida mum muhr.",
+    traits: ['Wax Seal', 'Ribbon', 'Envelope', 'Satin'],
+    threeD: 'envelope',
+    style: 'wax-stationery',
+    featured: true,
+  },
+  {
+    id: 'wax-heritage-letter',
+    name: 'Heritage Letter',
+    category: 'nikoh',
+    layout: 'letterpress',
+    palette: 'waxHeritage',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Meros maktubi: chiziqli eski xat varag'i, marka portreti, pochta tamg'asi va mum muhr.",
+    traits: ['Wax Seal', 'Heritage', 'Letter', 'Postmark'],
+    threeD: 'book',
+    style: 'wax-stationery',
+    featured: true,
+  },
+];
+
+finalSeeds.push(...waxSealSeeds);
 
 // Backwards-compatible exports
 

@@ -11,6 +11,7 @@ import { unusualShapeKeyOf } from '../../lib/templates/unusualShapes';
 import { heritageKeyOf } from '../../lib/templates/heritage';
 import { royalKeyOf } from '../../lib/templates/royal';
 import { pressedFlowerKeyOf } from '../../lib/templates/pressedFlowers';
+import { waxSealKeyOf } from '../../lib/templates/waxSeal';
 import { LAYOUT_COMPONENTS } from './layouts';
 import { DarkRomanceComposition } from './darkRomance';
 import { HandPaintedComposition } from './handPainted';
@@ -18,6 +19,7 @@ import { UnusualShapeComposition } from './unusualShapes';
 import { HeritageComposition } from './heritage';
 import { RoyalComposition } from './royal';
 import { PressedFlowersComposition } from './pressedFlowers';
+import { WaxSealComposition } from './waxSeal';
 import { RecipeOrnament, RecipePattern, RecipePhotoCameo } from './RecipeLayer';
 import '../../styles/layouts-extra.css';
 import '../../styles/design-controls.css';
@@ -84,6 +86,7 @@ export function InvitationCanvas({
   const hzKey = heritageKeyOf(invitation.templateId);
   const ryKey = royalKeyOf(invitation.templateId);
   const pfKey = pressedFlowerKeyOf(invitation.templateId);
+  const wxKey = waxSealKeyOf(invitation.templateId);
   const canvasRef = useRef<HTMLDivElement>(null);
   const decorations = custom.decorations ?? [];
 
@@ -147,6 +150,8 @@ export function InvitationCanvas({
         ryKey ? `inv--ry-${ryKey}` : '',
         pfKey ? 'inv--pf' : '',
         pfKey ? `inv--pf-${pfKey}` : '',
+        wxKey ? 'inv--wx' : '',
+        wxKey ? `inv--wx-${wxKey}` : '',
         design.palette.dark ? 'is-dark' : '',
         `inv--type-${custom.textScale ?? 'base'}`,
         `inv--align-${custom.align ?? 'template'}`,
@@ -171,6 +176,7 @@ export function InvitationCanvas({
       data-hz={hzKey}
       data-ry={ryKey}
       data-pf={pfKey}
+      data-wx={wxKey}
       data-name-size={nameSize(content.firstName, content.secondName)}
       onClick={
         onPick
@@ -256,6 +262,13 @@ export function InvitationCanvas({
             qrSrc={qrSrc}
             recipe={recipe}
           />
+        ) : wxKey ? (
+          <WaxSealComposition
+            invitation={invitation}
+            message={message}
+            qrSrc={qrSrc}
+            recipe={recipe}
+          />
         ) : LayoutComponent ? (
           <LayoutComponent invitation={invitation} message={message} qrSrc={qrSrc} recipe={recipe} />
         ) : (
@@ -267,7 +280,7 @@ export function InvitationCanvas({
         )}
       </div>
 
-      {drKey || hpKey || ueKey || hzKey || ryKey || pfKey ? null : (
+      {drKey || hpKey || ueKey || hzKey || ryKey || pfKey || wxKey ? null : (
         <>
           <RecipePhotoCameo invitation={invitation} recipe={recipe} />
           <RecipePattern recipe={recipe} color={design.palette.accent} />

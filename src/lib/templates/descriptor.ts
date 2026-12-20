@@ -75,6 +75,14 @@ const ART_DIRECTIONS: Record<string, string> = {
   pressHerbarium: 'Herbarium sheet',
   pressVintage: 'Vintage blossom',
   pressGarden: 'Natural garden',
+  waxIvory: 'Classic wax seal',
+  waxHandmade: 'Handmade ivory',
+  waxVintage: 'Vintage envelope',
+  waxDeckle: 'Deckle edge paper',
+  waxBurgundy: 'Burgundy seal',
+  waxFloral: 'Floral wax',
+  waxRibbon: 'Ribbon envelope',
+  waxHeritage: 'Heritage letter',
 };
 
 export function artDirection(template: Template): string {

@@ -1,0 +1,2294 @@
+/* ==========================================================================
+   Wax Seal & Handmade — Luxury Stationery collection
+   --------------------------------------------------------------------------
+   Eight original compositions (820 × 1180): Classic Wax Seal, Handmade
+   Ivory, Vintage Envelope, Deckle Edge Paper, Burgundy Seal, Floral Wax,
+   Ribbon Envelope and Heritage Letter. Wax seals are layered solid SVG
+   shapes (spilled wax, base, raised top, gloss, inner ring and embossed
+   monogram). Paper gets two SVG noise layers for fibre and grain. There are
+   no gradient fills anywhere.
+   ========================================================================== */
+
+.wx-shell {
+  width: 100%;
+  height: 100%;
+}
+
+.wx {
+  --wx-lines: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --wx-caps: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
+  --wx-sans: 'Jost', 'Inter', system-ui, sans-serif;
+  --wx-ink: var(--inv-ink);
+  --wx-accent: var(--inv-accent);
+
+  /* wax, ribbon and envelope tones */
+  --wx-wax: #9e2b2b;
+  --wx-wax-dark: #741b1f;
+  --wx-wax-light: #c65a50;
+  --wx-seal-ink: #f4e3ce;
+  --wx-seal-shadow: rgba(38, 8, 8, 0.55);
+  --wx-ribbon: #c9b592;
+  --wx-ribbon-dark: #a68e6b;
+  --wx-ribbon-light: #e6d8bd;
+  --wx-ribbon-deep: #8c7554;
+  --wx-env: #e4d3b8;
+  --wx-env-dark: #cbb694;
+  --wx-env-light: #f1e6d2;
+  --wx-env-liner: #d5bd99;
+  --wx-env-line: rgba(92, 70, 44, 0.34);
+  --wx-leaf: #7b8a68;
+  --wx-leaf-dark: #5c6b4f;
+  --wx-leaf-soft: #a3ad90;
+  --wx-leaf-vein: #eae4d0;
+  --wx-leaf-stem: #887c5d;
+  --wx-petal: #e6bfbd;
+  --wx-petal-soft: #f5e0dc;
+  --wx-bloom-center: #c49a52;
+  --wx-berry: #9a4e58;
+  --wx-post: #6c5145;
+  --wx-panel-accent: #8a3a3a;
+  --wx-panel-ink: #3a2620;
+
+  --wx-grain-op: 0.14;
+  --wx-fiber-op: 0.15;
+  --wx-grain-blend: multiply;
+  --wx-fiber-blend: multiply;
+
+  position: relative;
+  width: 820px;
+  height: 1180px;
+  overflow: hidden;
+  background: var(--inv-paper);
+  color: var(--inv-ink);
+  font-family: var(--wx-lines);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wx *,
+.wx *::before,
+.wx *::after {
+  box-sizing: border-box;
+}
+
+.wx p {
+  margin: 0;
+}
+
+/* Paper fibre layer: soft mottling like handmade rag paper. */
+.wx::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--wx-fiber-op);
+  mix-blend-mode: var(--wx-fiber-blend);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018 .052' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  background-size: 360px 360px;
+}
+
+/* Fine grain layer over the whole sheet. */
+.wx::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 61;
+  pointer-events: none;
+  opacity: var(--wx-grain-op);
+  mix-blend-mode: var(--wx-grain-blend);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.inv--wx .inv-pattern,
+.inv--wx .inv-ornament-layer,
+.inv--wx .inv-cameo {
+  display: none;
+}
+
+.inv--wx .inv-layout {
+  inset: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.wx-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Frames
+   -------------------------------------------------------------------------- */
+
+.wx-frame {
+  position: absolute;
+  inset: 34px;
+  border: 1px solid var(--inv-accent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.wx-frame::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--inv-line);
+}
+
+.wx-frame--classic {
+  inset: 34px;
+  border-color: var(--inv-line);
+}
+
+.wx-frame--classic::after {
+  inset: 9px;
+  border-color: var(--inv-accent);
+  opacity: 0.5;
+}
+
+.wx-frame--vintage {
+  inset: 32px;
+  border-color: var(--inv-line);
+}
+
+.wx-frame--vintage::after {
+  inset: 8px;
+  border-color: var(--inv-accent);
+  opacity: 0.55;
+}
+
+.wx-frame--floral {
+  inset: 34px;
+  border-color: var(--inv-line);
+}
+
+.wx-frame--floral::after {
+  inset: 9px;
+  border-color: var(--inv-accent);
+  opacity: 0.42;
+}
+
+.wx-frame--ribbon {
+  inset: 32px;
+  border-color: var(--inv-line);
+}
+
+.wx-frame--ribbon::after {
+  inset: 8px;
+  border-color: var(--inv-accent);
+  opacity: 0.5;
+}
+
+.wx-frame--burgundy {
+  inset: 32px;
+  border-color: var(--inv-accent);
+  opacity: 0.8;
+}
+
+.wx-frame--burgundy::after {
+  inset: 8px;
+  border-color: var(--inv-accent);
+  opacity: 0.4;
+}
+
+.wx-frame--heritage {
+  inset: 30px;
+  border-color: var(--inv-line);
+}
+
+.wx-frame--heritage::after {
+  inset: 7px;
+  border-color: var(--inv-accent);
+  opacity: 0.5;
+}
+
+/* --------------------------------------------------------------------------
+   Shared typography
+   -------------------------------------------------------------------------- */
+
+.wx-kicker {
+  display: block;
+  font-family: var(--wx-caps);
+  font-size: 11px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  line-height: 1.45;
+}
+
+.wx-message {
+  font-family: var(--wx-lines);
+  font-size: 14.5px;
+  line-height: 1.78;
+  color: var(--wx-ink);
+  opacity: 0.94;
+}
+
+.wx-sub {
+  display: block;
+  font-family: var(--wx-sans);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  color: var(--inv-muted);
+  margin-top: 3px;
+}
+
+.wx-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.wx-meta dt {
+  font-family: var(--wx-caps);
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  margin-bottom: 5px;
+}
+
+.wx-meta dd {
+  margin: 0;
+  font-family: var(--wx-lines);
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--wx-ink);
+}
+
+.wx-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--wx-caps);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+}
+
+.wx-foot .inv-parents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--wx-lines);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--inv-ink);
+  opacity: 0.88;
+}
+
+.wx-foot .inv-parents__sep {
+  color: var(--inv-accent);
+}
+
+.wx-names {
+  display: flex;
+}
+
+.wx-rule {
+  display: block;
+  width: 220px;
+  height: 1px;
+  background: var(--inv-accent);
+  opacity: 0.55;
+  position: relative;
+}
+
+.wx-rule::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  background: var(--inv-accent);
+  transform: rotate(45deg);
+}
+
+/* --------------------------------------------------------------------------
+   Stationery artwork
+   -------------------------------------------------------------------------- */
+
+.wx-art {
+  display: block;
+  overflow: visible;
+}
+
+/* Wax seal */
+.wx-seal {
+  filter: drop-shadow(0 5px 5px rgba(42, 18, 12, 0.3));
+}
+
+.wx-seal__spill {
+  fill: var(--wx-wax-dark);
+}
+
+.wx-seal__base {
+  fill: var(--wx-wax-dark);
+}
+
+.wx-seal__top {
+  fill: var(--wx-wax);
+}
+
+.wx-seal__gloss {
+  fill: var(--wx-wax-light);
+  opacity: 0.75;
+}
+
+.wx-seal__gloss--soft {
+  opacity: 0.45;
+}
+
+.wx-seal__glint {
+  fill: none;
+  stroke: var(--wx-wax-light);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.wx-seal__glint--short {
+  stroke-width: 2.2;
+  opacity: 0.36;
+}
+
+.wx-seal__ring {
+  fill: none;
+  stroke: var(--wx-wax-dark);
+  stroke-width: 2.4;
+  opacity: 0.55;
+}
+
+.wx-seal__ring--thin {
+  stroke-width: 1.1;
+  opacity: 0.45;
+}
+
+.wx-seal__star {
+  fill: var(--wx-wax-dark);
+  opacity: 0.5;
+}
+
+.wx-seal__dot,
+.wx-seal__speck {
+  fill: var(--wx-wax-light);
+  opacity: 0.55;
+}
+
+.wx-seal__mono {
+  font-family: var(--wx-lines);
+  font-weight: 600;
+  fill: var(--wx-seal-ink);
+  letter-spacing: 0.02em;
+}
+
+.wx-seal__mono-shadow {
+  font-family: var(--wx-lines);
+  font-weight: 600;
+  fill: var(--wx-seal-shadow);
+  letter-spacing: 0.02em;
+}
+
+/* Ribbon tails */
+.wx-tails {
+  filter: drop-shadow(0 3px 3px rgba(50, 35, 20, 0.22));
+}
+
+.wx-tails__tail {
+  fill: var(--wx-ribbon);
+}
+
+.wx-tails__tail--deep {
+  fill: var(--wx-ribbon-dark);
+}
+
+.wx-tails__stripe {
+  fill: none;
+  stroke: var(--wx-ribbon-light);
+  stroke-width: 2.4;
+  opacity: 0.8;
+}
+
+.wx-tails__edge {
+  fill: none;
+  stroke: var(--wx-ribbon-dark);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+/* Envelope pocket */
+.wx-env {
+  filter: drop-shadow(0 14px 16px rgba(52, 36, 18, 0.26));
+}
+
+.wx-env__back {
+  fill: var(--wx-env-dark);
+}
+
+.wx-env__body {
+  fill: var(--wx-env);
+}
+
+.wx-env__lip {
+  fill: var(--wx-env-light);
+  opacity: 0.68;
+}
+
+.wx-env__liner {
+  fill: var(--wx-env-liner);
+  opacity: 0.75;
+}
+
+.wx-env__seam {
+  fill: none;
+  stroke: var(--wx-env-line);
+  stroke-width: 1.4;
+  opacity: 0.65;
+}
+
+.wx-env__seam--short {
+  opacity: 0.4;
+}
+
+.wx-env__edge {
+  fill: none;
+  stroke: var(--wx-env-light);
+  stroke-width: 1.2;
+  opacity: 0.55;
+}
+
+/* Floral spray */
+.wx-spray {
+  filter: drop-shadow(0 1.5px 1px rgba(60, 44, 30, 0.16));
+}
+
+.wx-stem {
+  fill: none;
+  stroke: var(--wx-leaf-stem);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wx-stem--thin {
+  stroke-width: 1.3;
+}
+
+.wx-leaf path:first-child {
+  fill: var(--wx-leaf);
+}
+
+.wx-leaf--soft path:first-child {
+  fill: var(--wx-leaf-soft);
+}
+
+.wx-leaf--dark path:first-child {
+  fill: var(--wx-leaf-dark);
+}
+
+.wx-leaf__vein {
+  fill: none;
+  stroke: var(--wx-leaf-vein);
+  stroke-width: 1.2;
+  opacity: 0.8;
+}
+
+.wx-petal {
+  fill: var(--wx-petal);
+}
+
+.wx-petal--soft {
+  fill: var(--wx-petal-soft);
+}
+
+.wx-bloom-center {
+  fill: var(--wx-bloom-center);
+}
+
+.wx-berry {
+  fill: var(--wx-berry);
+}
+
+.wx-glyph {
+  display: block;
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+}
+
+.wx-floral-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+}
+
+.wx-floral-rule i {
+  display: block;
+  width: 80px;
+  height: 1px;
+  background: var(--inv-accent);
+  opacity: 0.55;
+}
+
+/* Satin bow */
+.wx-bow {
+  filter: drop-shadow(0 5px 5px rgba(40, 32, 20, 0.28));
+}
+
+.wx-bow__loop {
+  fill: var(--wx-ribbon);
+}
+
+.wx-bow__loop--deep {
+  fill: var(--wx-ribbon-dark);
+}
+
+.wx-bow__loop-in {
+  fill: var(--wx-ribbon-deep);
+  opacity: 0.55;
+}
+
+.wx-bow__tail {
+  fill: var(--wx-ribbon);
+}
+
+.wx-bow__tail--deep {
+  fill: var(--wx-ribbon-dark);
+}
+
+.wx-bow__tail-hi {
+  fill: none;
+  stroke: var(--wx-ribbon-light);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.wx-bow__sheen {
+  fill: none;
+  stroke: var(--wx-ribbon-light);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+
+.wx-bow__knot {
+  fill: var(--wx-ribbon);
+}
+
+.wx-bow__knot-hi {
+  fill: none;
+  stroke: var(--wx-ribbon-light);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+
+/* Postmark and ruled letter lines */
+.wx-postmark {
+  opacity: 0.82;
+}
+
+.wx-postmark__ring {
+  fill: none;
+  stroke: var(--wx-post);
+  stroke-width: 2.2;
+  opacity: 0.62;
+}
+
+.wx-postmark__ring--thin {
+  stroke-width: 1.2;
+  opacity: 0.5;
+}
+
+.wx-postmark__text {
+  font-family: var(--wx-caps);
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  fill: var(--wx-post);
+  opacity: 0.78;
+}
+
+.wx-postmark__mono {
+  font-family: var(--wx-lines);
+  font-weight: 600;
+  fill: var(--wx-post);
+  opacity: 0.72;
+}
+
+.wx-postmark__wave {
+  fill: none;
+  stroke: var(--wx-post);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.wx-lines line {
+  stroke: var(--inv-line);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+/* Corner flourish */
+.wx-corner {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  z-index: 6;
+  opacity: 0.9;
+}
+
+.wx-corner--tl {
+  top: 46px;
+  left: 46px;
+}
+
+.wx-corner--tr {
+  top: 46px;
+  right: 46px;
+  transform: scaleX(-1);
+}
+
+.wx-corner--bl {
+  bottom: 46px;
+  left: 46px;
+  transform: scaleY(-1);
+}
+
+.wx-corner--br {
+  bottom: 46px;
+  right: 46px;
+  transform: scale(-1);
+}
+
+.wx-corner__line {
+  fill: none;
+  stroke: var(--inv-accent);
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+
+.wx-corner__line--thin {
+  stroke-width: 0.8;
+  opacity: 0.5;
+}
+
+.wx-corner__gem {
+  fill: var(--inv-accent);
+  opacity: 0.8;
+}
+
+.wx-corner__dot {
+  fill: var(--inv-accent);
+  opacity: 0.6;
+}
+
+/* ==========================================================================
+   1 — Classic Wax Seal
+   ========================================================================== */
+
+.wx--classic {
+  --wx-ribbon: #c9b592;
+  --wx-ribbon-dark: #a68e6b;
+  --wx-ribbon-light: #e8dbc2;
+  --wx-grain-op: 0.15;
+  --wx-fiber-op: 0.16;
+}
+
+.wx-corner-mark {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 0 solid var(--inv-accent);
+  opacity: 0.55;
+  z-index: 4;
+}
+
+.wx-corner-mark--tl {
+  top: 54px;
+  left: 54px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.wx-corner-mark--tr {
+  top: 54px;
+  right: 54px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.wx-corner-mark--bl {
+  bottom: 54px;
+  left: 54px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.wx-corner-mark--br {
+  bottom: 54px;
+  right: 54px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+.wx-cw-tails {
+  position: absolute;
+  top: 146px;
+  left: 340px;
+  width: 140px;
+  height: 250px;
+  z-index: 3;
+}
+
+.wx-cw-seal {
+  position: absolute;
+  top: 76px;
+  left: 330px;
+  width: 160px;
+  height: 160px;
+  z-index: 5;
+}
+
+.wx-cw-kicker {
+  position: absolute;
+  top: 368px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.wx-cw-names {
+  position: absolute;
+  top: 402px;
+  left: 70px;
+  right: 70px;
+  justify-content: center;
+  align-items: baseline;
+  gap: 14px;
+  z-index: 4;
+}
+
+.wx-cw-name {
+  font-size: 70px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  color: var(--inv-ink);
+}
+
+.wx-cw-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 66px;
+}
+
+.wx-cw-amp {
+  font-size: 34px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.wx-cw-rule {
+  position: absolute;
+  top: 498px;
+  left: 50%;
+  margin-left: -110px;
+  z-index: 4;
+}
+
+.wx-cw-message {
+  position: absolute;
+  top: 540px;
+  left: 170px;
+  right: 170px;
+  text-align: center;
+  z-index: 4;
+}
+
+.wx-cw-meta {
+  position: absolute;
+  top: 676px;
+  left: 96px;
+  right: 96px;
+  text-align: center;
+  gap: 18px;
+  padding: 20px 0;
+  border-top: 1px solid var(--inv-line);
+  border-bottom: 1px solid var(--inv-line);
+  z-index: 4;
+}
+
+.wx-cw-closing {
+  position: absolute;
+  top: 836px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--wx-lines);
+  font-size: 22px;
+  font-style: italic;
+  color: var(--inv-accent);
+  z-index: 4;
+}
+
+.wx-cw-rule-small {
+  position: absolute;
+  top: 884px;
+  left: 50%;
+  width: 72px;
+  height: 1px;
+  margin-left: -36px;
+  background: var(--inv-accent);
+  opacity: 0.55;
+  z-index: 4;
+}
+
+.wx-cw-foot {
+  position: absolute;
+  left: 96px;
+  right: 96px;
+  bottom: 62px;
+  z-index: 4;
+}
+
+/* ==========================================================================
+   2 — Handmade Ivory
+   ========================================================================== */
+
+.wx--handmade {
+  --wx-wax: #9c4a34;
+  --wx-wax-dark: #743020;
+  --wx-wax-light: #c4755c;
+  --wx-seal-ink: #f8ecd8;
+  --wx-grain-op: 0.16;
+  --wx-fiber-op: 0.22;
+}
+
+.wx-hi-wrap {
+  position: absolute;
+  inset: 22px;
+  z-index: 1;
+  filter: drop-shadow(0 8px 14px rgba(66, 48, 28, 0.22));
+}
+
+.wx-hi-sheet {
+  width: 100%;
+  height: 100%;
+  background: var(--inv-surface);
+  clip-path: polygon(
+    0% 0.8%, 2% 0.2%, 4% 0.7%, 6.5% 0.1%, 9% 0.8%, 11.5% 0.2%, 14% 0.7%, 17% 0.1%, 20% 0.8%,
+    23% 0.2%, 26% 0.7%, 29% 0.1%, 32% 0.8%, 35% 0.2%, 38% 0.7%, 41% 0.1%, 44% 0.8%, 47% 0.2%,
+    50% 0.7%, 53% 0.1%, 56% 0.8%, 59% 0.2%, 62% 0.7%, 65% 0.1%, 68% 0.8%, 71% 0.2%, 74% 0.7%,
+    77% 0.1%, 80% 0.8%, 83% 0.2%, 86% 0.7%, 89% 0.1%, 92% 0.8%, 95% 0.2%, 97.5% 0.7%, 100% 0.8%,
+    99.4% 8%, 99.9% 18%, 99.3% 28%, 99.8% 38%, 99.2% 48%, 99.7% 58%, 99.4% 68%, 99.8% 78%,
+    99.3% 88%, 99.6% 96%,
+    100% 99.2%, 97% 99.7%, 94% 99.2%, 91% 99.8%, 88% 99.2%, 85% 99.7%, 82% 99.2%, 79% 99.8%,
+    76% 99.2%, 73% 99.7%, 70% 99.2%, 67% 99.8%, 64% 99.2%, 61% 99.7%, 58% 99.2%, 55% 99.8%,
+    52% 99.2%, 49% 99.7%, 46% 99.2%, 43% 99.8%, 40% 99.2%, 37% 99.7%, 34% 99.2%, 31% 99.8%,
+    28% 99.2%, 25% 99.7%, 22% 99.2%, 19% 99.8%, 16% 99.2%, 13% 99.7%, 10% 99.2%, 7% 99.8%,
+    4% 99.2%, 1.5% 99.7%, 0% 99.2%,
+    0.7% 90%, 0.2% 80%, 0.8% 70%, 0.3% 60%, 0.8% 50%, 0.2% 40%, 0.7% 30%, 0.3% 20%, 0.7% 10%
+  );
+}
+
+.wx-hi-mark {
+  position: absolute;
+  top: 70px;
+  font-family: var(--wx-caps);
+  font-size: 9.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  z-index: 4;
+}
+
+.wx-hi-mark--left {
+  left: 88px;
+}
+
+.wx-hi-mark--right {
+  right: 88px;
+}
+
+.wx-hi-photo {
+  position: absolute;
+  top: 162px;
+  left: 84px;
+  width: 246px;
+  height: 300px;
+  margin: 0;
+  padding: 9px 9px 32px;
+  background: #fdfaf3;
+  border: 1px solid var(--inv-line);
+  box-shadow: 0 8px 18px rgba(64, 50, 30, 0.16);
+  transform: rotate(-2.2deg);
+  z-index: 3;
+}
+
+.wx-hi-photo .wx-photo {
+  width: 100%;
+  height: 257px;
+  filter: sepia(0.12) saturate(0.92);
+}
+
+.wx-tape {
+  position: absolute;
+  top: -12px;
+  left: 84px;
+  width: 72px;
+  height: 22px;
+  background: rgba(228, 210, 172, 0.74);
+  border-left: 1px dashed rgba(255, 255, 255, 0.55);
+  border-right: 1px dashed rgba(255, 255, 255, 0.55);
+  box-shadow: 0 1px 2px rgba(60, 50, 30, 0.14);
+  transform: rotate(-4deg);
+  z-index: 5;
+}
+
+.wx-tape--second {
+  top: 300px;
+  left: auto;
+  right: -22px;
+  width: 68px;
+  transform: rotate(64deg);
+}
+
+.wx-hi-underline {
+  position: absolute;
+  top: 532px;
+  left: 152px;
+  width: 112px;
+  height: 1px;
+  background: var(--inv-accent);
+  opacity: 0.5;
+  z-index: 4;
+}
+
+.wx-hi-seal {
+  position: absolute;
+  top: 560px;
+  left: 126px;
+  width: 152px;
+  height: 152px;
+  z-index: 5;
+}
+
+.wx-hi-seal-note {
+  position: absolute;
+  top: 728px;
+  left: 60px;
+  width: 284px;
+  text-align: center;
+  font-family: var(--wx-caps);
+  font-size: 9.5px;
+  font-style: italic;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  z-index: 4;
+}
+
+.wx-hi-copy {
+  position: absolute;
+  top: 172px;
+  left: 408px;
+  right: 70px;
+  z-index: 4;
+}
+
+.wx-hi-names {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  margin-top: 22px;
+}
+
+.wx-hi-name {
+  font-size: 66px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.wx-hi-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 62px;
+}
+
+.wx-hi-amp {
+  font-size: 26px;
+  font-style: italic;
+  line-height: 1;
+  padding: 4px 0;
+  color: var(--inv-accent);
+}
+
+.wx-hi-rule {
+  display: block;
+  width: 76px;
+  height: 1px;
+  margin: 24px 0 18px;
+  background: var(--inv-accent);
+  opacity: 0.6;
+}
+
+.wx-hi-message {
+  font-size: 13.8px;
+  line-height: 1.74;
+}
+
+.wx-hi-meta {
+  display: block;
+  margin-top: 26px;
+}
+
+.wx-hi-meta > div {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--inv-line);
+  text-align: left;
+}
+
+.wx-hi-meta dt {
+  margin: 0;
+}
+
+.wx-hi-meta dd {
+  font-size: 14px;
+}
+
+.wx-hi-closing {
+  display: block;
+  margin-top: 24px;
+  font-family: var(--wx-lines);
+  font-size: 20px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.wx-hi-foot {
+  position: absolute;
+  left: 84px;
+  right: 84px;
+  bottom: 58px;
+  z-index: 5;
+}
+
+/* ==========================================================================
+   3 — Vintage Envelope
+   ========================================================================== */
+
+.wx--vintage {
+  --wx-wax: #7e3a2c;
+  --wx-wax-dark: #5d271c;
+  --wx-wax-light: #a45c47;
+  --wx-seal-ink: #f5e7d2;
+  --wx-env: #e0cfb2;
+  --wx-env-dark: #c9b390;
+  --wx-env-light: #efe2cc;
+  --wx-env-liner: #cdb58f;
+  --wx-grain-op: 0.18;
+  --wx-fiber-op: 0.22;
+}
+
+.wx-ve-letter {
+  position: absolute;
+  top: 92px;
+  left: 152px;
+  width: 516px;
+  height: 760px;
+  background: var(--inv-surface);
+  border: 1px solid var(--inv-line);
+  box-shadow: 0 10px 24px rgba(70, 52, 30, 0.16);
+  z-index: 2;
+}
+
+.wx-ve-letter::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--inv-line);
+  opacity: 0.75;
+}
+
+.wx-ve-kicker {
+  position: absolute;
+  top: 140px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.wx-ve-names {
+  position: absolute;
+  top: 174px;
+  left: 172px;
+  right: 172px;
+  justify-content: center;
+  align-items: baseline;
+  gap: 12px;
+  z-index: 4;
+}
+
+.wx-ve-name {
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.wx-ve-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 52px;
+}
+
+.wx-ve-amp {
+  font-size: 28px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.wx-ve-rule {
+  position: absolute;
+  top: 254px;
+  left: 50%;
+  width: 190px;
+  margin-left: -95px;
+  z-index: 4;
+}
+
+.wx-ve-message {
+  position: absolute;
+  top: 288px;
+  left: 212px;
+  right: 212px;
+  text-align: center;
+  font-size: 13.8px;
+  z-index: 4;
+}
+
+.wx-ve-meta {
+  position: absolute;
+  top: 442px;
+  left: 190px;
+  right: 190px;
+  text-align: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--inv-line);
+  border-bottom: 1px solid var(--inv-line);
+  z-index: 4;
+}
+
+.wx-ve-meta dt {
+  font-size: 8.5px;
+  letter-spacing: 0.24em;
+}
+
+.wx-ve-meta dd {
+  font-size: 13.5px;
+}
+
+.wx-ve-closing {
+  position: absolute;
+  top: 612px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--wx-lines);
+  font-size: 21px;
+  font-style: italic;
+  color: var(--inv-accent);
+  z-index: 4;
+}
+
+.wx-ve-foot {
+  position: absolute;
+  top: 742px;
+  left: 190px;
+  right: 190px;
+  z-index: 4;
+}
+
+.wx-ve-env {
+  position: absolute;
+  top: 806px;
+  left: 80px;
+  width: 660px;
+  height: 366px;
+  z-index: 6;
+}
+
+.wx-ve-seal {
+  position: absolute;
+  top: 902px;
+  left: 332px;
+  width: 156px;
+  height: 156px;
+  z-index: 8;
+}
+
+.wx-ve-pocket-line {
+  position: absolute;
+  top: 1076px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--wx-caps);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  z-index: 8;
+}
+
+.wx-ve-pocket-date {
+  position: absolute;
+  top: 1104px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--wx-caps);
+  font-size: 9.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  z-index: 8;
+}
+
+/* ==========================================================================
+   4 — Deckle Edge Paper
+   ========================================================================== */
+
+.wx--deckle {
+  --wx-wax: #6b5641;
+  --wx-wax-dark: #4b3a2a;
+  --wx-wax-light: #917a5f;
+  --wx-seal-ink: #f6ecda;
+  --wx-ribbon: #c4b293;
+  --wx-ribbon-dark: #9f8a6b;
+  --wx-ribbon-light: #e3d5ba;
+  --wx-grain-op: 0.16;
+  --wx-fiber-op: 0.2;
+}
+
+.wx-de-back {
+  position: absolute;
+  inset: 30px;
+  background: #e4d9c5;
+  clip-path: polygon(
+    0% 1%, 4% 0.3%, 8% 0.9%, 12% 0.2%, 16% 0.9%, 20% 0.3%, 24% 1%, 28% 0.2%, 32% 0.9%, 36% 0.3%,
+    40% 1%, 44% 0.2%, 48% 0.9%, 52% 0.3%, 56% 1%, 60% 0.2%, 64% 0.9%, 68% 0.3%, 72% 1%, 76% 0.2%,
+    80% 0.9%, 84% 0.3%, 88% 1%, 92% 0.2%, 96% 0.9%, 100% 0.6%,
+    99.3% 14%, 99.8% 30%, 99.2% 46%, 99.7% 62%, 99.3% 78%, 99.8% 94%,
+    100% 99.1%, 96% 99.7%, 92% 99.1%, 88% 99.8%, 84% 99.2%, 80% 99.7%, 76% 99.1%, 72% 99.8%,
+    68% 99.2%, 64% 99.7%, 60% 99.1%, 56% 99.8%, 52% 99.2%, 48% 99.7%, 44% 99.1%, 40% 99.8%,
+    36% 99.2%, 32% 99.7%, 28% 99.1%, 24% 99.8%, 20% 99.2%, 16% 99.7%, 12% 99.1%, 8% 99.8%,
+    4% 99.2%, 0% 99.4%,
+    0.7% 86%, 0.2% 70%, 0.8% 54%, 0.3% 38%, 0.7% 22%, 0.3% 8%
+  );
+  transform: rotate(1.5deg);
+  filter: drop-shadow(0 5px 7px rgba(60, 45, 25, 0.16));
+  z-index: 1;
+}
+
+.wx-de-front {
+  position: absolute;
+  inset: 46px;
+  background: var(--inv-surface);
+  clip-path: polygon(
+    0% 1.2%, 1.5% 0.5%, 3.5% 0.9%, 5.5% 0.3%, 7.5% 1%, 9.5% 0.4%, 11.5% 1.1%, 13.5% 0.4%,
+    15.5% 0.9%, 18% 0.3%, 20% 1%, 22.5% 0.4%, 25% 1.1%, 27.5% 0.3%, 30% 0.9%, 33% 0.2%,
+    36% 0.8%, 39% 0.3%, 42% 1%, 45% 0.3%, 48% 0.9%, 51% 0.2%, 54% 0.8%, 57% 0.3%, 60% 1%,
+    63% 0.3%, 66% 0.9%, 69% 0.2%, 72% 0.8%, 75% 0.3%, 78% 1%, 81% 0.3%, 84% 0.9%, 87% 0.2%,
+    90% 0.8%, 93% 0.3%, 96% 1%, 98% 0.4%, 100% 1.1%,
+    99.4% 8%, 99.9% 18%, 99.3% 28%, 99.8% 38%, 99.2% 48%, 99.7% 58%, 99.3% 68%, 99.8% 78%,
+    99.2% 88%, 99.6% 95%,
+    100% 99%, 97% 99.7%, 94% 99.1%, 91% 99.8%, 88% 99.2%, 85% 99.7%, 82% 99.1%, 79% 99.8%,
+    76% 99.2%, 73% 99.7%, 70% 99%, 67% 99.7%, 64% 99.2%, 61% 99.8%, 58% 99.1%, 55% 99.7%,
+    52% 99.2%, 49% 99.8%, 46% 99.1%, 43% 99.7%, 40% 99.2%, 37% 99.8%, 34% 99.1%, 31% 99.7%,
+    28% 99.2%, 25% 99.8%, 22% 99.1%, 19% 99.7%, 16% 99.2%, 13% 99.8%, 10% 99.1%, 7% 99.7%,
+    4% 99.1%, 1.5% 99.6%, 0% 99.2%,
+    0.7% 90%, 0.2% 80%, 0.8% 70%, 0.3% 60%, 0.8% 50%, 0.2% 40%, 0.7% 30%, 0.3% 20%, 0.7% 10%
+  );
+  filter: drop-shadow(0 8px 14px rgba(60, 45, 25, 0.2));
+  z-index: 2;
+}
+
+.wx-de-kicker {
+  position: absolute;
+  top: 122px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.wx-de-names {
+  position: absolute;
+  top: 162px;
+  left: 90px;
+  right: 90px;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  z-index: 4;
+}
+
+.wx-de-name {
+  font-size: 74px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.wx-de-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 70px;
+}
+
+.wx-de-amp {
+  font-size: 30px;
+  font-style: italic;
+  line-height: 1;
+  padding: 5px 0;
+  color: var(--inv-accent);
+}
+
+.wx-de-rule {
+  position: absolute;
+  top: 382px;
+  left: 50%;
+  width: 78px;
+  height: 1px;
+  margin-left: -39px;
+  background: var(--inv-accent);
+  opacity: 0.65;
+  z-index: 4;
+}
+
+.wx-de-message {
+  position: absolute;
+  top: 418px;
+  left: 174px;
+  right: 174px;
+  text-align: center;
+  z-index: 4;
+}
+
+.wx-de-meta {
+  position: absolute;
+  top: 552px;
+  left: 136px;
+  right: 136px;
+  text-align: center;
+  gap: 20px;
+  padding: 18px 0;
+  border-top: 1px solid var(--inv-line);
+  border-bottom: 1px solid var(--inv-line);
+  z-index: 4;
+}
+
+.wx-de-closing {
+  position: absolute;
+  top: 694px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--wx-caps);
+  font-size: 10.5px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  z-index: 4;
+}
+
+.wx-de-tails {
+  position: absolute;
+  top: 892px;
+  left: 360px;
+  width: 100px;
+  height: 196px;
+  z-index: 3;
+}
+
+.wx-de-seal {
+  position: absolute;
+  top: 844px;
+  left: 342px;
+  width: 136px;
+  height: 136px;
+  z-index: 5;
+}
+
+.wx-de-foot {
+  position: absolute;
+  left: 108px;
+  right: 108px;
+  bottom: 90px;
+  z-index: 4;
+}
+
+/* ==========================================================================
+   5 — Burgundy Seal
+   ========================================================================== */
+
+.wx--burgundy {
+  --wx-ink: var(--inv-ink);
+  --wx-wax: #8e2231;
+  --wx-wax-dark: #5f131d;
+  --wx-wax-light: #b64a54;
+  --wx-seal-ink: #f6ecdb;
+  --wx-seal-shadow: rgba(24, 4, 8, 0.6);
+  --wx-grain-op: 0.26;
+  --wx-fiber-op: 0.22;
+  --wx-grain-blend: soft-light;
+  --wx-fiber-blend: soft-light;
+}
+
+.wx-bg-corner--tl {
+  top: 46px;
+  left: 46px;
+}
+
+.wx-bg-corner--tr {
+  top: 46px;
+  right: 46px;
+  transform: scaleX(-1);
+}
+
+.wx-bg-corner--bl {
+  bottom: 46px;
+  left: 46px;
+  transform: scaleY(-1);
+}
+
+.wx-bg-corner--br {
+  bottom: 46px;
+  right: 46px;
+  transform: scale(-1);
+}
+
+.wx-bg-kicker {
+  position: absolute;
+  top: 96px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.wx-bg-names {
+  position: absolute;
+  top: 130px;
+  left: 70px;
+  right: 70px;
+  justify-content: center;
+  align-items: baseline;
+  gap: 14px;
+  z-index: 4;
+}
+
+.wx-bg-name {
+  font-size: 70px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.wx-bg-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 66px;
+}
+
+.wx-bg-amp {
+  font-size: 34px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.wx-bg-rule {
+  position: absolute;
+  top: 230px;
+  left: 50%;
+  width: 240px;
+  height: 1px;
+  margin-left: -120px;
+  background: var(--inv-accent);
+  opacity: 0.65;
+  z-index: 4;
+}
+
+.wx-bg-rule::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: var(--inv-accent);
+  transform: rotate(45deg);
+}
+
+.wx-bg-panel {
+  position: absolute;
+  top: 288px;
+  left: 108px;
+  right: 108px;
+  height: 508px;
+  background: var(--inv-surface);
+  box-shadow: 0 0 0 1px var(--inv-accent) inset, 0 14px 28px rgba(16, 4, 6, 0.34);
+  z-index: 3;
+}
+
+.wx-bg-panel::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(150, 110, 70, 0.35);
+}
+
+.wx-bg-seal {
+  position: absolute;
+  top: 238px;
+  left: 330px;
+  width: 160px;
+  height: 160px;
+  z-index: 6;
+}
+
+.wx-bg-message {
+  position: absolute;
+  top: 414px;
+  left: 168px;
+  right: 168px;
+  text-align: center;
+  color: var(--wx-panel-ink);
+  z-index: 5;
+}
+
+.wx-bg-meta {
+  position: absolute;
+  top: 552px;
+  left: 156px;
+  right: 156px;
+  text-align: center;
+  gap: 18px;
+  padding: 17px 0;
+  border-top: 1px solid rgba(120, 86, 56, 0.3);
+  border-bottom: 1px solid rgba(120, 86, 56, 0.3);
+  z-index: 5;
+}
+
+.wx-bg-meta dt {
+  color: var(--wx-panel-accent);
+}
+
+.wx-bg-meta dd {
+  color: var(--wx-panel-ink);
+}
+
+.wx-bg-meta .wx-sub {
+  color: #7a6258;
+}
+
+.wx-bg-closing {
+  position: absolute;
+  top: 700px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--wx-lines);
+  font-size: 21px;
+  font-style: italic;
+  color: var(--wx-panel-accent);
+  z-index: 5;
+}
+
+.wx-bg-orn {
+  position: absolute;
+  top: 856px;
+  left: 50%;
+  width: 180px;
+  margin-left: -90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 4;
+}
+
+.wx-bg-orn i {
+  display: block;
+  flex: 1;
+  height: 1px;
+  background: var(--inv-accent);
+  opacity: 0.55;
+}
+
+.wx-bg-orn b {
+  display: block;
+  width: 8px;
+  height: 8px;
+  background: var(--inv-accent);
+  transform: rotate(45deg);
+}
+
+.wx-bg-year {
+  position: absolute;
+  top: 882px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--wx-caps);
+  font-size: 12px;
+  letter-spacing: 0.42em;
+  color: var(--inv-accent);
+  z-index: 4;
+}
+
+.wx-bg-foot {
+  position: absolute;
+  left: 104px;
+  right: 104px;
+  bottom: 58px;
+  z-index: 4;
+}
+
+.wx-bg-foot .inv-parents {
+  color: var(--inv-ink);
+}
+
+/* ==========================================================================
+   6 — Floral Wax
+   ========================================================================== */
+
+.wx--floral {
+  --wx-wax: #a34e5a;
+  --wx-wax-dark: #7b3440;
+  --wx-wax-light: #c87a82;
+  --wx-seal-ink: #fbeee2;
+  --wx-petal: #e7b9b8;
+  --wx-petal-soft: #f6ddda;
+  --wx-leaf: #7b8a6d;
+  --wx-leaf-dark: #5d6c53;
+  --wx-leaf-soft: #a4af94;
+  --wx-berry: #a34e5a;
+  --wx-grain-op: 0.14;
+  --wx-fiber-op: 0.16;
+}
+
+.wx-fw-spray {
+  position: absolute;
+  top: 92px;
+  width: 234px;
+  height: 216px;
+  z-index: 3;
+}
+
+.wx-fw-spray--left {
+  left: 104px;
+}
+
+.wx-fw-spray--right {
+  right: 104px;
+  transform: scaleX(-1);
+}
+
+.wx-fw-seal {
+  position: absolute;
+  top: 78px;
+  left: 336px;
+  width: 148px;
+  height: 148px;
+  z-index: 5;
+}
+
+.wx-fw-kicker {
+  position: absolute;
+  top: 326px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.wx-fw-names {
+  position: absolute;
+  top: 360px;
+  left: 80px;
+  right: 80px;
+  justify-content: center;
+  align-items: baseline;
+  gap: 13px;
+  z-index: 4;
+}
+
+.wx-fw-name {
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.wx-fw-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 60px;
+}
+
+.wx-fw-amp {
+  font-size: 30px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.wx-fw-rule {
+  position: absolute;
+  top: 446px;
+  left: 50%;
+  width: 236px;
+  margin-left: -118px;
+  z-index: 4;
+}
+
+.wx-fw-message {
+  position: absolute;
+  top: 488px;
+  left: 154px;
+  right: 154px;
+  text-align: center;
+  z-index: 4;
+}
+
+.wx-fw-photo {
+  position: absolute;
+  top: 598px;
+  left: 280px;
+  width: 260px;
+  height: 300px;
+  margin: 0;
+  padding: 9px;
+  background: var(--inv-surface);
+  border: 1px solid var(--inv-line);
+  border-radius: 130px 130px 6px 6px;
+  box-shadow: 0 10px 22px rgba(80, 56, 46, 0.14);
+  z-index: 3;
+}
+
+.wx-fw-photo-mat {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 122px 122px 3px 3px;
+  overflow: hidden;
+}
+
+.wx-fw-photo-mat .wx-photo {
+  border-radius: 121px 121px 2px 2px;
+}
+
+.wx-fw-meta {
+  position: absolute;
+  top: 936px;
+  left: 100px;
+  right: 100px;
+  text-align: center;
+  gap: 18px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--inv-line);
+  z-index: 4;
+}
+
+.wx-fw-foot {
+  position: absolute;
+  left: 100px;
+  right: 100px;
+  bottom: 56px;
+  z-index: 4;
+}
+
+/* ==========================================================================
+   7 — Ribbon Envelope
+   ========================================================================== */
+
+.wx--ribbon {
+  --wx-ribbon: #6f7d66;
+  --wx-ribbon-dark: #54614e;
+  --wx-ribbon-light: #a9b5a0;
+  --wx-ribbon-deep: #434f40;
+  --wx-wax: #7d5a3a;
+  --wx-wax-dark: #593d25;
+  --wx-wax-light: #a8835d;
+  --wx-seal-ink: #f6ebd8;
+  --wx-env: #e6d9c3;
+  --wx-env-dark: #cdbc9f;
+  --wx-env-light: #f2e9da;
+  --wx-env-liner: #d3be9d;
+  --wx-grain-op: 0.14;
+  --wx-fiber-op: 0.18;
+}
+
+.wx-re-card {
+  position: absolute;
+  top: 72px;
+  left: 152px;
+  width: 516px;
+  height: 760px;
+  background: var(--inv-surface);
+  border: 1px solid var(--inv-line);
+  box-shadow: 0 10px 24px rgba(64, 52, 34, 0.15);
+  z-index: 2;
+}
+
+.wx-re-card::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--inv-line);
+  opacity: 0.75;
+}
+
+.wx-re-kicker {
+  position: absolute;
+  top: 112px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.wx-re-names {
+  position: absolute;
+  top: 146px;
+  left: 190px;
+  right: 190px;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  z-index: 4;
+}
+
+.wx-re-name {
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.wx-re-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 60px;
+}
+
+.wx-re-amp {
+  font-size: 28px;
+  font-style: italic;
+  line-height: 1;
+  padding: 4px 0;
+  color: var(--inv-accent);
+}
+
+.wx-re-rule {
+  position: absolute;
+  top: 328px;
+  left: 50%;
+  width: 190px;
+  margin-left: -95px;
+  z-index: 4;
+}
+
+.wx-re-message {
+  position: absolute;
+  top: 362px;
+  left: 210px;
+  right: 210px;
+  text-align: center;
+  font-size: 13.8px;
+  z-index: 4;
+}
+
+.wx-re-meta {
+  position: absolute;
+  top: 468px;
+  left: 186px;
+  right: 186px;
+  text-align: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-top: 1px solid var(--inv-line);
+  border-bottom: 1px solid var(--inv-line);
+  z-index: 4;
+}
+
+.wx-re-meta dt {
+  font-size: 8.5px;
+  letter-spacing: 0.24em;
+}
+
+.wx-re-meta dd {
+  font-size: 13.5px;
+}
+
+.wx-re-closing {
+  position: absolute;
+  top: 602px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--wx-lines);
+  font-size: 21px;
+  font-style: italic;
+  color: var(--inv-accent);
+  z-index: 4;
+}
+
+.wx-re-foot {
+  position: absolute;
+  top: 676px;
+  left: 186px;
+  right: 186px;
+  z-index: 4;
+}
+
+.wx-re-env {
+  position: absolute;
+  top: 756px;
+  left: 80px;
+  width: 660px;
+  height: 372px;
+  z-index: 6;
+}
+
+.wx-re-band {
+  position: absolute;
+  top: 772px;
+  left: 380px;
+  width: 60px;
+  height: 370px;
+  background: var(--wx-ribbon);
+  box-shadow: inset 7px 0 0 var(--wx-ribbon-dark), inset -7px 0 0 var(--wx-ribbon-dark),
+    inset 0 0 0 1px rgba(30, 38, 28, 0.18);
+  z-index: 7;
+}
+
+.wx-re-band::before {
+  content: '';
+  position: absolute;
+  inset: 0 20px;
+  background: var(--wx-ribbon-light);
+  opacity: 0.35;
+}
+
+.wx-re-bow {
+  position: absolute;
+  top: 834px;
+  left: 288px;
+  width: 244px;
+  height: 206px;
+  z-index: 8;
+}
+
+.wx-re-seal {
+  position: absolute;
+  top: 858px;
+  left: 340px;
+  width: 140px;
+  height: 140px;
+  z-index: 9;
+}
+
+.wx-re-env-line {
+  position: absolute;
+  top: 1086px;
+  left: 130px;
+  width: 210px;
+  text-align: center;
+  font-family: var(--wx-caps);
+  font-size: 9.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  z-index: 9;
+}
+
+.wx-re-env-date {
+  position: absolute;
+  top: 1086px;
+  right: 130px;
+  width: 210px;
+  text-align: center;
+  font-family: var(--wx-caps);
+  font-size: 9.5px;
+  letter-spacing: 0.34em;
+  color: var(--inv-muted);
+  z-index: 9;
+}
+
+/* ==========================================================================
+   8 — Heritage Letter
+   ========================================================================== */
+
+.wx--heritage {
+  --wx-wax: #7d3b2e;
+  --wx-wax-dark: #5a271d;
+  --wx-wax-light: #a45c49;
+  --wx-seal-ink: #f5e8d2;
+  --wx-post: #6c5145;
+  --wx-grain-op: 0.2;
+  --wx-fiber-op: 0.24;
+}
+
+.wx-hl-lines {
+  position: absolute;
+  top: 452px;
+  left: 96px;
+  width: 628px;
+  height: 360px;
+  z-index: 2;
+}
+
+.wx-hl-stamp {
+  position: absolute;
+  top: 108px;
+  left: 648px;
+  width: 96px;
+  height: 122px;
+  margin: 0;
+  padding: 5px;
+  background: var(--inv-surface);
+  border: 1px dashed var(--inv-accent);
+  box-shadow: 0 3px 8px rgba(70, 50, 28, 0.16);
+  transform: rotate(2.4deg);
+  z-index: 5;
+}
+
+.wx-hl-stamp-inner {
+  display: block;
+  width: 100%;
+  height: 100px;
+  overflow: hidden;
+  border: 1px solid var(--inv-line);
+}
+
+.wx-hl-stamp-inner .wx-photo {
+  filter: sepia(0.38) saturate(0.8) contrast(0.96);
+}
+
+.wx-hl-stamp-value {
+  display: block;
+  padding-top: 3px;
+  text-align: center;
+  font-family: var(--wx-caps);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--inv-accent);
+}
+
+.wx-hl-post {
+  position: absolute;
+  top: 84px;
+  left: 534px;
+  width: 208px;
+  height: 142px;
+  transform: rotate(-8deg);
+  z-index: 6;
+}
+
+.wx-hl-date {
+  position: absolute;
+  top: 108px;
+  left: 96px;
+  font-family: var(--wx-caps);
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  z-index: 4;
+}
+
+.wx-hl-kicker {
+  position: absolute;
+  top: 140px;
+  left: 96px;
+  z-index: 4;
+}
+
+.wx-hl-names {
+  position: absolute;
+  top: 174px;
+  left: 96px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  z-index: 4;
+}
+
+.wx-hl-name {
+  font-size: 68px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.wx-hl-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 64px;
+}
+
+.wx-hl-amp {
+  font-size: 28px;
+  font-style: italic;
+  line-height: 1;
+  padding: 5px 0;
+  color: var(--inv-accent);
+}
+
+.wx-hl-rule {
+  position: absolute;
+  top: 380px;
+  left: 96px;
+  width: 116px;
+  height: 1px;
+  background: var(--inv-accent);
+  opacity: 0.6;
+  z-index: 4;
+}
+
+.wx-hl-message {
+  position: absolute;
+  top: 422px;
+  left: 96px;
+  width: 556px;
+  font-size: 15px;
+  line-height: 1.95;
+  text-align: left;
+  z-index: 4;
+}
+
+.wx-hl-message::first-letter {
+  float: left;
+  font-family: var(--wx-lines);
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 0.86;
+  padding: 5px 9px 0 0;
+  color: var(--inv-accent);
+}
+
+.wx-hl-meta {
+  position: absolute;
+  top: 704px;
+  left: 96px;
+  right: 96px;
+  padding-top: 18px;
+  border-top: 1px solid var(--inv-line);
+  gap: 18px;
+  z-index: 4;
+}
+
+.wx-hl-sign {
+  position: absolute;
+  top: 820px;
+  left: 96px;
+  font-family: var(--wx-lines);
+  font-size: 24px;
+  font-style: italic;
+  color: var(--inv-accent);
+  z-index: 4;
+}
+
+.wx-hl-seal {
+  position: absolute;
+  top: 818px;
+  left: 566px;
+  width: 152px;
+  height: 152px;
+  z-index: 5;
+}
+
+.wx-hl-foot {
+  position: absolute;
+  left: 96px;
+  right: 96px;
+  bottom: 54px;
+  z-index: 4;
+}
+
+/* ==========================================================================
+   Public page (.xp) theming for the Wax Seal & Handmade collection
+   --------------------------------------------------------------------------
+   The published invitation reads from the palette; these overrides give the
+   collection its fine serif, letter-spaced caps and solid paper cover. No
+   gradient overrides are added.
+   ========================================================================== */
+
+.xp[class*='xp--wx-'] {
+  --xp-font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --xp-font-body: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --xp-font-caps: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
+}
+
+.xp[class*='xp--wx-'] .xp-title,
+.xp[class*='xp--wx-'] .xp-letter__names {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.xp[class*='xp--wx-'] .xp-eyebrow,
+.xp[class*='xp--wx-'] .xp-caps {
+  font-family: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+
+.xp[class*='xp--wx-'] .co__frame {
+  background: var(--xp-paper);
+}
+
+.xp[class*='xp--wx-'] .co__names {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+}
+
+@media (max-width: 760px) {
+  .wx {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-art {
+    filter: none;
+  }
+}

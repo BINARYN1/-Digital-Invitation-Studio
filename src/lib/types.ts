@@ -66,7 +66,8 @@ export type DesignStyleId =
   | 'storytelling'
   | 'typography-first'
   | 'four-seasons'
-  | 'pressed-flowers';
+  | 'pressed-flowers'
+  | 'wax-stationery';
 
 export interface Palette {
   id: string;
