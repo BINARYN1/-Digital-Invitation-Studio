@@ -1,12 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import type { Palette } from '../../lib/types';
+import type { ResolvedVideo } from '../../lib/designs';
+import { OPENING_EXPERIENCES } from '../../lib/opening-experiences';
+import { gsap, ScrollTrigger, motionPreset, useMediaQuery } from '../../lib/motion';
+import { useMediaSrc } from '../../hooks/useMediaSrc';
 import { Icon } from '../Icon';
 import { AppError, reportError } from '../../lib/errors';
 import { FamilyMark } from './FamilyMark';
 import '../../styles/cinematic-opening.css';
+import '../../styles/opening-film.css';
 
 interface CinematicOpeningProps {
-  video: string;
-  poster: string;
+  visual: ResolvedVideo;
+  palette: Palette;
+  displayFont: string;
   kicker: string;
   firstName: string;
   secondName?: string;
@@ -26,20 +34,29 @@ interface CinematicOpeningProps {
   reveal?: number;
   /** The handoff has completed and the guest may read the page. */
   active?: boolean;
-  /** Prefers reduced motion: no seek, no entrance, everything readable. */
+  /** Prefers reduced motion: no seek, no entrance, poster only. */
   reduced?: boolean;
 }
 
 const MOBILE_QUERY = '(max-width: 720px)';
 
 /**
- * The main cinematic scene. It no longer owns a timeline: the invitation's
- * clock decides when names, date and venue arrive, and the guest's scroll only
- * scrubs the film once the page is unlocked.
+ * The opening scene. It is one art-directed composition made for the film:
+ *
+ * - `full`      cinematic full-bleed film (starry night / photo overlay)
+ * - `editorial` wide split: film on one side, typography on paper
+ * - `arch`      centered 9:16 print cut into a garden arch
+ * - `envelope`  centered print mounted like a wax-sealed envelope card
+ * - `portrait`  centered 9:16 print on a quiet paper stage
+ *
+ * The film lives inside the composition — never as a separate bottom section.
+ * GSAP owns the type entrance and the scroll-scrubbed playhead; every timeline
+ * is scoped with `gsap.context()` and reverted on unmount.
  */
 export function CinematicOpening({
-  video,
-  poster,
+  visual,
+  palette,
+  displayFont,
   kicker,
   firstName,
   secondName,
@@ -57,25 +74,19 @@ export function CinematicOpening({
 }: CinematicOpeningProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const shownRef = useRef(-1);
+
+  const compact = useMediaQuery(MOBILE_QUERY);
   const [filmReady, setFilmReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [compact, setCompact] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(MOBILE_QUERY).matches,
-  );
+  const [posterFailed, setPosterFailed] = useState(false);
   const [saveData, setSaveData] = useState(
     () =>
       typeof navigator !== 'undefined' &&
       Boolean((navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData),
   );
 
-  // A phone uses the portrait film and the shorter compact stage; a data-saver
-  // or reduced-motion visitor gets the poster only (no film fetch, no seek).
   useEffect(() => {
-    const query = window.matchMedia(MOBILE_QUERY);
-    const syncCompact = () => setCompact(query.matches);
-    syncCompact();
-    query.addEventListener('change', syncCompact);
-
     const connection = (
       navigator as unknown as {
         connection?: {
@@ -88,77 +99,220 @@ export function CinematicOpening({
     const syncSaveData = () => setSaveData(Boolean(connection?.saveData));
     syncSaveData();
     connection?.addEventListener?.('change', syncSaveData);
-    return () => {
-      query.removeEventListener('change', syncCompact);
-      connection?.removeEventListener?.('change', syncSaveData);
-    };
+    return () => connection?.removeEventListener?.('change', syncSaveData);
   }, []);
 
-  // A new rendition starts on its poster, not on the old frame or a black box.
+  const desktopPoster = useMediaSrc(visual.desktopPoster);
+  const mobilePoster = useMediaSrc(visual.mobilePoster);
+  const fallbackPoster = useMediaSrc(visual.fallbackPoster);
+
+  const activePoster = (compact ? mobilePoster : desktopPoster) || fallbackPoster;
+  const poster = posterFailed && activePoster !== fallbackPoster ? fallbackPoster : activePoster;
+  const activeSource = compact ? visual.mobileSrc : visual.desktopSrc;
+  const position = compact ? visual.mobilePosition : visual.desktopPosition;
+  const experience = OPENING_EXPERIENCES[visual.openingExperience];
+
+  const showFilm =
+    visual.hasVideo && !reduced && !saveData && !failed && Boolean(activeSource);
+  const scrubMode = showFilm && visual.playback === 'scrub' && !embedded;
+  const ambientMode = showFilm && !scrubMode;
+  const still = !showFilm;
+  const step = reduced ? 3 : Math.min(3, Math.max(0, reveal));
+
+  const resetKey = `${visual.videoId ?? 'none'}:${visual.source}:${activeSource}:${poster}`;
+
+  // A new template, film or poster starts on the poster — never the old frame.
   useEffect(() => {
     setFilmReady(false);
     setFailed(false);
-  }, [video, poster]);
+    setPosterFailed(false);
+  }, [resetKey]);
 
-  const still = reduced || embedded || failed || saveData;
-
-  // The film is muted and paused: scrolling moves its playhead, so there is no
-  // autoplay to fight the browser's audio rules and no second timer.
+  // Ambient films play only while their scene is in the viewport and the tab
+  // is visible; they pause everywhere else. No audio is required.
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+    if (!ambientMode) return;
     const element = videoRef.current;
-    let frame = 0;
+    const section = sectionRef.current;
+    if (!element || !section) return;
 
-    const read = () => {
-      frame = 0;
-      const rect = section.getBoundingClientRect();
-      const scrollable = rect.height - window.innerHeight;
-      const progress = scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
-      section.style.setProperty('--co-p', progress.toFixed(4));
-      if (!element || still) return;
-      const duration = element.duration;
-      if (!Number.isFinite(duration) || duration <= 0) return;
-      const time = progress * Math.max(0, duration - 0.05);
-      if (Math.abs(element.currentTime - time) > 0.06) element.currentTime = time;
+    let inView = true;
+    const sync = () => {
+      const shouldPlay = inView && document.visibilityState !== 'hidden';
+      if (shouldPlay) {
+        void element.play().catch(() => {
+          // Autoplay can still be denied; the poster remains visible.
+        });
+      } else {
+        element.pause();
+      }
     };
 
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(read);
-    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+        sync();
+      },
+      { threshold: 0.12 },
+    );
+    observer.observe(section);
+    document.addEventListener('visibilitychange', sync);
+    sync();
 
-    read();
-    if (still) return;
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    element?.addEventListener('loadedmetadata', read);
-    element?.addEventListener('loadeddata', read);
     return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      element?.removeEventListener('loadedmetadata', read);
-      element?.removeEventListener('loadeddata', read);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      element.pause();
     };
-  }, [still, compact, video]);
+  }, [ambientMode, activeSource, compact, visual.videoId]);
 
-  const step = reduced ? 3 : Math.min(3, Math.max(0, reveal));
+  // Scrub films follow scroll through one ScrollTrigger inside a context.
+  useLayoutEffect(() => {
+    const root = sectionRef.current;
+    if (!root || !scrubMode) return;
+
+    const ctx = gsap.context(() => {
+      const element = videoRef.current;
+      if (!element) return;
+
+      const seek = (progress: number) => {
+        const duration = element.duration;
+        if (!Number.isFinite(duration) || duration <= 0) return;
+        const time = progress * Math.max(0, duration - 0.05);
+        if (Math.abs(element.currentTime - time) > 0.06) element.currentTime = time;
+      };
+      const onMeta = () => seek(0);
+
+      element.addEventListener('loadedmetadata', onMeta);
+
+      ScrollTrigger.create({
+        trigger: root,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+        onUpdate: (self) => {
+          root.style.setProperty('--co-p', self.progress.toFixed(4));
+          seek(self.progress);
+        },
+      });
+
+      gsap.fromTo(
+        '.co__mount',
+        { scale: 1.045, yPercent: 1.6 },
+        {
+          scale: 1,
+          yPercent: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: root,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: true,
+          },
+        },
+      );
+
+      return () => element.removeEventListener('loadedmetadata', onMeta);
+    }, root);
+
+    return () => ctx.revert();
+  }, [scrubMode, activeSource, compact, visual.videoId]);
+
+  // Typography entrance. Each experience has its own motion preset; the
+  // invitation clock decides which line group is allowed to arrive.
+  const sceneKey = `${visual.videoId ?? 'none'}:${visual.openingExperience}:${reduced}`;
+  useLayoutEffect(() => {
+    shownRef.current = -1;
+  }, [sceneKey]);
+
+  useLayoutEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+    const tokens = motionPreset(experience.motion);
+    const groups = [
+      Array.from(root.querySelectorAll<HTMLElement>('.co__mark, .co__kicker, .co__names, .co__intro')),
+      Array.from(root.querySelectorAll<HTMLElement>('.co__date, .co__time, .co__sep')),
+      Array.from(root.querySelectorAll<HTMLElement>('.co__venue, .co__guide')),
+    ];
+
+    const ctx = gsap.context(() => {
+      groups.forEach((elements, index) => {
+        if (elements.length === 0) return;
+        if (reduced) {
+          gsap.set(elements, tokens.to);
+          return;
+        }
+        if (index < step) {
+          if (shownRef.current >= index) {
+            gsap.set(elements, tokens.to);
+          } else {
+            gsap.fromTo(elements, tokens.from, {
+              ...tokens.to,
+              duration: tokens.duration * 0.85,
+              ease: tokens.ease,
+              stagger: tokens.stagger,
+              clearProps: 'transform,clipPath',
+            });
+          }
+        } else if (index === step) {
+          gsap.fromTo(elements, tokens.from, {
+            ...tokens.to,
+            duration: tokens.duration,
+            ease: tokens.ease,
+            stagger: tokens.stagger,
+            delay: 0.04,
+            clearProps: 'transform,clipPath',
+          });
+        } else {
+          gsap.set(elements, { ...tokens.from, autoAlpha: 0 });
+        }
+      });
+      shownRef.current = step;
+    }, root);
+
+    return () => ctx.revert();
+  }, [experience.motion, experience.duration, reveal, step, reduced, sceneKey]);
+
+  const style = {
+    '--co-paper': palette.paper,
+    '--co-ink': palette.ink,
+    '--co-muted': palette.muted,
+    '--co-accent': palette.accent,
+    '--co-line': palette.line,
+    '--co-surface': palette.surface,
+    '--co-sage': palette.muted,
+    '--co-display': displayFont,
+  } as CSSProperties;
 
   return (
     <section
       ref={sectionRef}
       className={[
         'co',
+        `co--${visual.composition}`,
+        `co--type-${visual.typography}`,
+        `co--overlay-${visual.overlay}`,
+        `co--exp-${experience.id}`,
+        `co--motion-${experience.motion}`,
         `co--r${step}`,
-        still ? 'co--still' : '',
+        !visual.hasVideo ? 'co--no-video' : '',
+        scrubMode ? 'co--scrub' : '',
+        ambientMode ? 'co--ambient' : '',
+        still ? 'co--still co--image' : '',
         compact ? 'co--compact' : '',
         active ? 'is-active' : '',
       ]
         .filter(Boolean)
         .join(' ')}
+      style={style}
       aria-label={kicker || 'Taklifnoma'}
       data-family={family || undefined}
       data-scene="opening"
+      data-video={visual.videoId ?? 'none'}
+      data-video-source={visual.source}
+      data-composition={visual.composition}
+      data-experience={experience.id}
+      data-playback={scrubMode ? 'scrub' : ambientMode ? 'ambient' : 'poster'}
       data-reveal={step}
     >
       <div className="co__stage">
@@ -172,17 +326,28 @@ export function CinematicOpening({
           <div className="co__mount">
             <span className="co__sheet" aria-hidden="true" />
             <div className="co__frame">
-              <img className="co__poster" src={poster} alt="" decoding="async" draggable={false} />
-              {still ? null : (
+              {poster ? (
+                <img
+                  className="co__poster"
+                  src={poster}
+                  alt=""
+                  decoding="async"
+                  draggable={false}
+                  onError={() => setPosterFailed(true)}
+                />
+              ) : null}
+              {showFilm ? (
                 <video
                   ref={videoRef}
+                  key={`${visual.videoId ?? 'custom'}:${activeSource}`}
                   className={`co__film${filmReady ? ' is-ready' : ''}`}
-                  poster={poster}
-                  src={video}
+                  poster={poster || undefined}
+                  src={activeSource}
+                  style={{ objectPosition: position }}
                   muted
                   playsInline
-                  loop
-                  preload="metadata"
+                  loop={!scrubMode}
+                  preload={scrubMode ? 'metadata' : 'auto'}
                   tabIndex={-1}
                   aria-hidden="true"
                   onLoadedData={() => setFilmReady(true)}
@@ -190,7 +355,7 @@ export function CinematicOpening({
                     reportError(
                       new AppError('media', undefined, {
                         userMessage: 'Video yuklanmadi.',
-                        technical: 'Cinematic opening video failed to load',
+                        technical: 'Opening film failed to load',
                         retryable: false,
                       }),
                       { area: 'video', action: 'cinematic-opening' },
@@ -199,10 +364,17 @@ export function CinematicOpening({
                     setFilmReady(false);
                   }}
                 />
-              )}
+              ) : null}
             </div>
+            {visual.composition === 'envelope' ? (
+              <span className="co__wax" aria-hidden="true">
+                {monogram}
+              </span>
+            ) : null}
             <span className="co__edge" aria-hidden="true" />
           </div>
+
+          <span className="co__scrim" aria-hidden="true" />
 
           <header className="co__head">
             {family ? <FamilyMark family={family} className="co__mark co__line" /> : null}

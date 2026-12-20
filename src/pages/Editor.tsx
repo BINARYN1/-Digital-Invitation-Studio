@@ -796,7 +796,13 @@ export function EditorPage() {
               <Icon name="redo" size={16} />
             </button>
           </div>
-          <a href={`/i/${encodeURIComponent(draft.slug)}?preview=1`} target="_blank" rel="noreferrer" className="btn btn--secondary btn--sm">
+          <a
+            href={`/i/${encodeURIComponent(draft.slug)}?preview=1`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn--secondary btn--sm"
+            onClick={() => saveNow()}
+          >
             <Icon name="eye" size={14} />
             {tr('edPreview')}
           </a>

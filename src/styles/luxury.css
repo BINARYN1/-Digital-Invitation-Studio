@@ -74,13 +74,15 @@
 .xp--film .xp-btn--solid {
   background: var(--xp-ink);
   border-color: var(--xp-ink);
-  color: #fbf6ec;
+  /* Pair with the page paper: dark text on light ink for dark palettes,
+     light text on dark ink for light palettes. */
+  color: var(--xp-paper);
 }
 
 .xp--film .xp-btn--solid:hover {
   background: var(--xp-accent);
   border-color: var(--xp-accent);
-  color: #fffdf8;
+  color: var(--xp-paper);
 }
 
 /* ---------- letter ---------- */

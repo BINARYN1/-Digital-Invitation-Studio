@@ -23,8 +23,8 @@ import { allVenues } from '../../lib/event-timeline';
 import { sectionPlan } from '../../lib/templates/blueprint';
 import { resolveTemplatePhoto } from '../../lib/invitation';
 import { FONTS } from '../../lib/templates/catalog';
-import { resolveVideoDesign } from '../../lib/designs';
-import { previewVisual } from '../../lib/templates/preview';
+import { resolveInvitationVideo, resolveScrollFilm } from '../../lib/designs';
+import { OPENING_EXPERIENCES } from '../../lib/opening-experiences';
 import { resolveBackdrop } from '../../lib/templates/background';
 import { familyOfTemplate } from '../../lib/templates/families';
 import { recipeForTemplateId } from '../../lib/templates/identity';
@@ -197,29 +197,16 @@ export function InvitationExperience({
     () => eventTimestamp(content.dateISO, content.timeText),
     [content.dateISO, content.timeText],
   );
-  const film = useMemo(() => resolveVideoDesign(invitation), [invitation]);
-  const visual = useMemo(() => previewVisual(invitation), [invitation]);
+  // One resolver feeds the gallery, the detail page, the editor preview, the
+  // cover and this hero. A template with no explicit film stays image-based.
+  const visual = useMemo(() => resolveInvitationVideo(invitation), [invitation]);
+  const openingExperience = OPENING_EXPERIENCES[visual.openingExperience];
   const backdrop = useMemo(() => resolveBackdrop(invitation), [invitation]);
-  // The cover the guest already saw is the first frame of this scene: the
-  // handoff has no image change, only a change of scale.
-  const [portrait, setPortrait] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches,
-  );
-  useEffect(() => {
-    const query = window.matchMedia('(max-width: 720px)');
-    const sync = () => setPortrait(query.matches);
-    sync();
-    query.addEventListener('change', sync);
-    return () => query.removeEventListener('change', sync);
-  }, []);
-  const heroPoster = useMediaSrc(visual.poster);
-  const heroVideo = portrait ? visual.videoMobile : visual.videoDesktop;
-  // The hero already plays the cover film. If the host attached the very same
-  // file as the optional scroll film, do not mount the same scene a second time.
-  const scrollFilmSrc = design.film?.src?.trim() ?? '';
-  const duplicateHeroFilm =
-    Boolean(scrollFilmSrc) &&
-    [visual.videoDesktop, visual.videoMobile].some((source) => source && source.trim() === scrollFilmSrc);
+  // The opening hero owns the host-provided film too. The bottom `film` block
+  // is only preserved for a template that explicitly requests a separate
+  // scroll film and is not already playing that film in the hero.
+  const scrollFilmSrc = resolveScrollFilm(invitation, visual) ?? '';
+  const allowScrollFilm = Boolean(scrollFilmSrc);
 
   const message =
     language === 'ru'
@@ -466,7 +453,7 @@ export function InvitationExperience({
         </Reveal>
       </section>
     ),
-    film: scrollFilmSrc && !duplicateHeroFilm ? (
+    film: allowScrollFilm ? (
       <ScrollFilm
         src={scrollFilmSrc}
         poster={secondaryPoster}
@@ -569,7 +556,10 @@ export function InvitationExperience({
       data-template={invitation.templateId}
       data-component={recipe?.component ?? variant}
       data-variant={recipe?.variant ?? 'a'}
-      data-film={film.id}
+      data-film={visual.videoId ?? 'none'}
+      data-video-source={visual.source}
+      data-experience={openingExperience.id}
+      data-composition={visual.composition}
       data-family={family || undefined}
       data-dr={darkRomance}
       data-hp={handPainted}
@@ -621,8 +611,10 @@ export function InvitationExperience({
       <main ref={mainRef} tabIndex={-1}>
         <span className="visually-hidden">{tr('invitation')}: {names}</span>
         <CinematicOpening
-          video={heroVideo}
-          poster={heroPoster}
+          key={`${invitation.templateId}:${visual.videoId ?? 'none'}:${visual.source}:${visual.composition}`}
+          visual={visual}
+          palette={design.palette}
+          displayFont={FONTS[design.font].family}
           reveal={reveal}
           active={active}
           reduced={reduced}

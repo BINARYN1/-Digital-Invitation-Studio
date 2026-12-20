@@ -1,8 +1,8 @@
 import type { Invitation, OpeningKind, Template } from '../types';
-import { previewInvitation, resolveTemplatePhoto } from '../invitation';
+import { previewInvitation } from '../invitation';
 import { resolveOpening } from '../openings';
-import { resolveVideoDesign } from '../designs';
-import { resolveCinematic } from '../cinematic';
+import { resolveInvitationVideo, type ResolvedVideo } from '../designs';
+import { resolveOpeningExperience } from '../opening-experiences';
 import { familyOfTemplate } from './families';
 
 /**
@@ -10,8 +10,8 @@ import { familyOfTemplate } from './families';
  *
  * The catalogue, the cards, the detail page and the guest page all read their
  * opening method, cover image and film from here. A preview can therefore
- * never promise an opening or a cover that the published invitation does not
- * actually use.
+ * never promise an opening, a poster or a film that the published invitation
+ * does not actually use.
  */
 
 export interface OpeningMeta {
@@ -20,9 +20,13 @@ export interface OpeningMeta {
   note: string;
   icon: 'book' | 'envelope' | 'sparkles' | 'arrow-right';
   threeD: boolean;
+  /** Art-directed experience layered over the physical opening scene. */
+  experienceId: string;
+  experienceLabel: string;
+  experienceNote: string;
 }
 
-const OPENING_META: Record<OpeningKind, Omit<OpeningMeta, 'kind'>> = {
+const OPENING_META: Record<OpeningKind, Omit<OpeningMeta, 'kind' | 'experienceId' | 'experienceLabel' | 'experienceNote'>> = {
   book: {
     label: '3D kitob',
     note: 'Muqova ochilib, sahifa varaqlanadi.',
@@ -63,70 +67,47 @@ const OPENING_META: Record<OpeningKind, Omit<OpeningMeta, 'kind'>> = {
 
 export function openingMeta(invitation: Invitation): OpeningMeta {
   const kind = resolveOpening(invitation);
-  return { kind, ...OPENING_META[kind] };
+  const experience = resolveOpeningExperience(invitation);
+  return {
+    kind,
+    ...OPENING_META[kind],
+    experienceId: experience.id,
+    experienceLabel: experience.label,
+    experienceNote: experience.note,
+  };
 }
 
 export function previewOpening(template: Template): OpeningMeta {
   return openingMeta(previewInvitation(template));
 }
 
-export interface PreviewVisual {
-  /** Image the guest actually sees first. */
+export interface PreviewVisual extends ResolvedVideo {
+  /** Poster shown in catalogue cards and as the default cover still. */
   poster: string;
   /** Local template photo used if the poster fails to load. */
   fallbackPoster: string;
-  /** Film shown in the guest experience (desktop / portrait). */
+  /** Legacy aliases kept for older callers. */
   videoDesktop: string;
   videoMobile: string;
-  /** True when the cover comes from the template's own film family. */
+  /** True when the template belongs to one of the seven film families. */
   family: number;
+  /** True when the poster comes from the template's own explicit film mapping. */
   familyPoster: boolean;
 }
 
 /**
- * Resolves the cover and film exactly like the guest page:
- * — a film family uses its own poster and film,
- * — every other template uses the universal cinematic film,
- * — a host who disabled the cinematic block keeps the template photo.
- * Explicit cinematic overrides always win.
+ * Resolves the cover and film exactly like the guest page. It wraps the one
+ * video resolver; there is no per-view fallback to a universal film here.
  */
 export function previewVisual(invitation: Invitation): PreviewVisual {
+  const resolved = resolveInvitationVideo(invitation);
   const family = familyOfTemplate(invitation.templateId);
-  const film = resolveVideoDesign(invitation);
-  const cinematic = resolveCinematic(invitation);
-  const custom = invitation.design.cinematic ?? {};
-  const customPoster = Boolean(custom.poster?.trim());
-  const customVideo = Boolean(custom.mobileSrc?.trim() || custom.desktopSrc?.trim());
-  const fallbackPoster = resolveTemplatePhoto(invitation, 'cover');
-
-  if (!cinematic.enabled) {
-    return {
-      poster: fallbackPoster,
-      fallbackPoster,
-      videoDesktop: film.video,
-      videoMobile: film.video,
-      family,
-      familyPoster: false,
-    };
-  }
-
-  if (family && !customPoster && !customVideo) {
-    return {
-      poster: film.poster,
-      fallbackPoster,
-      videoDesktop: film.video,
-      videoMobile: film.video,
-      family,
-      familyPoster: true,
-    };
-  }
-
   return {
-    poster: cinematic.poster,
-    fallbackPoster,
-    videoDesktop: cinematic.desktopSrc,
-    videoMobile: cinematic.mobileSrc,
+    ...resolved,
+    poster: resolved.cardPoster,
+    videoDesktop: resolved.desktopSrc,
+    videoMobile: resolved.mobileSrc,
     family,
-    familyPoster: false,
+    familyPoster: resolved.source === 'template',
   };
 }

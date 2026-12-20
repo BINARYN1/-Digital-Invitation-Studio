@@ -8,6 +8,7 @@
 
 .editor.editor {
   background: var(--surface-2);
+  overflow-x: hidden;
 }
 
 /* ---- Top bar ----------------------------------------------------------- */
@@ -752,7 +753,8 @@
 
   .editor .editor__panel {
     border-right: 0;
-    overflow: visible;
+    overflow-x: hidden;
+    overflow-y: visible;
   }
 
   .ws-nav {

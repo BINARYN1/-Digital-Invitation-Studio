@@ -1,0 +1,575 @@
+/* ==========================================================================
+   Opening film compositions + cover film
+   Loaded after cinematic-opening.css and experience.css. Flat colour overlays
+   and paper only; no gradient fills are introduced here.
+   ========================================================================== */
+
+/* ---------- stage heights: only scrub scenes pin ---------- */
+.co {
+  height: auto;
+}
+
+.co--scrub {
+  height: 240svh;
+}
+
+.co--scrub .co__stage {
+  position: sticky;
+  top: 0;
+  height: calc(100svh - var(--co-inset));
+}
+
+.co--ambient .co__stage,
+.co--image .co__stage,
+.co--still .co__stage {
+  position: relative;
+  top: auto;
+  height: auto;
+  min-height: calc(100svh - var(--co-inset));
+}
+
+/* ---------- shared composition grid ---------- */
+.co__composition {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-areas:
+    'head'
+    'mount'
+    'foot';
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  gap: clamp(10px, 1.8vh, 20px);
+  width: min(100%, 620px);
+}
+
+.co__head {
+  grid-area: head;
+}
+
+.co__mount {
+  grid-area: mount;
+}
+
+.co__foot {
+  grid-area: foot;
+}
+
+.co__scrim {
+  display: none;
+}
+
+/* GSAP owns the entrance; remove the old CSS transition/hidden state. */
+.co .co__kicker,
+.co .co__names,
+.co .co__intro,
+.co .co__date,
+.co .co__time,
+.co .co__sep,
+.co .co__venue,
+.co .co__guide {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  will-change: auto;
+}
+
+.co .co__progress i {
+  transform-origin: left center;
+  transform: scaleX(var(--co-p, 0));
+}
+
+.co--ambient .co__progress,
+.co--image .co__progress,
+.co--still .co__progress {
+  display: none;
+}
+
+/* ---------- portrait / arch / envelope: names above the print ---------- */
+.co--portrait,
+.co--arch,
+.co--envelope {
+  --co-h: min(42svh, 420px);
+}
+
+/* Arch composition: the mount is cut like a garden arch. */
+.co--arch .co__frame {
+  border-radius: 50% 50% 3px 3px / 30% 30% 2px 2px;
+}
+
+.co--arch .co__sheet {
+  border-radius: 50% 50% 4px 4px / 30% 30% 3px 3px;
+  transform: translate(7px, 7px);
+}
+
+.co--arch .co__edge {
+  inset: -12px;
+  border-radius: 50% 50% 4px 4px / 30% 30% 3px 3px;
+  border-color: var(--co-line);
+}
+
+/* Envelope composition: the print sits inside a paper envelope card. */
+.co--envelope .co__mount {
+  background: var(--co-paper);
+  border: 1px solid var(--co-line);
+  box-shadow: 0 26px 60px rgba(34, 26, 18, 0.2);
+}
+
+.co--envelope .co__frame {
+  inset: 12px;
+  outline: 1px solid var(--co-line);
+}
+
+.co--envelope .co__sheet,
+.co--envelope .co__edge {
+  display: none;
+}
+
+.co--envelope .co__foot {
+  padding-top: 14px;
+}
+
+.co__wax {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 3px solid var(--co-paper);
+  background: var(--co-accent);
+  color: var(--co-paper);
+  font-family: var(--co-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  box-shadow: 0 6px 16px rgba(34, 26, 18, 0.22);
+  pointer-events: none;
+}
+
+/* ---------- full-bleed cinematic composition ---------- */
+.co--full .co__light,
+.co--full .co__ghost,
+.co--full .co__arch {
+  display: none;
+}
+
+.co--full .co__stage {
+  padding: 0;
+  height: calc(100svh - var(--co-inset));
+  min-height: 520px;
+}
+
+.co--full .co__composition {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+.co--full .co__mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  background: #14110e;
+}
+
+.co--full .co__sheet,
+.co--full .co__edge,
+.co--full .co__wax {
+  display: none;
+}
+
+.co--full .co__frame {
+  inset: 0;
+  background: #14110e;
+  box-shadow: none;
+  outline: none;
+}
+
+.co--full .co__poster,
+.co--full .co__film {
+  object-position: center;
+}
+
+.co--full .co__scrim {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: rgba(10, 8, 6, 0.24);
+}
+
+.co--full.co--overlay-veil .co__scrim {
+  background: rgba(10, 8, 6, 0.38);
+}
+
+.co--full.co--overlay-soft .co__scrim {
+  background: rgba(10, 8, 6, 0.22);
+}
+
+.co--full.co--overlay-none .co__scrim {
+  display: none;
+}
+
+.co--full .co__head {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: min(88vw, 760px);
+  transform: translate(-50%, -52%);
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.co--full .co__kicker {
+  color: #ecd3a1;
+}
+
+.co--full .co__names {
+  color: #fff8ec;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.35);
+}
+
+.co--full .co__names em {
+  color: #ecd3a1;
+}
+
+.co--full .co__intro {
+  max-width: 38ch;
+  color: rgba(255, 248, 236, 0.86);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.3);
+}
+
+.co--full .co__foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(20px, 4vh, 44px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  pointer-events: none;
+}
+
+.co--full .co__date,
+.co--full .co__time,
+.co--full .co__sep,
+.co--full .co__venue {
+  color: rgba(255, 248, 236, 0.92);
+}
+
+.co--full .co__progress {
+  background: rgba(255, 248, 236, 0.3);
+}
+
+.co--full .co__progress i {
+  background: #ecd3a1;
+}
+
+.co--full .co__hint {
+  color: rgba(255, 248, 236, 0.82);
+}
+
+/* ---------- editorial split composition (garden path) ---------- */
+.co--editorial .co__light,
+.co--editorial .co__ghost,
+.co--editorial .co__arch {
+  display: none;
+}
+
+.co--editorial .co__composition {
+  width: min(100%, 1180px);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    'head mount'
+    'foot mount';
+  column-gap: clamp(24px, 4vw, 64px);
+  row-gap: 24px;
+  justify-items: start;
+  align-items: center;
+}
+
+.co--editorial .co__mount {
+  justify-self: stretch;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+}
+
+.co--editorial.co--no-video .co__mount {
+  justify-self: center;
+  width: auto;
+  height: min(64svh, 560px);
+  aspect-ratio: 9 / 16;
+}
+
+.co--editorial .co__sheet,
+.co--editorial .co__edge {
+  display: none;
+}
+
+.co--editorial .co__frame {
+  background: var(--co-paper);
+  outline: 1px solid var(--co-line);
+  box-shadow: 0 30px 70px rgba(24, 18, 12, 0.22);
+}
+
+.co--editorial .co__head {
+  grid-area: head;
+  align-self: end;
+  align-items: flex-start;
+  justify-self: start;
+  text-align: left;
+}
+
+.co--editorial .co__names {
+  justify-content: flex-start;
+  font-size: clamp(2.5rem, 4.6vw, 4.2rem);
+}
+
+.co--editorial .co__intro {
+  text-align: left;
+}
+
+.co--editorial .co__foot {
+  grid-area: foot;
+  align-self: start;
+  align-items: flex-start;
+  justify-self: start;
+}
+
+.co--editorial .co__details {
+  justify-content: flex-start;
+}
+
+.co--editorial .co__guide {
+  align-items: flex-start;
+}
+
+/* ---------- overlay-bottom typography (floral birds arch) ---------- */
+.co--type-overlay-bottom .co__composition {
+  grid-template-areas:
+    'head'
+    'mount';
+  grid-template-rows: auto auto;
+}
+
+.co--type-overlay-bottom .co__foot {
+  grid-area: mount;
+  align-self: end;
+  justify-self: center;
+  z-index: 4;
+  width: min(calc(100% - 20px), calc(var(--co-h) * 0.5625 + 24px));
+  margin: 0 auto 10px;
+  padding: 10px 12px;
+  background: rgba(18, 14, 10, 0.72);
+  color: #fff8ec;
+  text-align: center;
+}
+
+.co--type-overlay-bottom .co__details {
+  justify-content: center;
+}
+
+.co--type-overlay-bottom .co__date,
+.co--type-overlay-bottom .co__time,
+.co--type-overlay-bottom .co__sep,
+.co--type-overlay-bottom .co__venue {
+  color: rgba(255, 248, 236, 0.94);
+}
+
+.co--type-overlay-bottom .co__hint {
+  color: rgba(255, 248, 236, 0.82);
+}
+
+.co--type-overlay-bottom .co__progress {
+  background: rgba(255, 248, 236, 0.3);
+}
+
+.co--type-overlay-bottom .co__progress i {
+  background: #ecd3a1;
+}
+
+/* ---------- 2D opening: GSAP owns the movement ---------- */
+.reveal:not(.is-still) .reveal__panel,
+.reveal:not(.is-still) .reveal__paper,
+.reveal:not(.is-still) .reveal__ornament {
+  transition: none;
+}
+
+/* ---------- cover motion (CinematicIntro) ---------- */
+.intro--motion .intro__hair,
+.intro--motion .intro__seal,
+.intro--motion .intro__kicker,
+.intro--motion .intro__names,
+.intro--motion .intro__date,
+.intro--motion .intro__open,
+.intro--motion .intro__hint {
+  animation: none;
+}
+
+/* ---------- cover film (CinematicIntro) ---------- */
+.intro__video {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 520ms ease;
+}
+
+.intro__video.is-ready {
+  opacity: 1;
+}
+
+.intro--video .intro__media img {
+  animation: none;
+}
+
+.intro__veil {
+  pointer-events: none;
+}
+
+.intro--video .intro__veil,
+.intro--video .intro__grain {
+  z-index: auto;
+  pointer-events: none;
+}
+
+.intro__top,
+.intro__center,
+.intro__foot {
+  z-index: 3;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .co--editorial .co__names {
+    font-size: clamp(2.1rem, 4.4vw, 3rem);
+  }
+}
+
+@media (max-width: 900px) {
+  .co {
+    --co-h: min(44svh, 420px);
+  }
+
+  .co--scrub {
+    height: 230svh;
+  }
+
+  .co__stage {
+    padding: 10px 20px 18px;
+  }
+
+  .co--portrait,
+  .co--arch,
+  .co--envelope {
+    --co-h: min(44svh, 420px);
+  }
+
+  .co--editorial .co__composition {
+    width: min(100%, 460px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      'mount'
+      'head'
+      'foot';
+    row-gap: 14px;
+    column-gap: 0;
+    justify-items: center;
+  }
+
+  .co--editorial .co__mount,
+  .co--editorial.co--no-video .co__mount {
+    justify-self: center;
+    width: auto;
+    height: min(42svh, 420px);
+    aspect-ratio: 9 / 16;
+  }
+
+  .co--editorial .co__head {
+    align-self: auto;
+    align-items: center;
+    justify-self: center;
+    text-align: center;
+  }
+
+  .co--editorial .co__names {
+    justify-content: center;
+    font-size: clamp(1.9rem, 7.4vw, 2.6rem);
+  }
+
+  .co--editorial .co__intro {
+    text-align: center;
+  }
+
+  .co--editorial .co__foot {
+    align-self: auto;
+    align-items: center;
+    justify-self: center;
+  }
+
+  .co--editorial .co__details {
+    justify-content: center;
+  }
+
+  .co--editorial .co__guide {
+    align-items: center;
+  }
+
+  .co--full .co__stage {
+    padding: 0;
+    min-height: 480px;
+  }
+
+  .co--full .co__head {
+    transform: translate(-50%, -56%);
+  }
+
+  .co--type-overlay-bottom .co__foot {
+    padding: 9px 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .co--portrait,
+  .co--arch,
+  .co--envelope {
+    --co-h: min(40svh, 360px);
+  }
+
+  .co--full .co__names {
+    font-size: clamp(1.9rem, 8.6vw, 2.5rem);
+  }
+
+  .co--full .co__intro {
+    font-size: 0.86rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__video {
+    transition: none;
+  }
+}

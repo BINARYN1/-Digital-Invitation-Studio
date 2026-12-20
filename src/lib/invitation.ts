@@ -158,17 +158,42 @@ export function defaultDesign(template: Template): InvitationDesign {
 }
 
 /**
- * Applies a template as a clean slate: the template's layout, palette, font,
- * photos, sections, film, cinematic scene and custom controls all come from
- * the new template. Content, guests, RSVPs and views stay untouched.
+ * Applies a new template while keeping the host's own work.
+ *
+ * The template owns layout, palette, font and ornament defaults. Everything
+ * the host added stays: invitation content, uploaded photos, the uploaded
+ * opening film, cinematic overrides, custom controls, explicit section order,
+ * guests, RSVPs and views. Music keeps a track the host chose; otherwise it
+ * follows the new template's recommendation.
  */
 export function applyTemplateToInvitation(invitation: Invitation, template: Template): Invitation {
+  const previous = invitation.design;
+  const next = defaultDesign(template);
+  const photos = { ...next.photos };
+  for (const key of ['cover', 'portrait', 'secondary'] as const) {
+    const uploaded = previous.photos?.[key]?.trim();
+    if (uploaded) photos[key] = previous.photos[key];
+  }
+  const previousRecommended = recommendedTrackFor(invitation.templateId);
+  const hostChoseTrack =
+    Boolean(invitation.music.trackId) && invitation.music.trackId !== previousRecommended;
+
   return {
     ...invitation,
     templateId: template.id,
-    design: defaultDesign(template),
+    design: {
+      ...next,
+      photos,
+      ...(previous.film ? { film: previous.film } : {}),
+      ...(previous.cinematic ? { cinematic: previous.cinematic } : {}),
+      ...(previous.custom ? { custom: previous.custom } : {}),
+      ...(previous.sections ? { sections: previous.sections } : {}),
+    },
     threeD: template.threeD,
-    music: { ...invitation.music, trackId: recommendedTrackFor(template.id) },
+    music: {
+      ...invitation.music,
+      trackId: hostChoseTrack ? invitation.music.trackId : recommendedTrackFor(template.id),
+    },
     updatedAt: new Date().toISOString(),
   };
 }

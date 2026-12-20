@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Invitation, OpeningKind } from '../../lib/types';
 import { FONTS } from '../../lib/templates/catalog';
+import { resolveOpeningExperience } from '../../lib/opening-experiences';
+import { gsap, motionPreset } from '../../lib/motion';
 import { formatLongDate, initials } from '../../lib/format';
 import { Icon } from '../Icon';
 import { useReducedMotion } from '../../hooks/useEnvironment';
@@ -20,15 +22,18 @@ interface CurtainRevealProps {
  * Silk, flowers and a garden path — a designed two-dimensional reveal for
  * templates whose art direction is not a book or an envelope.
  *
- * This is not pretending to be 3D: it is layered cloth, paper and light, drawn
- * with CSS transforms and one SVG ornament. It costs a fraction of a WebGL
- * scene and works on every device. The reveal never starts on its own; it waits
- * for the guest's tap, which is also the moment audio is allowed to begin.
+ * The physical scene (curtain / floral / garden) comes from the template
+ * recipe; the GSAP timeline comes from the template's opening experience, so
+ * two floral templates can still open with different pacing. Every tween lives
+ * in one context and is reverted if the guest skips or the route changes.
  */
 export function CurtainReveal({ invitation, kind, onOpen, onGesture, autoStart }: CurtainRevealProps) {
   const reduced = useReducedMotion();
   const [opening, setOpening] = useState(false);
-  const timer = useRef<number | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const onOpenRef = useRef(onOpen);
+  onOpenRef.current = onOpen;
+  const experience = resolveOpeningExperience(invitation);
   const { content, design } = invitation;
 
   const style: CSSProperties = {
@@ -45,15 +50,7 @@ export function CurtainReveal({ invitation, kind, onOpen, onGesture, autoStart }
     if (opening) return;
     onGesture?.();
     setOpening(true);
-    timer.current = window.setTimeout(onOpen, reduced ? 220 : 1500);
-  }, [onGesture, onOpen, opening, reduced]);
-
-  useEffect(
-    () => () => {
-      if (timer.current !== null) window.clearTimeout(timer.current);
-    },
-    [],
-  );
+  }, [onGesture, opening]);
 
   useEffect(() => {
     if (!autoStart || opening) return;
@@ -61,10 +58,79 @@ export function CurtainReveal({ invitation, kind, onOpen, onGesture, autoStart }
     return () => window.clearTimeout(kick);
   }, [autoStart, opening, start]);
 
+  // One GSAP timeline drives the reveal and calls `onOpen` when it finishes.
+  // The reduced-motion path hands over quickly without moving the layers.
+  useLayoutEffect(() => {
+    if (!opening) return;
+    const root = rootRef.current;
+    if (!root) return;
+
+    if (reduced) {
+      const timer = window.setTimeout(() => onOpenRef.current(), 220);
+      return () => window.clearTimeout(timer);
+    }
+
+    const tokens = motionPreset(experience.motion);
+    const ctx = gsap.context(() => {
+      const left = root.querySelector<HTMLElement>('.reveal__panel--left');
+      const right = root.querySelector<HTMLElement>('.reveal__panel--right');
+      const paper = root.querySelector<HTMLElement>('.reveal__paper');
+      const ornaments = root.querySelectorAll<HTMLElement>('.reveal__ornament');
+      const petals = root.querySelector<HTMLElement>('.reveal__petals');
+      const mobile = window.matchMedia('(max-width: 720px)').matches;
+      const out = mobile ? 96 : 104;
+
+      const tl = gsap.timeline({
+        defaults: { ease: tokens.ease },
+        onComplete: () => onOpenRef.current(),
+      });
+
+      // The paper lifts first, then the two layers part.
+      tl.to(paper, { y: -10, scale: 1.028, duration: 0.5, ease: 'power2.out' }, 0);
+      tl.to(ornaments, { scale: 1.05, autoAlpha: 0, duration: 0.55, stagger: 0.04 }, 0);
+
+      if (experience.motion === 'drift' || experience.motion === 'bloom') {
+        // Botanical / floral: a soft rotation while the layers part.
+        if (left) tl.to(left, { xPercent: -out, rotation: -1.4, duration: 1.05 }, 0.12);
+        if (right) tl.to(right, { xPercent: out, rotation: 1.4, duration: 1.05 }, 0.12);
+        if (petals) tl.to(petals, { y: -18, autoAlpha: 0, duration: 0.9 }, 0.1);
+      } else if (experience.motion === 'flap' || experience.motion === 'paper') {
+        // Paper / envelope feel: a short scale settle before the panels slide.
+        tl.to(paper, { rotation: -0.6, duration: 0.25, yoyo: true, repeat: 1 }, 0);
+        if (left) tl.to(left, { xPercent: -out, duration: 1.0 }, 0.2);
+        if (right) tl.to(right, { xPercent: out, duration: 1.0 }, 0.2);
+        if (petals) tl.to(petals, { y: -10, autoAlpha: 0, duration: 0.7 }, 0.15);
+      } else if (experience.motion === 'glass') {
+        // Transparent layers: a quick lift and a clean slide.
+        if (left) tl.to(left, { xPercent: -out, scaleY: 1.02, duration: 0.95, ease: 'power2.out' }, 0.08);
+        if (right) tl.to(right, { xPercent: out, scaleY: 1.02, duration: 0.95, ease: 'power2.out' }, 0.08);
+        tl.to(paper, { y: -6, autoAlpha: 1, duration: 0.4 }, 0);
+      } else if (experience.motion === 'line' || experience.motion === 'type') {
+        // Minimal / editorial: fast, precise removal of the cover.
+        if (left) tl.to(left, { xPercent: -out, duration: 0.85, ease: 'power3.inOut' }, 0.06);
+        if (right) tl.to(right, { xPercent: out, duration: 0.85, ease: 'power3.inOut' }, 0.06);
+      } else {
+        // Royal / cinematic / page: ceremonial sweep with a slower tail.
+        if (left) tl.to(left, { xPercent: -out, duration: 1.15, ease: 'power2.inOut' }, 0.1);
+        if (right) tl.to(right, { xPercent: out, duration: 1.15, ease: 'power2.inOut' }, 0.1);
+        if (petals) tl.to(petals, { y: -18, autoAlpha: 0, duration: 0.95 }, 0.1);
+      }
+
+      tl.to(paper, { autoAlpha: 0, duration: 0.5, ease: 'power2.out' }, '-=0.55');
+    }, root);
+
+    return () => ctx.revert();
+  }, [opening, reduced, experience.id, experience.motion]);
+
   return (
     <div
-      className={`reveal reveal--${kind}${opening ? ' is-open' : ''}${reduced ? ' is-still' : ''}`}
+      ref={rootRef}
+      className={`reveal reveal--${kind} reveal--exp-${experience.id}${
+        opening && reduced ? ' is-open' : ''
+      }${reduced ? ' is-still' : ''}`}
       style={style}
+      data-experience={experience.id}
+      data-opening={kind}
     >
       <div className="reveal__stage" aria-hidden={!opening}>
         <div className="reveal__paper">

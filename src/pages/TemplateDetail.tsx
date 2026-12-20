@@ -10,6 +10,7 @@ import { VintageTvInvitation } from '../components/experience/VintageTvInvitatio
 import { isVintageTvId, usesVintageTvExperience } from '../lib/templates/experiences';
 import { TemplateCard } from '../components/TemplateCard';
 import { previewInvitation } from '../lib/invitation';
+import { resolveInvitationVideo } from '../lib/designs';
 import { getCategory, LAYOUTS } from '../lib/templates/catalog';
 import { artDirection, styleLine } from '../lib/templates/descriptor';
 import { previewOpening } from '../lib/templates/preview';
@@ -54,6 +55,7 @@ export function TemplateDetailPage() {
 
   const preview = useMemo(() => (template ? previewInvitation(template) : null), [template]);
   const opening = useMemo(() => (template ? previewOpening(template) : null), [template]);
+  const film = useMemo(() => (preview ? resolveInvitationVideo(preview) : null), [preview]);
 
   useEffect(() => {
     setOpened(false);
@@ -336,7 +338,15 @@ export function TemplateDetailPage() {
               <dd>
                 {isTv ? tr('tdInteractiveTv') : opening?.label}
                 {!isTv && opening ? (
-                  <span className="td__fact-note">{opening.note}</span>
+                  <span className="td__fact-note">
+                    {opening.experienceLabel} — {opening.note}
+                  </span>
+                ) : null}
+                {!isTv && film?.hasVideo ? (
+                  <span className="td__fact-note">
+                    Video: {film.videoName}
+                    {film.source === 'custom' ? ' (custom film)' : ''}
+                  </span>
                 ) : null}
               </dd>
             </div>

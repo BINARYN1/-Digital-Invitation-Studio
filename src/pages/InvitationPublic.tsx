@@ -535,17 +535,20 @@ export function PublicInvitationPage() {
 
       {showIntro ? (
         <CinematicIntro
+          key={`${invitation.templateId}:${invitation.id}`}
           invitation={invitation}
           onMusic={startMusic}
           musicPlaying={musicPlaying}
           hasMusic={hasMusic}
           leaving={phase !== 'idle'}
+          reduced={reduced}
           onOpen={begin}
         />
       ) : null}
 
       {showOpener ? (
         <InvitationOpener
+          key={`${invitation.templateId}:${openingKind}`}
           invitation={invitation}
           autoStart={!controlled3d}
           progress={controlled3d ? sequence.progress : undefined}

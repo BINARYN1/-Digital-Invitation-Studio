@@ -2,14 +2,15 @@ import type { CinematicConfig, Invitation } from './types';
 import { mapLinks } from './experience';
 
 /**
- * The universal invitation film that ships with the studio: one 16:9 desktop
- * rendition and one 9:16 portrait rendition, cut from the same take so the
- * guest sees the same story on any device.
+ * The studio's garden-path pair. The desktop and mobile files are two
+ * different renditions (day on desktop, moonlit night on mobile), so each has
+ * its own poster generated from its real first frame. The legacy WebM in
+ * `public/media` is a different film and is not used as a fallback.
  */
 export const UNIVERSAL_FILM = {
   desktopSrc: '/media/intro-desktop.mp4',
   mobileSrc: '/media/intro-mobile.mp4',
-  poster: '/images/cinematic/scene-couple.jpg',
+  poster: '/posters/garden-path-desktop.jpg',
 } as const;
 
 export const DEFAULT_CINEMATIC: CinematicConfig = {
@@ -19,9 +20,10 @@ export const DEFAULT_CINEMATIC: CinematicConfig = {
 };
 
 /**
- * Merges the studio defaults with whatever the host configured. An invitation
- * that never touched the cinematic block still opens with the universal film,
- * and an explicit `enabled: false` returns to the plain editorial cover.
+ * Merges the studio defaults with whatever the host configured. This helper
+ * is kept for the legacy cinematic type; the invitation opening itself reads
+ * `resolveInvitationVideo`, where only explicitly mapped templates receive a
+ * film and `enabled: false` returns the image-based opening.
  */
 export function resolveCinematic(invitation: Invitation): CinematicConfig {
   const overrides = invitation.design.cinematic ?? {};

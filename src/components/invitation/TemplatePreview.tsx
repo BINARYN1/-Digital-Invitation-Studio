@@ -71,6 +71,10 @@ export const TemplatePreview = memo(function TemplatePreview({
   const recipe = useMemo(() => recipeForTemplateId(template.id, template.layout), [template.id, template.layout]);
   const opening = useMemo(() => openingMeta(invitation), [invitation]);
   const visual = useMemo(() => previewVisual(invitation), [invitation]);
+  // A template either has an explicit film mapping or it does not. The
+  // gallery uses the same resolver as the guest opening, so a non-film
+  // template never gets a random universal film.
+  const filmMode = visual.hasVideo && Boolean(recipe);
   const category = getCategory(template.category);
   const host = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
@@ -84,7 +88,7 @@ export const TemplatePreview = memo(function TemplatePreview({
   }, [template.id, visual.poster]);
 
   useEffect(() => {
-    if (family) return;
+    if (filmMode) return;
     const element = host.current;
     if (!element) return;
     const measure = () => setScale(element.clientWidth / PAGE_WIDTH);
@@ -109,14 +113,14 @@ export const TemplatePreview = memo(function TemplatePreview({
       resize.disconnect();
       observer.disconnect();
     };
-  }, [family]);
+  }, [filmMode]);
 
   useEffect(() => {
-    if (family || !visible || scale <= 0 || ready) return;
+    if (filmMode || !visible || scale <= 0 || ready) return;
     // One frame lets the browser paint the skeleton before the full canvas.
     const id = requestAnimationFrame(() => setReady(true));
     return () => cancelAnimationFrame(id);
-  }, [family, visible, scale, ready]);
+  }, [filmMode, visible, scale, ready]);
 
   const palette = template.palette;
   const style: CSSProperties = {
@@ -135,7 +139,7 @@ export const TemplatePreview = memo(function TemplatePreview({
     </span>
   );
 
-  if (family && recipe) {
+  if (filmMode && recipe) {
     const align = LEFT_ALIGNED.has(template.layout) ? 'left' : 'center';
     const posterSrc = posterStage === 'fallback' ? visual.fallbackPoster : visual.poster;
     const posterLoading = posterStage === 'loading' || posterStage === 'fallback';
@@ -146,7 +150,10 @@ export const TemplatePreview = memo(function TemplatePreview({
         aria-hidden="true"
         data-layout={template.layout}
         data-opening={opening.kind}
-        data-family={family}
+        data-family={family || undefined}
+        data-video={visual.videoId ?? undefined}
+        data-composition={visual.composition}
+        data-experience={opening.experienceId}
         data-template={template.id}
         data-component={recipe.component}
         data-variant={recipe.variant}
@@ -161,6 +168,7 @@ export const TemplatePreview = memo(function TemplatePreview({
             className="tprev__poster"
             src={posterSrc}
             alt=""
+            loading="lazy"
             decoding="async"
             draggable={false}
             onLoad={() => setPosterStage('ready')}
