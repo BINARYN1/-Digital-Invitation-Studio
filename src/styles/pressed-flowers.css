@@ -1,0 +1,1908 @@
+/* ==========================================================================
+   Pressed Flowers — Botanical Art wedding collection
+   --------------------------------------------------------------------------
+   Eight original compositions (820 × 1180): Wildflower Memories, Lavender
+   Paper, Pressed Rose, Botanical Archive, Meadow Romance, Herbarium, Vintage
+   Blossom and Natural Garden. Flowers are original SVG drawings with solid
+   fills, thin ink veins and a light cast shadow, so they read as dried
+   specimens pressed under paper. Paper is a solid colour with two SVG noise
+   layers for fibre and grain. There are no gradient fills anywhere.
+   ========================================================================== */
+
+.pf-shell {
+  width: 100%;
+  height: 100%;
+}
+
+.pf {
+  --pf-lines: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --pf-caps: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
+  --pf-sans: 'Jost', 'Inter', system-ui, sans-serif;
+  --pf-ink: var(--inv-ink);
+  --pf-accent: var(--inv-accent);
+  --pf-frame-ink: var(--inv-accent);
+  --pf-frame-soft: var(--inv-line);
+
+  /* botanical palette — overridden per composition */
+  --pf-leaf: #6f7f5f;
+  --pf-leaf-dark: #526248;
+  --pf-leaf-soft: #96a388;
+  --pf-leaf-line: #e9e4d2;
+  --pf-stem: #7d7a58;
+  --pf-seed: #9c8f66;
+  --pf-wood: #6b5440;
+  --pf-twine: #b39568;
+  --pf-petal: #e9d8cd;
+  --pf-petal-white: #fbf7ee;
+  --pf-petal-rose: #c88086;
+  --pf-petal-rose-soft: #ecc9c8;
+  --pf-petal-rose-deep: #a85361;
+  --pf-petal-blue: #7d8eb5;
+  --pf-petal-blue-soft: #aebbd4;
+  --pf-petal-deep: #b4524a;
+  --pf-petal-deep-soft: #d4867b;
+  --pf-petal-gold: #e2bc5c;
+  --pf-petal-blossom: #e7b7bd;
+  --pf-petal-blossom-soft: #f6dde0;
+  --pf-center: #b1863d;
+  --pf-center-dot: #6f5626;
+  --pf-center-ink: #3b3327;
+  --pf-center-gold: #c79a2e;
+  --pf-center-blossom: #a76570;
+  --pf-bud: #c58f88;
+  --pf-bud-pink: #d99aa6;
+  --pf-lav: #7b6697;
+  --pf-lav-soft: #a99bc0;
+  --pf-lav-deep: #5d4a79;
+  --pf-berry: #8f3f48;
+
+  --pf-grain-op: 0.13;
+  --pf-fiber-op: 0.12;
+  --pf-hi: rgba(255, 255, 255, 0.62);
+  --pf-lo: rgba(80, 64, 44, 0.14);
+
+  position: relative;
+  width: 820px;
+  height: 1180px;
+  overflow: hidden;
+  background: var(--inv-paper);
+  color: var(--inv-ink);
+  font-family: var(--pf-lines);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pf *,
+.pf *::before,
+.pf *::after {
+  box-sizing: border-box;
+}
+
+.pf p {
+  margin: 0;
+}
+
+/* Paper fibre layer: broad, soft mottling like handmade rag paper. */
+.pf::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--pf-fiber-op);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.022 .05' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  background-size: 340px 340px;
+}
+
+/* Fine grain layer over the whole sheet. */
+.pf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 61;
+  pointer-events: none;
+  opacity: var(--pf-grain-op);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.inv--pf .inv-pattern,
+.inv--pf .inv-ornament-layer,
+.inv--pf .inv-cameo {
+  display: none;
+}
+
+.inv--pf .inv-layout {
+  inset: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.pf-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Decorative frames
+   -------------------------------------------------------------------------- */
+
+.pf-frame {
+  position: absolute;
+  inset: 34px;
+  border: 1px solid var(--pf-frame-ink);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pf-frame::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--pf-frame-soft);
+  opacity: 0.85;
+}
+
+.pf-frame--fine {
+  inset: 38px;
+  border-color: var(--inv-line);
+}
+
+.pf-frame--fine::after {
+  inset: 9px;
+  border-color: var(--pf-frame-ink);
+  opacity: 0.5;
+}
+
+.pf-frame--lav {
+  inset: 32px;
+  border-color: var(--pf-frame-ink);
+  opacity: 0.7;
+}
+
+.pf-frame--lav::after {
+  inset: 8px;
+  border-color: var(--inv-line);
+}
+
+.pf-frame--double {
+  inset: 38px;
+  border-color: var(--inv-line);
+}
+
+.pf-frame--double::after {
+  inset: 9px;
+  border-color: var(--pf-frame-ink);
+  opacity: 0.55;
+}
+
+.pf-frame--archive {
+  inset: 30px;
+  border-color: var(--pf-frame-ink);
+}
+
+.pf-frame--archive::after {
+  inset: 6px;
+  border-color: var(--pf-frame-soft);
+}
+
+.pf-frame--herb {
+  inset: 34px;
+  border-color: var(--inv-line);
+}
+
+.pf-frame--herb::after {
+  inset: 8px;
+  border-color: var(--pf-frame-ink);
+  opacity: 0.6;
+}
+
+.pf-frame--vintage {
+  inset: 30px;
+  border-color: var(--pf-frame-ink);
+  opacity: 0.85;
+}
+
+.pf-frame--vintage::after {
+  inset: 8px;
+  border-color: var(--inv-line);
+}
+
+/* --------------------------------------------------------------------------
+   Shared typography
+   -------------------------------------------------------------------------- */
+
+.pf-eyebrow {
+  display: block;
+  font-family: var(--pf-caps);
+  font-size: 11px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  line-height: 1.45;
+}
+
+.pf-message {
+  font-family: var(--pf-lines);
+  font-size: 14.5px;
+  line-height: 1.78;
+  color: var(--pf-ink);
+  opacity: 0.94;
+}
+
+.pf-sub {
+  display: block;
+  font-family: var(--pf-sans);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  color: var(--inv-muted);
+  margin-top: 3px;
+}
+
+.pf-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.pf-meta dt {
+  font-family: var(--pf-caps);
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  margin-bottom: 5px;
+}
+
+.pf-meta dd {
+  margin: 0;
+  font-family: var(--pf-lines);
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--pf-ink);
+}
+
+.pf-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--pf-caps);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+}
+
+.pf-foot .inv-parents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--pf-lines);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--inv-ink);
+  opacity: 0.88;
+}
+
+.pf-foot .inv-parents__sep {
+  color: var(--inv-accent);
+}
+
+.pf-names {
+  display: flex;
+}
+
+.pf-flower-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.pf-flower-rule i {
+  display: block;
+  width: 76px;
+  height: 1px;
+  background: var(--inv-accent);
+  opacity: 0.55;
+}
+
+.pf-glyph {
+  display: block;
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+}
+
+.pf-glyph--tall {
+  width: 18px;
+  height: 36px;
+}
+
+/* --------------------------------------------------------------------------
+   Botanical artwork
+   -------------------------------------------------------------------------- */
+
+.pf-art {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1.6px 1.3px rgba(64, 48, 28, 0.2));
+}
+
+.pf-art__bloom {
+  filter: drop-shadow(0 1px 0.8px rgba(64, 48, 28, 0.14));
+}
+
+.pf-petal {
+  fill: var(--pf-petal);
+  opacity: 0.94;
+}
+
+.pf-petal--white {
+  fill: var(--pf-petal-white);
+  stroke: var(--pf-center);
+  stroke-width: 0.4;
+  stroke-opacity: 0.35;
+}
+
+.pf-petal--rose {
+  fill: var(--pf-petal-rose);
+}
+
+.pf-petal--rose-soft {
+  fill: var(--pf-petal-rose-soft);
+}
+
+.pf-petal--rose-deep {
+  fill: var(--pf-petal-rose-deep);
+}
+
+.pf-petal--blue {
+  fill: var(--pf-petal-blue);
+}
+
+.pf-petal--blue-soft {
+  fill: var(--pf-petal-blue-soft);
+}
+
+.pf-petal--deep {
+  fill: var(--pf-petal-deep);
+}
+
+.pf-petal--deep-soft {
+  fill: var(--pf-petal-deep-soft);
+}
+
+.pf-petal--gold {
+  fill: var(--pf-petal-gold);
+}
+
+.pf-petal--blossom {
+  fill: var(--pf-petal-blossom);
+}
+
+.pf-petal--blossom-soft {
+  fill: var(--pf-petal-blossom-soft);
+}
+
+.pf-center {
+  fill: var(--pf-center);
+}
+
+.pf-center-dot {
+  fill: var(--pf-center-dot);
+}
+
+.pf-center--ink {
+  fill: var(--pf-center-ink);
+}
+
+.pf-center--gold {
+  fill: var(--pf-center-gold);
+}
+
+.pf-center--blossom {
+  fill: var(--pf-center-blossom);
+}
+
+.pf-stem {
+  fill: none;
+  stroke: var(--pf-stem);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pf-stem--thin {
+  stroke-width: 1.3;
+}
+
+.pf-stem--thick {
+  stroke-width: 4;
+  stroke: var(--pf-leaf-dark);
+}
+
+.pf-stem--blade {
+  stroke: var(--pf-leaf);
+  stroke-width: 2.1;
+}
+
+.pf-stem--blade-soft {
+  stroke: var(--pf-leaf-soft);
+}
+
+.pf-leaf {
+  fill: var(--pf-leaf);
+}
+
+.pf-leaf--dark {
+  fill: var(--pf-leaf-dark);
+}
+
+.pf-leaf--soft {
+  fill: var(--pf-leaf-soft);
+}
+
+.pf-leaf--slim {
+  fill: var(--pf-leaf-soft);
+}
+
+.pf-leaf-line {
+  fill: none;
+  stroke: var(--pf-leaf-line);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.pf-leaf-line--thin {
+  stroke-width: 0.75;
+}
+
+.pf-seed {
+  fill: var(--pf-seed);
+  opacity: 0.9;
+}
+
+.pf-bud {
+  fill: var(--pf-bud);
+}
+
+.pf-bud--lav {
+  fill: var(--pf-lav);
+}
+
+.pf-bud--lav-soft {
+  fill: var(--pf-lav-soft);
+}
+
+.pf-bud--lav-deep {
+  fill: var(--pf-lav-deep);
+}
+
+.pf-bud--pink {
+  fill: var(--pf-bud-pink);
+}
+
+.pf-berry {
+  fill: var(--pf-berry);
+}
+
+.pf-thorn {
+  fill: var(--pf-leaf-dark);
+}
+
+.pf-rose__swirl {
+  fill: none;
+  stroke: var(--pf-petal-rose-deep);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+
+.pf-rose__swirl--small {
+  stroke-width: 1.5;
+}
+
+.pf-rose__heart {
+  fill: var(--pf-petal-rose-deep);
+  opacity: 0.6;
+}
+
+.pf-branch__wood {
+  fill: var(--pf-wood);
+}
+
+.pf-branch__wood--thin {
+  opacity: 0.85;
+}
+
+.pf-twine rect,
+.pf-twine path,
+.pf-twine circle {
+  fill: var(--pf-twine);
+}
+
+.pf-twine__tail {
+  fill: none !important;
+  stroke: var(--pf-twine);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.pf-wreath__ring {
+  fill: none;
+  stroke: var(--pf-stem);
+  stroke-width: 2;
+}
+
+.pf-wreath__ring--inner {
+  opacity: 0.55;
+  stroke-width: 1.2;
+}
+
+.pf-tape {
+  position: absolute;
+  width: 64px;
+  height: 20px;
+  background: rgba(226, 208, 168, 0.72);
+  border-left: 1px dashed rgba(255, 255, 255, 0.55);
+  border-right: 1px dashed rgba(255, 255, 255, 0.55);
+  box-shadow: 0 1px 2px rgba(60, 50, 30, 0.12);
+  z-index: 5;
+}
+
+/* ==========================================================================
+   1 — Wildflower Memories
+   ========================================================================== */
+
+.pf--wildflower {
+  --pf-leaf: #6d7f5c;
+  --pf-leaf-dark: #4f6146;
+  --pf-leaf-soft: #95a384;
+  --pf-stem: #7c7c58;
+  --pf-petal-blue: #7486ad;
+  --pf-petal-blue-soft: #a8b6d1;
+  --pf-petal-deep: #b25148;
+  --pf-petal-deep-soft: #d48a7f;
+  --pf-grain-op: 0.14;
+  --pf-fiber-op: 0.13;
+}
+
+.pf-wf-cluster {
+  position: absolute;
+  top: -26px;
+  left: -44px;
+  width: 352px;
+  height: 452px;
+  transform: rotate(-4deg);
+  z-index: 3;
+}
+
+.pf-wf-sprig {
+  position: absolute;
+  right: -24px;
+  bottom: -24px;
+  width: 188px;
+  height: 420px;
+  transform: rotate(22deg);
+  z-index: 3;
+  opacity: 0.96;
+}
+
+.pf-wf-sprig--low {
+  right: auto;
+  left: -28px;
+  bottom: -34px;
+  width: 144px;
+  height: 304px;
+  transform: rotate(-10deg) scaleX(-1);
+  opacity: 0.92;
+}
+
+.pf-wf-copy {
+  position: absolute;
+  top: 176px;
+  left: 300px;
+  right: 52px;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-wf-names {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin-top: 20px;
+}
+
+.pf-wf-name {
+  font-size: 58px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--inv-ink);
+}
+
+.pf-wf-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 54px;
+}
+
+.pf-wf-amp {
+  font-size: 28px;
+  font-style: italic;
+  line-height: 1;
+  padding: 4px 0;
+  color: var(--inv-accent);
+}
+
+.pf-wf-copy .pf-flower-rule {
+  margin: 22px 0 18px;
+}
+
+.pf-wf-message {
+  max-width: 410px;
+  margin: 0 auto;
+  font-size: 14px;
+}
+
+.pf-wf-meta {
+  margin-top: 34px;
+  text-align: left;
+}
+
+.pf-wf-foot {
+  position: absolute;
+  left: 300px;
+  right: 52px;
+  bottom: 62px;
+  z-index: 4;
+}
+
+/* ==========================================================================
+   2 — Lavender Paper
+   ========================================================================== */
+
+.pf--lavender {
+  --pf-lav: #7a6398;
+  --pf-lav-soft: #b0a1c8;
+  --pf-lav-deep: #5c4879;
+  --pf-leaf: #7d8a79;
+  --pf-leaf-dark: #5f6c5e;
+  --pf-leaf-soft: #a2ad9c;
+  --pf-twine: #a58a63;
+  --pf-grain-op: 0.12;
+  --pf-fiber-op: 0.15;
+}
+
+.pf-lv-rule {
+  position: absolute;
+  top: 100px;
+  bottom: 100px;
+  left: 290px;
+  width: 1px;
+  background: var(--inv-line);
+  z-index: 3;
+}
+
+.pf-lv-bundle {
+  position: absolute;
+  top: 108px;
+  left: 74px;
+  width: 190px;
+  height: 466px;
+  transform: rotate(-4deg);
+  z-index: 3;
+}
+
+.pf-lv-bundle--small {
+  top: auto;
+  bottom: 94px;
+  left: 98px;
+  width: 104px;
+  height: 256px;
+  transform: rotate(14deg) scaleX(-1);
+  opacity: 0.95;
+}
+
+.pf-lv-latin {
+  position: absolute;
+  left: 38px;
+  top: 636px;
+  font-family: var(--pf-caps);
+  font-size: 9.5px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  z-index: 4;
+}
+
+.pf-lv-copy {
+  position: absolute;
+  top: 186px;
+  left: 336px;
+  right: 64px;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-lv-names {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin-top: 22px;
+}
+
+.pf-lv-name {
+  font-size: 62px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.pf-lv-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 58px;
+}
+
+.pf-lv-amp {
+  font-size: 30px;
+  font-style: italic;
+  line-height: 1;
+  padding: 5px 0;
+  color: var(--inv-accent);
+}
+
+.pf-lv-copy .pf-flower-rule {
+  margin: 24px 0 20px;
+}
+
+.pf-lv-message {
+  max-width: 390px;
+  margin: 0 auto;
+  font-size: 14px;
+}
+
+.pf-lv-meta {
+  margin-top: 44px;
+  text-align: left;
+}
+
+.pf-lv-foot {
+  position: absolute;
+  left: 336px;
+  right: 64px;
+  bottom: 66px;
+  z-index: 4;
+}
+
+/* ==========================================================================
+   3 — Pressed Rose
+   ========================================================================== */
+
+.pf--rose {
+  --pf-leaf: #6c7b60;
+  --pf-leaf-dark: #50604a;
+  --pf-leaf-soft: #96a389;
+  --pf-petal-rose: #c2737c;
+  --pf-petal-rose-soft: #e7bcbb;
+  --pf-petal-rose-deep: #a04a58;
+  --pf-grain-op: 0.14;
+  --pf-fiber-op: 0.13;
+}
+
+.pf-rs-eyebrow {
+  position: absolute;
+  top: 78px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-rs-names {
+  position: absolute;
+  top: 112px;
+  left: 70px;
+  right: 70px;
+  justify-content: center;
+  align-items: baseline;
+  gap: 13px;
+  z-index: 4;
+}
+
+.pf-rs-name {
+  font-size: 62px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  color: var(--inv-ink);
+}
+
+.pf-rs-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 58px;
+}
+
+.pf-rs-amp {
+  font-size: 32px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.pf-rs-rule {
+  position: absolute;
+  top: 204px;
+  left: 50%;
+  width: 240px;
+  margin-left: -120px;
+  z-index: 4;
+}
+
+.pf-rs-message {
+  position: absolute;
+  top: 244px;
+  left: 120px;
+  right: 120px;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-rs-rose {
+  position: absolute;
+  top: 322px;
+  left: 54px;
+  width: 292px;
+  height: 454px;
+  transform: rotate(-4deg);
+  z-index: 3;
+}
+
+.pf-rs-photo {
+  position: absolute;
+  top: 350px;
+  left: 420px;
+  width: 318px;
+  height: 396px;
+  margin: 0;
+  z-index: 3;
+}
+
+.pf-rs-photo-mat {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 9px;
+  background: var(--inv-surface);
+  border: 1px solid var(--inv-line);
+  border-radius: 156px 156px 6px 6px;
+  box-shadow: 0 10px 24px rgba(80, 60, 45, 0.1);
+  overflow: hidden;
+}
+
+.pf-rs-photo-mat .pf-photo {
+  border-radius: 147px 147px 3px 3px;
+}
+
+.pf-rs-caption {
+  position: absolute;
+  top: 796px;
+  left: 54px;
+  width: 292px;
+  text-align: center;
+  font-family: var(--pf-caps);
+  font-size: 9.5px;
+  font-style: italic;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  z-index: 4;
+}
+
+.pf-rs-meta {
+  position: absolute;
+  top: 846px;
+  left: 88px;
+  right: 88px;
+  text-align: center;
+  padding: 18px 0;
+  border-top: 1px solid var(--inv-line);
+  border-bottom: 1px solid var(--inv-line);
+  z-index: 4;
+}
+
+.pf-rs-foot {
+  position: absolute;
+  left: 88px;
+  right: 88px;
+  bottom: 54px;
+  z-index: 4;
+}
+
+/* ==========================================================================
+   4 — Botanical Archive
+   ========================================================================== */
+
+.pf--archive {
+  --pf-leaf: #8a8c6a;
+  --pf-leaf-dark: #6d7358;
+  --pf-leaf-soft: #a9aa8c;
+  --pf-stem: #8f8560;
+  --pf-petal-blue: #7f8cad;
+  --pf-petal-blue-soft: #b0b9cc;
+  --pf-petal-deep: #a65a4b;
+  --pf-petal-deep-soft: #c99186;
+  --pf-petal-gold: #d9bb6b;
+  --pf-grain-op: 0.18;
+  --pf-fiber-op: 0.2;
+}
+
+.pf-ar-mark {
+  position: absolute;
+  font-family: var(--pf-sans);
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--inv-muted);
+  z-index: 4;
+}
+
+.pf-ar-mark--tl {
+  top: 22px;
+  left: 24px;
+}
+
+.pf-ar-mark--tr {
+  top: 22px;
+  right: 24px;
+}
+
+.pf-ar-mark--bl {
+  bottom: 22px;
+  left: 24px;
+}
+
+.pf-ar-mark--br {
+  bottom: 22px;
+  right: 24px;
+}
+
+.pf-ar-head {
+  position: absolute;
+  top: 56px;
+  left: 84px;
+  right: 84px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--pf-caps);
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  z-index: 4;
+}
+
+.pf-ar-eyebrow {
+  position: absolute;
+  top: 120px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-ar-names {
+  position: absolute;
+  top: 154px;
+  left: 80px;
+  right: 80px;
+  justify-content: center;
+  align-items: baseline;
+  gap: 13px;
+  z-index: 4;
+}
+
+.pf-ar-name {
+  font-size: 60px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.pf-ar-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 56px;
+}
+
+.pf-ar-amp {
+  font-size: 30px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.pf-ar-taxon {
+  position: absolute;
+  top: 238px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--pf-caps);
+  font-size: 10.5px;
+  font-style: italic;
+  letter-spacing: 0.22em;
+  color: var(--inv-muted);
+  z-index: 4;
+}
+
+.pf-ar-photo {
+  position: absolute;
+  top: 294px;
+  left: 92px;
+  width: 252px;
+  height: 304px;
+  margin: 0;
+  padding: 8px 8px 26px;
+  background: var(--inv-surface);
+  border: 1px solid var(--inv-line);
+  box-shadow: 0 8px 18px rgba(64, 52, 34, 0.14);
+  transform: rotate(-2.2deg);
+  z-index: 3;
+}
+
+.pf-ar-photo .pf-photo {
+  width: 100%;
+  height: 242px;
+  filter: sepia(0.18) saturate(0.86);
+}
+
+.pf-ar-photo figcaption {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 7px;
+  text-align: center;
+  font-family: var(--pf-caps);
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+}
+
+.pf-tape--tl {
+  top: -11px;
+  left: -22px;
+  transform: rotate(-32deg);
+}
+
+.pf-tape--tr {
+  top: -11px;
+  right: -22px;
+  transform: rotate(28deg);
+}
+
+.pf-ar-fern {
+  position: absolute;
+  top: 286px;
+  right: 48px;
+  width: 218px;
+  height: 510px;
+  transform: rotate(9deg);
+  z-index: 3;
+}
+
+.pf-ar-fern-label {
+  position: absolute;
+  top: 780px;
+  right: 58px;
+  width: 176px;
+  text-align: center;
+  font-family: var(--pf-caps);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  z-index: 4;
+}
+
+.pf-ar-sprig {
+  position: absolute;
+  top: 598px;
+  left: 40px;
+  width: 112px;
+  height: 238px;
+  transform: rotate(-16deg);
+  z-index: 2;
+}
+
+.pf-ar-notes {
+  position: absolute;
+  top: 636px;
+  left: 148px;
+  width: 310px;
+  z-index: 4;
+}
+
+.pf-ar-small {
+  display: block;
+  font-family: var(--pf-caps);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  margin-bottom: 6px;
+}
+
+.pf-ar-message {
+  font-size: 13.5px;
+  line-height: 1.72;
+}
+
+.pf-ar-label {
+  position: absolute;
+  top: 858px;
+  left: 90px;
+  right: 90px;
+  padding: 17px 22px 19px;
+  border: 1px solid var(--inv-line);
+  background: var(--inv-surface);
+  z-index: 4;
+}
+
+.pf-ar-label .pf-ar-small {
+  text-align: center;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--inv-line);
+}
+
+.pf-ar-meta {
+  gap: 20px;
+}
+
+.pf-ar-foot {
+  position: absolute;
+  left: 90px;
+  right: 90px;
+  bottom: 52px;
+  z-index: 4;
+}
+
+/* ==========================================================================
+   5 — Meadow Romance
+   ========================================================================== */
+
+.pf--meadow {
+  --pf-leaf: #657a4c;
+  --pf-leaf-dark: #4a5e3a;
+  --pf-leaf-soft: #93a37f;
+  --pf-stem: #74824f;
+  --pf-petal-blue: #7184a7;
+  --pf-petal-blue-soft: #a9b5ca;
+  --pf-petal-deep: #b2574c;
+  --pf-petal-deep-soft: #d58e83;
+  --pf-petal-gold: #e0b84f;
+  --pf-grain-op: 0.12;
+  --pf-fiber-op: 0.12;
+}
+
+.pf-md-arch {
+  position: absolute;
+  top: 34px;
+  left: 34px;
+  right: 34px;
+  bottom: 34px;
+  border: 1px solid var(--inv-line);
+  border-radius: 390px 390px 20px 20px / 176px 176px 20px 20px;
+  z-index: 2;
+}
+
+.pf-md-arch::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--pf-frame-ink);
+  border-radius: 382px 382px 14px 14px / 168px 168px 14px 14px;
+  opacity: 0.42;
+}
+
+.pf-md-eyebrow {
+  position: absolute;
+  top: 76px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-md-names {
+  position: absolute;
+  top: 110px;
+  left: 90px;
+  right: 90px;
+  justify-content: center;
+  align-items: baseline;
+  gap: 13px;
+  z-index: 4;
+}
+
+.pf-md-name {
+  font-size: 62px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.pf-md-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 58px;
+}
+
+.pf-md-amp {
+  font-size: 30px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.pf-md-rule {
+  position: absolute;
+  top: 198px;
+  left: 50%;
+  width: 112px;
+  height: 1px;
+  margin-left: -56px;
+  background: var(--inv-accent);
+  opacity: 0.6;
+  z-index: 4;
+}
+
+.pf-md-photo {
+  position: absolute;
+  top: 228px;
+  left: 250px;
+  width: 320px;
+  height: 400px;
+  margin: 0;
+  padding: 10px;
+  background: var(--inv-surface);
+  border: 1px solid var(--inv-line);
+  border-radius: 50% / 42%;
+  box-shadow: 0 10px 26px rgba(70, 72, 44, 0.12);
+  z-index: 4;
+}
+
+.pf-md-photo .pf-photo-mat {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50% / 42%;
+  overflow: hidden;
+}
+
+.pf-md-photo .pf-photo {
+  border-radius: 50% / 42%;
+}
+
+.pf-md-sprig {
+  position: absolute;
+  width: 148px;
+  height: 312px;
+  z-index: 3;
+  opacity: 0.95;
+}
+
+.pf-md-sprig--left {
+  top: 304px;
+  left: 114px;
+  transform: rotate(-18deg);
+}
+
+.pf-md-sprig--right {
+  top: 336px;
+  right: 110px;
+  transform: scaleX(-1) rotate(-16deg);
+}
+
+.pf-md-bloom {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--pf-petal-gold);
+  box-shadow: 0 0 0 4px rgba(224, 184, 79, 0.24);
+  z-index: 5;
+}
+
+.pf-md-bloom--left {
+  top: 614px;
+  left: 268px;
+}
+
+.pf-md-bloom--right {
+  top: 302px;
+  right: 244px;
+}
+
+.pf-md-message {
+  position: absolute;
+  top: 674px;
+  left: 150px;
+  right: 150px;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-md-meta {
+  position: absolute;
+  top: 800px;
+  left: 104px;
+  right: 104px;
+  text-align: center;
+  gap: 18px;
+  z-index: 4;
+}
+
+.pf-md-meta > div {
+  padding-top: 12px;
+  border-top: 1px solid var(--inv-line);
+}
+
+.pf-md-border {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 820px;
+  height: 188px;
+  z-index: 2;
+}
+
+.pf-md-foot {
+  position: absolute;
+  left: 118px;
+  right: 118px;
+  bottom: 140px;
+  z-index: 5;
+}
+
+/* ==========================================================================
+   6 — Herbarium
+   ========================================================================== */
+
+.pf--herbarium {
+  --pf-leaf: #657a66;
+  --pf-leaf-dark: #4c6253;
+  --pf-leaf-soft: #8fa290;
+  --pf-stem: #6f7d68;
+  --pf-lav: #7b6a9a;
+  --pf-lav-soft: #a69bc0;
+  --pf-lav-deep: #5b4c78;
+  --pf-bud: #8c7da8;
+  --pf-grain-op: 0.14;
+  --pf-fiber-op: 0.16;
+}
+
+.pf-hb-head {
+  position: absolute;
+  top: 56px;
+  left: 92px;
+  right: 92px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--pf-caps);
+  font-size: 9.5px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  z-index: 4;
+}
+
+.pf-hb-eyebrow {
+  position: absolute;
+  top: 114px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-hb-names {
+  position: absolute;
+  top: 148px;
+  left: 100px;
+  right: 100px;
+  justify-content: center;
+  align-items: baseline;
+  gap: 13px;
+  z-index: 4;
+}
+
+.pf-hb-name {
+  font-size: 60px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.pf-hb-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 56px;
+}
+
+.pf-hb-amp {
+  font-size: 30px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.pf-hb-div {
+  position: absolute;
+  top: 240px;
+  left: 50%;
+  width: 64px;
+  height: 1px;
+  margin-left: -32px;
+  background: var(--inv-accent);
+  z-index: 4;
+}
+
+.pf-hb-fern {
+  position: absolute;
+  width: 220px;
+  height: 500px;
+  z-index: 3;
+}
+
+.pf-hb-fern--left {
+  top: 294px;
+  left: 56px;
+  transform: rotate(4deg);
+}
+
+.pf-hb-fern--right {
+  top: 328px;
+  right: 58px;
+  transform: scaleX(-1) rotate(-6deg) scale(0.86);
+  opacity: 0.95;
+}
+
+.pf-hb-column {
+  position: absolute;
+  top: 336px;
+  left: 286px;
+  right: 286px;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-hb-label {
+  display: block;
+  font-family: var(--pf-caps);
+  font-size: 9.5px;
+  font-style: italic;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  margin-bottom: 14px;
+}
+
+.pf-hb-message {
+  font-size: 14px;
+  line-height: 1.82;
+}
+
+.pf-hb-leafmark {
+  display: block;
+  width: 58px;
+  height: 44px;
+  margin: 22px auto 0;
+}
+
+.pf-hb-box {
+  position: absolute;
+  top: 858px;
+  left: 104px;
+  right: 104px;
+  padding: 18px 26px 22px;
+  border: 1px solid var(--inv-line);
+  background: var(--inv-surface);
+  z-index: 4;
+}
+
+.pf-hb-box-tag {
+  display: block;
+  text-align: center;
+  font-family: var(--pf-caps);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--inv-line);
+}
+
+.pf-hb-meta {
+  text-align: center;
+  gap: 18px;
+}
+
+.pf-hb-foot {
+  position: absolute;
+  left: 104px;
+  right: 104px;
+  bottom: 52px;
+  z-index: 4;
+}
+
+/* ==========================================================================
+   7 — Vintage Blossom
+   ========================================================================== */
+
+.pf--vintage {
+  --pf-leaf: #7d8660;
+  --pf-leaf-dark: #606a4a;
+  --pf-leaf-soft: #a3a98a;
+  --pf-stem: #7c7450;
+  --pf-petal-blossom: #dfa9ad;
+  --pf-petal-blossom-soft: #f2d6d6;
+  --pf-petal-deep: #b05f52;
+  --pf-petal-gold: #d9b35c;
+  --pf-wood: #6a5440;
+  --pf-center-blossom: #9d5f68;
+  --pf-grain-op: 0.18;
+  --pf-fiber-op: 0.2;
+}
+
+.pf-vb-branch {
+  position: absolute;
+  z-index: 3;
+}
+
+.pf-vb-branch--top {
+  top: -14px;
+  left: -46px;
+  width: 268px;
+  height: 217px;
+  transform: rotate(-6deg);
+}
+
+.pf-vb-branch--bottom {
+  bottom: -58px;
+  right: -88px;
+  width: 236px;
+  height: 191px;
+  transform: rotate(180deg);
+}
+
+.pf-vb-eyebrow {
+  position: absolute;
+  top: 76px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-vb-names {
+  position: absolute;
+  top: 110px;
+  left: 140px;
+  right: 140px;
+  justify-content: center;
+  align-items: baseline;
+  gap: 12px;
+  z-index: 4;
+}
+
+.pf-vb-name {
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.pf-vb-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 52px;
+}
+
+.pf-vb-amp {
+  font-size: 28px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.pf-vb-date {
+  position: absolute;
+  top: 200px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--pf-caps);
+  font-size: 11.5px;
+  letter-spacing: 0.34em;
+  color: var(--inv-accent);
+  z-index: 4;
+}
+
+.pf-vb-photo {
+  position: absolute;
+  top: 242px;
+  left: 274px;
+  width: 272px;
+  height: 350px;
+  margin: 0;
+  padding: 8px;
+  background: var(--inv-surface);
+  border: 1px solid var(--inv-line);
+  border-radius: 136px 136px 4px 4px;
+  box-shadow: 0 10px 22px rgba(80, 58, 38, 0.16);
+  z-index: 3;
+}
+
+.pf-vb-photo-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--inv-line);
+  border-radius: 127px 127px 2px 2px;
+  overflow: hidden;
+}
+
+.pf-vb-photo-frame .pf-photo {
+  border-radius: 126px 126px 2px 2px;
+}
+
+.pf-vb-message {
+  position: absolute;
+  top: 622px;
+  left: 144px;
+  right: 144px;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-vb-meta {
+  position: absolute;
+  top: 768px;
+  left: 100px;
+  right: 100px;
+  text-align: center;
+  gap: 18px;
+  z-index: 4;
+}
+
+.pf-vb-meta > div {
+  padding-top: 12px;
+  border-top: 1px solid var(--inv-line);
+}
+
+.pf-vb-foot {
+  position: absolute;
+  left: 150px;
+  right: 150px;
+  bottom: 96px;
+  z-index: 4;
+}
+
+/* ==========================================================================
+   8 — Natural Garden
+   ========================================================================== */
+
+.pf--garden {
+  --pf-leaf: #5f7653;
+  --pf-leaf-dark: #475d41;
+  --pf-leaf-soft: #90a37f;
+  --pf-stem: #6c7c52;
+  --pf-petal-blue: #7486aa;
+  --pf-petal-blue-soft: #abb7ce;
+  --pf-petal-deep: #b25a4f;
+  --pf-petal-deep-soft: #d49084;
+  --pf-petal-gold: #dfb852;
+  --pf-berry: #8e3c46;
+  --pf-grain-op: 0.13;
+  --pf-fiber-op: 0.14;
+}
+
+.pf-gd-deckle {
+  position: absolute;
+  inset: 0;
+  background: var(--inv-surface);
+  z-index: 1;
+}
+
+.pf-gd-frame {
+  position: absolute;
+  inset: 18px;
+  background: var(--inv-paper);
+  border: 1px solid var(--inv-line);
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  z-index: 2;
+}
+
+.pf-gd-frame::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--pf-frame-ink);
+  border-radius: 4px;
+  opacity: 0.4;
+}
+
+.pf-gd-wreath {
+  position: absolute;
+  top: 58px;
+  left: 150px;
+  width: 520px;
+  height: 520px;
+  z-index: 3;
+}
+
+.pf-gd-photo {
+  position: absolute;
+  top: 208px;
+  left: 300px;
+  width: 220px;
+  height: 220px;
+  margin: 0;
+  padding: 9px;
+  background: var(--inv-surface);
+  border: 1px solid var(--inv-line);
+  border-radius: 50%;
+  box-shadow: 0 8px 18px rgba(70, 60, 40, 0.14);
+  overflow: hidden;
+  z-index: 4;
+}
+
+.pf-gd-photo .pf-photo {
+  border-radius: 50%;
+}
+
+.pf-gd-eyebrow {
+  position: absolute;
+  top: 602px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-gd-names {
+  position: absolute;
+  top: 632px;
+  left: 90px;
+  right: 90px;
+  justify-content: center;
+  align-items: baseline;
+  gap: 13px;
+  z-index: 4;
+}
+
+.pf-gd-name {
+  font-size: 62px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--inv-ink);
+}
+
+.pf-gd-name--second {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 58px;
+}
+
+.pf-gd-amp {
+  font-size: 30px;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+
+.pf-gd-rule {
+  position: absolute;
+  top: 722px;
+  left: 50%;
+  width: 240px;
+  margin-left: -120px;
+  z-index: 4;
+}
+
+.pf-gd-message {
+  position: absolute;
+  top: 764px;
+  left: 152px;
+  right: 152px;
+  text-align: center;
+  z-index: 4;
+}
+
+.pf-gd-meta {
+  position: absolute;
+  top: 892px;
+  left: 110px;
+  right: 110px;
+  text-align: center;
+  gap: 18px;
+  z-index: 4;
+}
+
+.pf-gd-meta > div {
+  padding-top: 12px;
+  border-top: 1px solid var(--inv-line);
+}
+
+.pf-gd-foot {
+  position: absolute;
+  left: 110px;
+  right: 110px;
+  bottom: 52px;
+  z-index: 4;
+}
+
+/* ==========================================================================
+   Public page (.xp) theming for the Pressed Flowers collection
+   --------------------------------------------------------------------------
+   The published invitation reads from the palette; these overrides give the
+   collection its fine serif, letter-spaced caps and solid paper cover. No
+   gradient overrides are added.
+   ========================================================================== */
+
+.xp[class*='xp--pf-'] {
+  --xp-font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --xp-font-body: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --xp-font-caps: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
+}
+
+.xp[class*='xp--pf-'] .xp-title,
+.xp[class*='xp--pf-'] .xp-letter__names {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.xp[class*='xp--pf-'] .xp-eyebrow,
+.xp[class*='xp--pf-'] .xp-caps {
+  font-family: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+
+.xp[class*='xp--pf-'] .co__frame {
+  background: var(--xp-paper);
+}
+
+.xp[class*='xp--pf-'] .co__names {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+}
+
+@media (max-width: 760px) {
+  .pf {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-art {
+    filter: none;
+  }
+}

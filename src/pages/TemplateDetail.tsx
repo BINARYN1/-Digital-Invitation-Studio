@@ -18,6 +18,7 @@ import { handPaintedCompositionName } from '../components/invitation/handPainted
 import { unusualShapeCompositionName } from '../components/invitation/unusualShapes';
 import { heritageCompositionName } from '../components/invitation/heritage';
 import { royalCompositionName } from '../components/invitation/royal';
+import { pressedFlowerCompositionName } from '../components/invitation/pressedFlowers';
 import { styleOf } from '../lib/templates/styles';
 import { recordRecentTemplate } from '../lib/templates/recent';
 import { videoFamilyOf } from '../components/TemplateCard';
@@ -322,6 +323,7 @@ export function TemplateDetailPage() {
                   unusualShapeCompositionName(preview) ??
                   heritageCompositionName(preview) ??
                   royalCompositionName(preview) ??
+                  pressedFlowerCompositionName(preview) ??
                   LAYOUTS.find((layout) => layout.id === template.layout)?.name}
               </dd>
             </div>

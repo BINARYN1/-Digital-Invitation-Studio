@@ -65,7 +65,8 @@ export type DesignStyleId =
   | 'royal-palace'
   | 'storytelling'
   | 'typography-first'
-  | 'four-seasons';
+  | 'four-seasons'
+  | 'pressed-flowers';
 
 export interface Palette {
   id: string;

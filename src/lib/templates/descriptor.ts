@@ -67,6 +67,14 @@ const ART_DIRECTIONS: Record<string, string> = {
   royalBlueCeremony: 'Royal blue ceremony',
   imperialPlum: 'Imperial floral',
   palaceStone: 'Palace architecture',
+  pressWildflower: 'Wildflower memories',
+  pressLavender: 'Lavender paper',
+  pressRose: 'Pressed rose',
+  pressArchive: 'Botanical archive',
+  pressMeadow: 'Meadow romance',
+  pressHerbarium: 'Herbarium sheet',
+  pressVintage: 'Vintage blossom',
+  pressGarden: 'Natural garden',
 };
 
 export function artDirection(template: Template): string {

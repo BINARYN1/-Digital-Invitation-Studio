@@ -104,6 +104,11 @@ export const DESIGN_STYLES: DesignStyleMeta[] = [
     label: 'Four Seasons',
     description: "To'rt fasl ilhomi: bahor, yoz, kuz va qish uchun mavsumiy kompozitsiyalar.",
   },
+  {
+    id: 'pressed-flowers',
+    label: 'Pressed Flowers',
+    description: "Bosilgan gullar va botanika san'ati: quritilgan o'simliklar, tabiiy qog'oz va nozik serif tipografiya.",
+  },
 ];
 
 const STYLE_BY_ID = new Map(DESIGN_STYLES.map((style) => [style.id, style]));
@@ -174,6 +179,14 @@ const STYLE_BY_PALETTE: Record<string, DesignStyleId> = {
   royalBlueCeremony: 'royal-palace',
   imperialPlum: 'royal-palace',
   palaceStone: 'royal-palace',
+  pressWildflower: 'pressed-flowers',
+  pressLavender: 'pressed-flowers',
+  pressRose: 'pressed-flowers',
+  pressArchive: 'pressed-flowers',
+  pressMeadow: 'pressed-flowers',
+  pressHerbarium: 'pressed-flowers',
+  pressVintage: 'pressed-flowers',
+  pressGarden: 'pressed-flowers',
 };
 
 /** Layout → movement, used when a seed names no style of its own. */

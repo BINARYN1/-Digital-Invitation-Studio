@@ -752,6 +752,94 @@ export const PALETTES: Record<string, Palette> = {
     surface: '#F8F5EE',
     dark: false,
   },
+  pressWildflower: {
+    id: 'pressWildflower',
+    name: 'Yovvoyi gullar',
+    paper: '#F7F1E2',
+    ink: '#2E3125',
+    muted: '#756F5C',
+    line: '#E1D5BF',
+    accent: '#A65E45',
+    surface: '#FCF8EE',
+    dark: false,
+  },
+  pressLavender: {
+    id: 'pressLavender',
+    name: 'Lavanda qog‘ozi',
+    paper: '#F2EEF4',
+    ink: '#322C3A',
+    muted: '#796F86',
+    line: '#DED5E4',
+    accent: '#7C6196',
+    surface: '#FBF9FC',
+    dark: false,
+  },
+  pressRose: {
+    id: 'pressRose',
+    name: 'Bosilgan atirgul',
+    paper: '#F8EEEA',
+    ink: '#3A292B',
+    muted: '#876B6C',
+    line: '#E9D2CA',
+    accent: '#A64F59',
+    surface: '#FDF7F4',
+    dark: false,
+  },
+  pressArchive: {
+    id: 'pressArchive',
+    name: 'Arxiv varag‘i',
+    paper: '#F1E9D6',
+    ink: '#2E291F',
+    muted: '#796E57',
+    line: '#D9CCAF',
+    accent: '#7A5A33',
+    surface: '#F9F3E4',
+    dark: false,
+  },
+  pressMeadow: {
+    id: 'pressMeadow',
+    name: 'O‘tloq sargul',
+    paper: '#F2F1E3',
+    ink: '#2D3425',
+    muted: '#727A5F',
+    line: '#DAD9C2',
+    accent: '#6C7B49',
+    surface: '#FAF9EF',
+    dark: false,
+  },
+  pressHerbarium: {
+    id: 'pressHerbarium',
+    name: 'Gerbaray',
+    paper: '#F4EFE1',
+    ink: '#283027',
+    muted: '#6E776B',
+    line: '#D7D3C2',
+    accent: '#4F6654',
+    surface: '#FBF8EF',
+    dark: false,
+  },
+  pressVintage: {
+    id: 'pressVintage',
+    name: 'Vintage gul',
+    paper: '#F1E5CE',
+    ink: '#3A2C21',
+    muted: '#856F57',
+    line: '#DAC5A5',
+    accent: '#9D5A53',
+    surface: '#F9F0DF',
+    dark: false,
+  },
+  pressGarden: {
+    id: 'pressGarden',
+    name: 'Tabiiy bog‘',
+    paper: '#F6F3E7',
+    ink: '#2F342A',
+    muted: '#777C68',
+    line: '#DDDAC8',
+    accent: '#5F7454',
+    surface: '#FCFAF2',
+    dark: false,
+  },
 };
 
 export const PALETTE_LIST: Palette[] = Object.values(PALETTES);
@@ -919,6 +1007,10 @@ interface TemplateSeed {
   photo: 'cover' | 'portrait' | 'secondary';
   description: string;
   traits: string[];
+  /** Real video template: its own film plays muted behind the opening. */
+  video?: boolean;
+  /** Optional original music track for the invitation. */
+  audio?: boolean;
   threeD: ThreeDMode;
   style?: DesignStyleId;
   featured?: boolean;
@@ -4117,6 +4209,138 @@ const fourSeasonsSeeds: TemplateSeed[] = [
 ];
 
 finalSeeds.push(...fourSeasonsSeeds);
+
+/**
+ * Pressed Flowers — Botanical Art. Eight wedding templates built around
+ * pressed botanical specimens: wildflowers, lavender, a full rose, an
+ * archival specimen sheet, a meadow border, a herbarium sheet, cherry
+ * blossom branches and a garden wreath. Each has its own composition in
+ * `components/invitation/pressedFlowers.tsx`.
+ */
+const pressedFlowerSeeds: TemplateSeed[] = [
+  {
+    id: 'pressed-wildflower-memories',
+    name: 'Wildflower Memories',
+    category: 'nikoh',
+    layout: 'letterpress',
+    palette: 'pressWildflower',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Yovvoyi gullar: romashka, ko'ksuv va loladan bosilgan shoxcha iliq krem qog'ozda.",
+    traits: ['Pressed flowers', 'Wildflower', 'Botanical', 'Botanical art'],
+    threeD: 'none',
+    style: 'pressed-flowers',
+    featured: true,
+  },
+  {
+    id: 'pressed-lavender-paper',
+    name: 'Lavender Paper',
+    category: 'nikoh',
+    layout: 'vertical-spine',
+    palette: 'pressLavender',
+    font: 'cormorant',
+    photo: 'secondary',
+    description:
+      "Lavanda qog'ozi: bog'langan lavanda shoxlari va ingichka vertikal chiziq bilan nafis xat.",
+    traits: ['Pressed flowers', 'Lavender', 'Paper', 'Botanical'],
+    threeD: 'envelope',
+    style: 'pressed-flowers',
+    featured: true,
+  },
+  {
+    id: 'pressed-rose',
+    name: 'Pressed Rose',
+    category: 'nikoh',
+    layout: 'floral-arch',
+    palette: 'pressRose',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Bosilgan atirgul: katta quritilgan atirgul va ravoq shaklidagi portret juftligi.",
+    traits: ['Pressed flowers', 'Rose', 'Arch', 'Romantic'],
+    threeD: 'envelope',
+    style: 'pressed-flowers',
+    featured: true,
+  },
+  {
+    id: 'pressed-botanical-archive',
+    name: 'Botanical Archive',
+    category: 'nikoh',
+    layout: 'index-list',
+    palette: 'pressArchive',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Botanika arxivi: gerbariy varag'i, lenta bilan yopishtirilgan surat va paporotnik shoxi.",
+    traits: ['Pressed flowers', 'Archive', 'Herbarium', 'Specimen'],
+    threeD: 'none',
+    style: 'pressed-flowers',
+    featured: true,
+  },
+  {
+    id: 'pressed-meadow-romance',
+    name: 'Meadow Romance',
+    category: 'nikoh',
+    layout: 'photo-overlay',
+    palette: 'pressMeadow',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "O'tloq romans: oval portret, yovvoyi gullar va pastda o'tloq chegarasi.",
+    traits: ['Pressed flowers', 'Meadow', 'Oval', 'Romance'],
+    threeD: 'book',
+    style: 'pressed-flowers',
+    featured: true,
+  },
+  {
+    id: 'pressed-herbarium',
+    name: 'Herbarium',
+    category: 'nikoh',
+    layout: 'classic-frame',
+    palette: 'pressHerbarium',
+    font: 'cormorant',
+    photo: 'secondary',
+    description:
+      "Gerbaray varag'i: ikki yonida paporotnik shoxlari va burchakli yorliq bloki.",
+    traits: ['Pressed flowers', 'Herbarium', 'Fern', 'Museum'],
+    threeD: 'none',
+    style: 'pressed-flowers',
+    featured: true,
+  },
+  {
+    id: 'pressed-vintage-blossom',
+    name: 'Vintage Blossom',
+    category: 'nikoh',
+    layout: 'ribbon',
+    palette: 'pressVintage',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Vintage gul: olma gullari shoxlari, qadimiy qog'oz va ravoq portret.",
+    traits: ['Pressed flowers', 'Blossom', 'Vintage', 'Cherry'],
+    threeD: 'envelope',
+    style: 'pressed-flowers',
+    featured: true,
+  },
+  {
+    id: 'pressed-natural-garden',
+    name: 'Natural Garden',
+    category: 'nikoh',
+    layout: 'editorial-split',
+    palette: 'pressGarden',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Tabiiy bog': barglar va gullardan to'qilgan gulchambar ichida dumaloq portret.",
+    traits: ['Pressed flowers', 'Garden', 'Wreath', 'Natural'],
+    threeD: 'book',
+    style: 'pressed-flowers',
+    featured: true,
+  },
+];
+
+finalSeeds.push(...pressedFlowerSeeds);
 
 // Backwards-compatible exports
 
