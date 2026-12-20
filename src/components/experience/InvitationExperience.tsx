@@ -35,6 +35,7 @@ import { heritageKeyOf } from '../../lib/templates/heritage';
 import { royalKeyOf } from '../../lib/templates/royal';
 import { pressedFlowerKeyOf } from '../../lib/templates/pressedFlowers';
 import { waxSealKeyOf } from '../../lib/templates/waxSeal';
+import { packagingKeyOf } from '../../lib/templates/luxuryPackaging';
 import { FamilyMark } from './FamilyMark';
 import '../../styles/families.css';
 import '../../styles/luxury.css';
@@ -137,6 +138,7 @@ export function InvitationExperience({
   const royal = royalKeyOf(invitation.templateId);
   const pressedFlower = pressedFlowerKeyOf(invitation.templateId);
   const waxSeal = waxSealKeyOf(invitation.templateId);
+  const luxuryPackaging = packagingKeyOf(invitation.templateId);
   const script = family ? scriptFor(family) : null;
   useCinematicScroll(mainRef, script?.reveal ?? 'rise');
   useSmoothScroll(!embedded && active);
@@ -559,6 +561,7 @@ export function InvitationExperience({
         royal ? `xp--ry-${royal}` : '',
         pressedFlower ? `xp--pf-${pressedFlower}` : '',
         waxSeal ? `xp--wx-${waxSeal}` : '',
+        luxuryPackaging ? `xp--lp-${luxuryPackaging}` : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -575,6 +578,7 @@ export function InvitationExperience({
       data-ry={royal}
       data-pf={pressedFlower}
       data-wx={waxSeal}
+      data-lp={luxuryPackaging}
       data-name-size={nameSize(content.firstName, content.secondName)}
       style={style}
       id="top"

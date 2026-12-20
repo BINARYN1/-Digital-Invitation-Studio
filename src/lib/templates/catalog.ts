@@ -928,6 +928,94 @@ export const PALETTES: Record<string, Palette> = {
     surface: '#F8EFDD',
     dark: false,
   },
+  packVellum: {
+    id: 'packVellum',
+    name: 'Vellum varaq',
+    paper: '#EFECE4',
+    ink: '#2B2A26',
+    muted: '#7A766B',
+    line: '#D8D3C6',
+    accent: '#8A7C5E',
+    surface: '#FBF9F4',
+    dark: false,
+  },
+  packRibbon: {
+    id: 'packRibbon',
+    name: 'Lentali qadoq',
+    paper: '#F4EFE6',
+    ink: '#2E2A24',
+    muted: '#7E7464',
+    line: '#DED4C2',
+    accent: '#9C5B3C',
+    surface: '#FCF9F2',
+    dark: false,
+  },
+  packSuite: {
+    id: 'packSuite',
+    name: 'Kartalar to‘plami',
+    paper: '#E8E1D4',
+    ink: '#2A2925',
+    muted: '#767065',
+    line: '#D0C6B5',
+    accent: '#3F5B52',
+    surface: '#FBF7EE',
+    dark: false,
+  },
+  packFloralEnv: {
+    id: 'packFloralEnv',
+    name: 'Gulli konvert',
+    paper: '#F6ECEC',
+    ink: '#33282B',
+    muted: '#836D72',
+    line: '#E7D5D5',
+    accent: '#A4515C',
+    surface: '#FFF9F7',
+    dark: false,
+  },
+  packOverlay: {
+    id: 'packOverlay',
+    name: 'Shisha panel',
+    paper: '#E9E3DA',
+    ink: '#2B2824',
+    muted: '#7B7267',
+    line: '#D5CBBE',
+    accent: '#7A5A3E',
+    surface: '#F9F5EE',
+    dark: false,
+  },
+  packFolder: {
+    id: 'packFolder',
+    name: 'Hashamatli papka',
+    paper: '#E5E9E3',
+    ink: '#26302B',
+    muted: '#6B7A71',
+    line: '#CBD4CD',
+    accent: '#42645B',
+    surface: '#F8FAF6',
+    dark: false,
+  },
+  packFolded: {
+    id: 'packFolded',
+    name: 'Buklangan karta',
+    paper: '#F1E7D7',
+    ink: '#30271D',
+    muted: '#7E6C57',
+    line: '#DCCCB3',
+    accent: '#9A4B34',
+    surface: '#FBF4E8',
+    dark: false,
+  },
+  packRoyal: {
+    id: 'packRoyal',
+    name: 'Qirollik stansiyasi',
+    paper: '#1F2A3C',
+    ink: '#F2E6CE',
+    muted: '#B5AA93',
+    line: '#364359',
+    accent: '#D0AC6C',
+    surface: '#F6EEDD',
+    dark: true,
+  },
 };
 
 export const PALETTE_LIST: Palette[] = Object.values(PALETTES);
@@ -4562,6 +4650,140 @@ const waxSealSeeds: TemplateSeed[] = [
 ];
 
 finalSeeds.push(...waxSealSeeds);
+
+/**
+ * Luxury Packaging — Multi-Layer Invitation Experiences. Eight wedding
+ * stationery sets with stacked paper, vellum, satin ribbon, cards, a floral
+ * envelope, glass overlay, folder and flat-lay: Layered Vellum, Ribbon
+ * Package, Multi-card Suite, Floral Envelope, Transparent Overlay, Luxury
+ * Folder, Folded Invitation and Royal Stationery Set. Each has its own
+ * composition in `components/invitation/luxuryPackaging.tsx` and a monogram
+ * medallion built from the couple's initials.
+ */
+const luxuryPackagingSeeds: TemplateSeed[] = [
+  {
+    id: 'pack-layered-vellum',
+    name: 'Layered Vellum',
+    category: 'nikoh',
+    layout: 'letterpress',
+    palette: 'packVellum',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Qatlamli vellum: muzdek vellum varaq portret va kartochka ustida, xat va bosh harflar medalyoni vellumda bosilgan.",
+    traits: ['Luxury Packaging', 'Vellum', 'Layered', 'Stationery'],
+    threeD: 'envelope',
+    style: 'luxury-packaging',
+    featured: true,
+  },
+  {
+    id: 'pack-ribbon-package',
+    name: 'Ribbon Package',
+    category: 'nikoh',
+    layout: 'editorial-split',
+    palette: 'packRibbon',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Lentali qadoq: atlas lenta bilan o‘ralgan qatlamli qadoq, kamon va bosh harflar medalyoni bilan muhrlangan.",
+    traits: ['Luxury Packaging', 'Ribbon', 'Satin bow', 'Package'],
+    threeD: 'book',
+    style: 'luxury-packaging',
+    featured: true,
+  },
+  {
+    id: 'pack-multi-card-suite',
+    name: 'Multi-card Suite',
+    category: 'nikoh',
+    layout: 'mosaic-collage',
+    palette: 'packSuite',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Ko‘p kartali to‘plam: asosiy taklifnoma ikki yon kartochka ustida, yuqori chetida bosh harflar dumaloq medalyoni.",
+    traits: ['Luxury Packaging', 'Card suite', 'Layered cards', 'Monogram'],
+    threeD: 'book',
+    style: 'luxury-packaging',
+    featured: true,
+  },
+  {
+    id: 'pack-floral-envelope',
+    name: 'Floral Envelope',
+    category: 'nikoh',
+    layout: 'floral-arch',
+    palette: 'packFloralEnv',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Gulli konvert: gulli chizilgan ichlikli ochiq konvertdan ko‘tarilayotgan xat varaq, ikki burchakda atirgul shoxlari.",
+    traits: ['Luxury Packaging', 'Floral', 'Envelope', 'Garden roses'],
+    threeD: 'envelope',
+    style: 'luxury-packaging',
+    featured: true,
+  },
+  {
+    id: 'pack-transparent-overlay',
+    name: 'Transparent Overlay',
+    category: 'nikoh',
+    layout: 'photo-overlay',
+    palette: 'packOverlay',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Shaffof shisha panel: to‘liq portret ustida muzdek shaffof panel, ikkinchi siljigan oyna va sana yorlig‘i.",
+    traits: ['Luxury Packaging', 'Glass overlay', 'Frosted', 'Full photo'],
+    threeD: 'none',
+    style: 'luxury-packaging',
+    featured: true,
+  },
+  {
+    id: 'pack-luxury-folder',
+    name: 'Luxury Folder',
+    category: 'nikoh',
+    layout: 'classic-frame',
+    palette: 'packFolder',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Hashamatli papka: qattiq yashil papka ichida fil suyagi kartochka, V-kesim cho‘ntakda medalyon va yakuniy satr.",
+    traits: ['Luxury Packaging', 'Folder', 'Pocket', 'Rigid'],
+    threeD: 'book',
+    style: 'luxury-packaging',
+    featured: true,
+  },
+  {
+    id: 'pack-folded-invitation',
+    name: 'Folded Invitation',
+    category: 'nikoh',
+    layout: 'minimal-type',
+    palette: 'packFolded',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Buklangan taklifnoma: buklanish chizig‘i bo‘ylab ochilgan ikki qavatli karta, yuqori qavatda portret va ismlar.",
+    traits: ['Luxury Packaging', 'Folded card', 'Bi-fold', 'Crease'],
+    threeD: 'book',
+    style: 'luxury-packaging',
+    featured: true,
+  },
+  {
+    id: 'pack-royal-stationery',
+    name: 'Royal Stationery Set',
+    category: 'nikoh',
+    layout: 'night-gold',
+    palette: 'packRoyal',
+    font: 'cormorant',
+    photo: 'cover',
+    description:
+      "Qirollik stansiyasi: to‘q ko‘k fonda oltin hoshiyali to‘plam — asosiy karta, dastur kartasi, konvert, surat va yorliq.",
+    traits: ['Luxury Packaging', 'Royal', 'Gold foil', 'Flat-lay'],
+    threeD: 'envelope',
+    style: 'luxury-packaging',
+    featured: true,
+  },
+];
+
+finalSeeds.push(...luxuryPackagingSeeds);
 
 // Backwards-compatible exports
 

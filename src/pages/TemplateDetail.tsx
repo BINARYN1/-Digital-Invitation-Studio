@@ -20,6 +20,7 @@ import { heritageCompositionName } from '../components/invitation/heritage';
 import { royalCompositionName } from '../components/invitation/royal';
 import { pressedFlowerCompositionName } from '../components/invitation/pressedFlowers';
 import { waxSealCompositionName } from '../components/invitation/waxSeal';
+import { packagingCompositionName } from '../components/invitation/luxuryPackaging';
 import { styleOf } from '../lib/templates/styles';
 import { recordRecentTemplate } from '../lib/templates/recent';
 import { videoFamilyOf } from '../components/TemplateCard';
@@ -326,6 +327,7 @@ export function TemplateDetailPage() {
                   royalCompositionName(preview) ??
                   pressedFlowerCompositionName(preview) ??
                   waxSealCompositionName(preview) ??
+                  packagingCompositionName(preview) ??
                   LAYOUTS.find((layout) => layout.id === template.layout)?.name}
               </dd>
             </div>

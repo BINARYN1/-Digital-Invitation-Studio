@@ -114,6 +114,11 @@ export const DESIGN_STYLES: DesignStyleMeta[] = [
     label: 'Wax & Stationery',
     description: "Qo'l yozma stansiya: mum muhrlar, tabiiy qog'oz, konvertlar va atlas lentalar.",
   },
+  {
+    id: 'luxury-packaging',
+    label: 'Luxury Packaging',
+    description: "Hashamatli qadoq: ko'p qatlamli stansiya to'plamlari — vellum, lenta, gulli konvert, shisha panel va papka.",
+  },
 ];
 
 const STYLE_BY_ID = new Map(DESIGN_STYLES.map((style) => [style.id, style]));
@@ -200,6 +205,14 @@ const STYLE_BY_PALETTE: Record<string, DesignStyleId> = {
   waxFloral: 'wax-stationery',
   waxRibbon: 'wax-stationery',
   waxHeritage: 'wax-stationery',
+  packVellum: 'luxury-packaging',
+  packRibbon: 'luxury-packaging',
+  packSuite: 'luxury-packaging',
+  packFloralEnv: 'luxury-packaging',
+  packOverlay: 'luxury-packaging',
+  packFolder: 'luxury-packaging',
+  packFolded: 'luxury-packaging',
+  packRoyal: 'luxury-packaging',
 };
 
 /** Layout → movement, used when a seed names no style of its own. */

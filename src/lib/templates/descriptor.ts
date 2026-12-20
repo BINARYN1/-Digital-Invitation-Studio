@@ -83,6 +83,14 @@ const ART_DIRECTIONS: Record<string, string> = {
   waxFloral: 'Floral wax',
   waxRibbon: 'Ribbon envelope',
   waxHeritage: 'Heritage letter',
+  packVellum: 'Vellum layers',
+  packRibbon: 'Ribbon package',
+  packSuite: 'Card suite',
+  packFloralEnv: 'Floral envelope',
+  packOverlay: 'Glass overlay',
+  packFolder: 'Luxury folder',
+  packFolded: 'Folded card',
+  packRoyal: 'Royal stationery',
 };
 
 export function artDirection(template: Template): string {
