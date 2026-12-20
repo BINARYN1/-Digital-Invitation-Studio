@@ -22,9 +22,17 @@ relevant skill files** in `.agents/skills/`:
 | GSAP timelines, opening motion, ScrollTrigger, reduced motion | `.agents/skills/gsap-motion-design/SKILL.md` |
 | Video assets, posters, sources, hero film placement, duplicates, uploads | `.agents/skills/cinematic-video-integration/SKILL.md` |
 | Template design, palette/type/composition, film choice, opening style | `.agents/skills/invitation-art-direction/SKILL.md` |
-| Verification, preview/public consistency, viewports, audits | `.agents/skills/template-rendering-qa/SKILL.md` |
+| Template regression validation | `.agents/skills/template-regression-qa/SKILL.md` |
+| Video rendering debugging | `.agents/skills/video-rendering-debugging/SKILL.md` |
+| React state synchronization | `.agents/skills/react-state-debugging/SKILL.md` |
+| Responsive visual QA | `.agents/skills/responsive-visual-qa/SKILL.md` |
+| GSAP lifecycle and cleanup | `.agents/skills/gsap-lifecycle-qa/SKILL.md` |
+| Media asset validation | `.agents/skills/media-asset-validation/SKILL.md` |
+| Public invitation testing end-to-end | `.agents/skills/public-invitation-testing/SKILL.md` |
+| Editor consistency across switches | `.agents/skills/editor-consistency-testing/SKILL.md` |
 | Accessibility / contrast / reduced motion / keyboard | `.agents/skills/accessibility/SKILL.md` |
-| Performance / bundle / media loading | `.agents/skills/performance-optimization/SKILL.md` |
+| Performance / bundle / media loading | `.agents/skills/frontend-performance-qa/SKILL.md` |
+| Frontend performance measurement | `.agents/skills/frontend-performance-qa/SKILL.md` |
 | React/TypeScript architecture and state | `.agents/skills/vercel-react-best-practices/SKILL.md` |
 | React architecture, resolver ownership, keys, state reset, error boundaries | `.agents/skills/senior-react-architecture/SKILL.md` |
 | Premium visual craft across gallery/detail/editor/public UI | `.agents/skills/premium-ui-art-direction/SKILL.md` |
@@ -32,15 +40,18 @@ relevant skill files** in `.agents/skills/`:
 | Media loading, lazy posters, video preload/autoplay limits, measurement | `.agents/skills/media-performance/SKILL.md` |
 | Browser screenshot regression, viewports, console/overflow checks | `.agents/skills/visual-regression-testing/SKILL.md` |
 | Release gate, secrets, Supabase safety, git staging, push reporting | `.agents/skills/production-readiness/SKILL.md` |
+| Final release gate and checklist | `.agents/skills/production-release-checklist/SKILL.md` |
 
 `docs/DEVELOPMENT-SKILLS.md` maps tasks to skills and describes the standard
-workflow. There are 10 project skills in `.agents/skills/`:
+workflow. There are 22 project skills in `.agents/skills/`:
 `accessibility`, `performance-optimization`, `vercel-react-best-practices`
 (existing, preserved) plus `gsap-motion-design`,
 `cinematic-video-integration`, `invitation-art-direction`,
-`template-rendering-qa`, `senior-react-architecture`,
-`premium-ui-art-direction`, `invitation-editor-engineering`,
-`media-performance`, `visual-regression-testing`, `production-readiness`.
+`template-regression-qa`, `video-rendering-debugging`,
+`react-state-debugging`, `responsive-visual-qa`,
+`gsap-lifecycle-qa`, `media-asset-validation`,
+`public-invitation-testing`, `editor-consistency-testing`,
+`frontend-performance-qa`, `production-readiness`, `production-release-checklist`.
 Do not delete or overwrite existing skills.
 
 ## Rendering architecture — do not bypass
