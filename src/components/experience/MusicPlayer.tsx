@@ -10,6 +10,15 @@ import { Icon } from '../Icon';
 import { useLanguage } from '../../lib/i18n';
 import '../../styles/music-player.css';
 
+const CATEGORY_KEYS = {
+  romantic: 'musicCatRomantic',
+  luxury: 'musicCatLuxury',
+  traditional: 'musicCatTraditional',
+  cinematic: 'musicCatCinematic',
+  vintage: 'musicCatVintage',
+  garden: 'musicCatGarden',
+} as const;
+
 interface MusicPlayerProps {
   trackId: string | null;
   initialVolume: number;
@@ -131,7 +140,9 @@ export function MusicPlayer({ trackId, initialVolume, playing, onToggle }: Music
           aria-busy={busy}
         >
           <div className="xp-music__head">
-            <span className="xp-music__kicker">{category?.label ?? tr('musicControl')}</span>
+            <span className="xp-music__kicker">
+              {category ? tr(CATEGORY_KEYS[category.id]) : tr('musicControl')}
+            </span>
             <span className="xp-music__title">{track?.title ?? tr('musicNoTrack')}</span>
             <span className="xp-music__mood">{track?.subtitle ?? ''}</span>
             {track && rights ? (

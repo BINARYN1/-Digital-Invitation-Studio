@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useStudio } from '../state/StudioContext';
+import { useLanguage } from '../lib/i18n';
 
 /**
  * Global status messages: network offline/restored and localStorage failures.
@@ -9,6 +10,7 @@ import { useStudio } from '../state/StudioContext';
  */
 export function SystemNotices() {
   const online = useOnlineStatus();
+  const { tr } = useLanguage();
   const wasOffline = useRef(!online);
   const [restored, setRestored] = useState(false);
   const { storageError, dismissStorageError } = useStudio();
@@ -33,24 +35,30 @@ export function SystemNotices() {
       {!online ? (
         <div className="sys-notice sys-notice--offline" role="status">
           <Icon name="alert" size={15} />
-          <span>Internet aloqasi yo‘q. Sahifadagi ma’lumotlar saqlanadi; tarmoq kerak amallar keyinroq ishlaydi.</span>
+          <span>{tr('sysOffline')}</span>
         </div>
       ) : restored ? (
         <div className="sys-notice sys-notice--ok" role="status">
           <Icon name="check" size={15} />
-          <span>Internet aloqasi tiklandi.</span>
+          <span>{tr('sysRestored')}</span>
         </div>
       ) : null}
 
       {storageError ? (
         <div className="sys-notice sys-notice--error" role="alert">
           <Icon name="alert" size={15} />
-          <span>{storageError.message}</span>
+          <span>
+            {storageError.kind === 'quota'
+              ? tr('sysStorageQuota')
+              : storageError.kind === 'corrupt'
+                ? tr('sysStorageCorrupt')
+                : tr('sysStorageUnavailable')}
+          </span>
           <button
             type="button"
             className="sys-notice__close"
             onClick={dismissStorageError}
-            aria-label="Xabarni yopish"
+            aria-label={tr('sysDismiss')}
           >
             <Icon name="close" size={14} />
           </button>

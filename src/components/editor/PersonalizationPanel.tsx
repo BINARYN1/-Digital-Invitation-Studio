@@ -5,14 +5,18 @@ import { useStudio } from '../../state/StudioContext';
 import { useLanguage } from '../../lib/i18n';
 import { Icon } from '../Icon';
 
-const DECOR_KINDS: { id: DecorationItem['kind']; label: string }[] = [
-  { id: 'flower', label: 'Gul' },
-  { id: 'leaf', label: 'Barg' },
-  { id: 'star', label: 'Yulduz' },
-  { id: 'heart', label: 'Yurak' },
-  { id: 'ring', label: 'Uzuk' },
-  { id: 'butterfly', label: 'Kapalak' },
-];
+const DECOR_KINDS = [
+  { id: 'flower', label: 'decorFlower' },
+  { id: 'leaf', label: 'decorLeaf' },
+  { id: 'star', label: 'decorStar' },
+  { id: 'heart', label: 'decorHeart' },
+  { id: 'ring', label: 'decorRing' },
+  { id: 'butterfly', label: 'decorButterfly' },
+] as const;
+
+const DECOR_LABEL = Object.fromEntries(
+  DECOR_KINDS.map((kind) => [kind.id, kind.label]),
+) as Record<DecorationItem['kind'], (typeof DECOR_KINDS)[number]['label']>;
 
 interface Props {
   invitation: Invitation;
@@ -68,13 +72,13 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
     const template = getTemplate(invitation.templateId);
     const customTemplate = {
       id: `custom_${Date.now()}`,
-      name: name.trim() || invitation.title || 'Mening shablonim',
+      name: name.trim() || invitation.title || tr('persDefaultName'),
       category: template?.category ?? 'boshqa',
       layout: invitation.design.layout,
       palette: invitation.design.palette,
       font: invitation.design.font,
       photo: 'cover' as const,
-      description: 'Foydalanuvchi yaratgan shablon',
+      description: tr('persDefaultDesc'),
       traits: ['custom', 'personalized'],
       threeD: invitation.threeD,
       style: template?.style,
@@ -91,8 +95,8 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
   return (
     <div className="personalization-panel">
       <div className="personalization-panel__group">
-        <span className="field__label">Fon</span>
-        <div className="seg seg--choice" role="group" aria-label="Fon">
+        <span className="field__label">{tr('persBg')}</span>
+        <div className="seg seg--choice" role="group" aria-label={tr('persBg')}>
           {(['template', 'color', 'image'] as const).map((mode) => (
             <button
               key={mode}
@@ -100,7 +104,7 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
               className={custom.backgroundMode === mode || (!custom.backgroundMode && mode === 'template') ? 'is-active' : ''}
               onClick={() => onChange({ backgroundMode: mode })}
             >
-              {mode === 'template' ? 'Shablon' : mode === 'color' ? 'Rang' : 'Rasm'}
+              {tr(mode === 'template' ? 'persBgTemplate' : mode === 'color' ? 'persBgColor' : 'persBgImage')}
             </button>
           ))}
         </div>
@@ -123,7 +127,7 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
       </div>
 
       <div className="personalization-panel__group">
-        <span className="field__label">Sarlavha joylashuvi</span>
+        <span className="field__label">{tr('persTitlePos')}</span>
         <input
           type="range"
           min={-12}
@@ -136,8 +140,8 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
       </div>
 
       <div className="personalization-panel__group">
-        <span className="field__label">Asosiy surat fokusi</span>
-        <label className="field__hint">Gorizontal</label>
+        <span className="field__label">{tr('persFocus')}</span>
+        <label className="field__hint">{tr('persHorizontal')}</label>
         <input
           type="range"
           min={-1}
@@ -146,7 +150,7 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
           value={focalX}
           onChange={(event) => onChange({ imageFocalX: Number(event.target.value) })}
         />
-        <label className="field__hint">Vertikal</label>
+        <label className="field__hint">{tr('persVertical')}</label>
         <input
           type="range"
           min={-1}
@@ -155,7 +159,7 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
           value={focalY}
           onChange={(event) => onChange({ imageFocalY: Number(event.target.value) })}
         />
-        <label className="field__hint">Masshtab</label>
+        <label className="field__hint">{tr('persScale')}</label>
         <input
           type="range"
           min={1}
@@ -167,7 +171,7 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
       </div>
 
       <div className="personalization-panel__group">
-        <span className="field__label">Dekor elementlari</span>
+        <span className="field__label">{tr('persDecor')}</span>
         <div className="button-row">
           {DECOR_KINDS.map((kind) => (
             <button
@@ -176,24 +180,24 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
               className="btn btn--secondary btn--sm"
               onClick={() => addDecoration(kind.id)}
             >
-              <Icon name="plus" size={12} /> {kind.label}
+              <Icon name="plus" size={12} /> {tr(kind.label)}
             </button>
           ))}
         </div>
-        <p className="field__hint">Elementlarni canvasda suring. Qulflash uchun qulf tugmasini bosing.</p>
+        <p className="field__hint">{tr('persDecorHint')}</p>
         <ul className="personalization-decor-list">
           {decorations
             .slice()
             .sort((a, b) => a.zIndex - b.zIndex)
             .map((item) => (
               <li key={item.id}>
-                <span>{item.kind}</span>
+                <span>{tr(DECOR_LABEL[item.kind])}</span>
                 <div className="button-row">
                   <button
                     type="button"
                     className="icon-btn"
                     onClick={() => updateDecoration(item.id, { locked: !item.locked })}
-                    aria-label={item.locked ? 'Unlock' : 'Lock'}
+                    aria-label={tr(item.locked ? 'persUnlock' : 'persLock')}
                   >
                     <Icon name="lock" size={13} />
                   </button>
@@ -201,7 +205,7 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
                     type="button"
                     className="icon-btn"
                     onClick={() => moveLayer(item.id, 1)}
-                    aria-label="Layer up"
+                    aria-label={tr('persLayerUp')}
                   >
                     <span aria-hidden="true">↑</span>
                   </button>
@@ -209,7 +213,7 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
                     type="button"
                     className="icon-btn"
                     onClick={() => moveLayer(item.id, -1)}
-                    aria-label="Layer down"
+                    aria-label={tr('persLayerDown')}
                   >
                     <span aria-hidden="true">↓</span>
                   </button>
@@ -217,14 +221,14 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
                     type="button"
                     className="icon-btn"
                     onClick={() => removeDecoration(item.id)}
-                    aria-label="Remove"
+                    aria-label={tr('persRemove')}
                   >
                     <Icon name="trash" size={13} />
                   </button>
                 </div>
                 <div className="grid-2">
                   <label className="field__hint">
-                    Masshtab
+                    {tr('persScale')}
                     <input
                       type="range"
                       min={0.4}
@@ -235,7 +239,7 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
                     />
                   </label>
                   <label className="field__hint">
-                    Burchak
+                    {tr('persAngle')}
                     <input
                       type="range"
                       min={-180}
@@ -252,20 +256,20 @@ export function PersonalizationPanel({ invitation, onChange, onReset }: Props) {
       </div>
 
       <div className="personalization-panel__group">
-        <span className="field__label">Shablon sifatida saqlash</span>
+        <span className="field__label">{tr('persSaveAs')}</span>
         <input
           className="input"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Shablon nomi"
+          placeholder={tr('persName')}
         />
         <button type="button" className="btn btn--secondary btn--sm" onClick={saveAsTemplate}>
-          Saqlash
+          {tr('commonSave')}
         </button>
       </div>
 
       <button type="button" className="btn btn--ghost btn--sm" onClick={onReset}>
-        {tr('edDesignReset')} (shablon asliga)
+        {tr('edDesignReset')} {tr('persResetNote')}
       </button>
     </div>
   );

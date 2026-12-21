@@ -993,13 +993,13 @@ export function SettingsPage() {
           </span>
           <button type="button" className="btn btn--sm" onClick={saveAll}>
             <Icon name="check" size={14} />
-            Saqlash
+            {tr('commonSave')}
           </button>
         </div>
       </header>
 
       <div className="page settings-center">
-        <aside className="set-nav" aria-label="Sozlamalar bo‘limlari">
+        <aside className="set-nav" aria-label={tr('setNavAria')}>
           <div className="set-nav__account">
             <span className="set-nav__avatar" aria-hidden="true">
               {profile.avatar && avatarSrc && !avatarBroken ? (

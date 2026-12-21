@@ -194,9 +194,16 @@ export function TemplatesPage() {
       if (font !== 'all' && template.font !== font) return false;
       if (style !== 'all' && styleOf(template).id !== style) return false;
       if (!needle) return true;
+      const category = categories.find((entry) => entry.id === template.category);
+      const fallbackName = category?.name ?? '';
+      // A guest can search in any of the three UI languages, not only in the
+      // language that happens to be active.
       const haystack = [
         template.name,
-        categories.find((category) => category.id === template.category)?.name ?? '',
+        fallbackName,
+        categoryName('uz', template.category, fallbackName),
+        categoryName('ru', template.category, fallbackName),
+        categoryName('en', template.category, fallbackName),
         template.palette.name,
         template.description,
         styleLabel(template),
@@ -267,6 +274,12 @@ export function TemplatesPage() {
 
   const clearFilters = () => {
     trackProductEvent('filter_used', { filter: 'clear' });
+    // On a category page the category lives in the path, so clearing only the
+    // query string would leave the list filtered.
+    if (locked) {
+      navigate('/shablonlar');
+      return;
+    }
     setSearch(new URLSearchParams(), { replace: true });
   };
 

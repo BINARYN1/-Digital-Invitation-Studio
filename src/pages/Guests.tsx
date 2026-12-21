@@ -133,7 +133,7 @@ export function GuestsPage() {
         item.token.toUpperCase() === cleaned || item.token.toUpperCase().endsWith(cleaned),
     );
     if (!guest) {
-      setCodeMessage({ tone: 'error', text: 'Bunday kodli mehmon ro\'yxatda topilmadi.' });
+      setCodeMessage({ tone: 'error', text: tr('guestsCodeNotFound') });
       return;
     }
     if (guest.checkedInAt) {
@@ -273,33 +273,42 @@ export function GuestsPage() {
       <div className="page">
         <div className="dash-stats">
           <div className="dash-stat">
-            <span className="dash-stat__label">Mehmonlar</span>
+            <span className="dash-stat__label">{tr('guestsStatGuests')}</span>
             <strong className="dash-stat__value">{stats.guests}</strong>
-            <span className="dash-stat__note">Shaxsiy havolalar</span>
+            <span className="dash-stat__note">{tr('guestsStatPersonal')}</span>
           </div>
           <div className="dash-stat">
-            <span className="dash-stat__label">Tasdiqlagan</span>
+            <span className="dash-stat__label">{tr('guestsStatConfirmed')}</span>
             <strong className="dash-stat__value">{stats.yes}</strong>
-            <span className="dash-stat__note">{stats.seats} o&apos;rindiq</span>
-          </div>
-          <div className="dash-stat">
-            <span className="dash-stat__label">Kirganlar</span>
-            <strong className="dash-stat__value">{stats.checkedIn}</strong>
             <span className="dash-stat__note">
-              {stats.guests > 0
-                ? `${Math.round((stats.checkedIn / stats.guests) * 100)}% · ${stats.arrivedSeats} o'rin`
-                : 'Check-in boshlanmagan'}
+              {fill(tr('guestsStatSeats'), { count: stats.seats })}
             </span>
           </div>
           <div className="dash-stat">
-            <span className="dash-stat__label">Kela olmaydi</span>
-            <strong className="dash-stat__value">{stats.no}</strong>
-            <span className="dash-stat__note">{stats.maybe} noaniq</span>
+            <span className="dash-stat__label">{tr('guestsStatArrived')}</span>
+            <strong className="dash-stat__value">{stats.checkedIn}</strong>
+            <span className="dash-stat__note">
+              {stats.guests > 0
+                ? fill(tr('guestsStatArrivedNote'), {
+                    percent: Math.round((stats.checkedIn / stats.guests) * 100),
+                    seats: stats.arrivedSeats,
+                  })
+                : tr('guestsStatCheckinNotStarted')}
+            </span>
           </div>
           <div className="dash-stat">
-            <span className="dash-stat__label">Ko&apos;rishlar</span>
+            <span className="dash-stat__label">{tr('guestsStatNo')}</span>
+            <strong className="dash-stat__value">{stats.no}</strong>
+            <span className="dash-stat__note">
+              {fill(tr('guestsStatMaybe'), { count: stats.maybe })}
+            </span>
+          </div>
+          <div className="dash-stat">
+            <span className="dash-stat__label">{tr('dashViews')}</span>
             <strong className="dash-stat__value">{stats.views}</strong>
-            <span className="dash-stat__note">{stats.uniqueVisitors} unikal tashrif</span>
+            <span className="dash-stat__note">
+              {fill(tr('guestsStatUnique'), { count: stats.uniqueVisitors })}
+            </span>
           </div>
         </div>
 

@@ -28,6 +28,7 @@ import {
 import { deleteMediaByUrl, uploadMediaWithProgress } from '../../lib/remote';
 import { getErrorMessage, normalizeError, reportError, withRetry } from '../../lib/errors';
 import type { PhotoKey } from '../../lib/types';
+import { fill, useLanguage } from '../../lib/i18n';
 
 type SlotKey = PhotoKey;
 type TargetKind = 'cover' | 'portrait' | 'secondary' | 'gallery';
@@ -107,6 +108,7 @@ function AssetCard({
   onPick: () => void;
   onDelete: () => void;
 }) {
+  const { tr } = useLanguage();
   const thumb = useMediaThumb(asset.id);
   return (
     <li className="media-card">
@@ -115,7 +117,7 @@ function AssetCard({
         className="media-card__pick"
         onClick={onPick}
         disabled={busy}
-        aria-label={`${asset.name} — tanlash va kadrlash`}
+        aria-label={fill(tr('mediaPickAria'), { name: asset.name })}
       >
         <span className="media-card__thumb">
           <SafeImage src={thumb || asset.cloudUrl || ''} alt={asset.name} />
@@ -126,7 +128,7 @@ function AssetCard({
         <span className="media-card__meta">
           {asset.width}×{asset.height} · {formatBytes(asset.size)}
           <span className={`media-badge${asset.cloudUrl ? ' is-cloud' : ''}`}>
-            {asset.cloudUrl ? 'Bulut' : 'Mahalliy'}
+            {asset.cloudUrl ? tr('mediaCloud') : tr('mediaLocal')}
           </span>
         </span>
       </button>
@@ -135,8 +137,8 @@ function AssetCard({
         className="icon-btn media-card__delete"
         onClick={onDelete}
         disabled={busy}
-        title="Kutubxonadan o‘chirish"
-        aria-label={`${asset.name} ni kutubxonadan o‘chirish`}
+        title={tr('mediaRemoveTitle')}
+        aria-label={fill(tr('mediaRemoveAria'), { name: asset.name })}
       >
         <Icon name="trash" size={13} />
       </button>
@@ -161,6 +163,7 @@ function CropDialog({
   onApply: (target: ApplyTarget, ref: string) => void;
   onNotify: (message: string) => void;
 }) {
+  const { tr } = useLanguage();
   const { asset } = request;
   const [target, setTarget] = useState<ApplyTarget>(request.target);
   const [crop, setCrop] = useState<CropSettings>(() => ({
@@ -271,7 +274,7 @@ function CropDialog({
       open
       onClose={busy ? () => undefined : onClose}
       title="Suratni kadrlash"
-      eyebrow="Media kutubxonasi"
+      eyebrow={tr('mediaLibraryTitle')}
       size="md"
       footer={
         <div className="media-crop__footer">
@@ -281,7 +284,7 @@ function CropDialog({
             onClick={onClose}
             disabled={busy}
           >
-            Bekor qilish
+            {tr('commonCancel')}
           </button>
           <button
             type="button"
@@ -491,6 +494,7 @@ export function MediaLibrary({
   onGalleryChange,
   onNotify,
 }: MediaLibraryProps) {
+  const { tr } = useLanguage();
   const [assets, setAssets] = useState<MediaAssetView[]>([]);
   const [loading, setLoading] = useState(true);
   const [libraryError, setLibraryError] = useState<string | null>(null);
@@ -870,7 +874,7 @@ export function MediaLibrary({
       <div ref={libraryRef} className="media-lib__panel">
         <div className="media-lib__head">
           <div>
-            <span className="field__label">Media kutubxonasi</span>
+            <span className="field__label">{tr('mediaLibraryTitle')}</span>
             <p className="field__hint">
               {accountId
                 ? 'Hisob ulangan: yangi suratlar Supabase Storage’ga ham yuklanadi.'
@@ -981,7 +985,7 @@ export function MediaLibrary({
               className="btn btn--ghost btn--sm"
               onClick={() => setPendingTarget(null)}
             >
-              Bekor qilish
+              {tr('commonCancel')}
             </button>
           </div>
         ) : null}
@@ -1223,8 +1227,8 @@ export function MediaLibrary({
         onClose={() => {
           if (!deleteBusy) setDeleteRequest(null);
         }}
-        title="Suratni o‘chirish"
-        eyebrow="Media kutubxonasi"
+        title={tr('mediaDeleteTitle')}
+        eyebrow={tr('mediaLibraryTitle')}
         size="sm"
         footer={
           <div className="media-crop__footer">
@@ -1234,7 +1238,7 @@ export function MediaLibrary({
               onClick={() => setDeleteRequest(null)}
               disabled={deleteBusy}
             >
-              Bekor qilish
+              {tr('commonCancel')}
             </button>
             {!deleteUsed ? (
               <button
@@ -1243,7 +1247,7 @@ export function MediaLibrary({
                 onClick={() => void confirmDelete()}
                 disabled={deleteBusy}
               >
-                {deleteBusy ? 'O‘chirilmoqda…' : 'O‘chirish'}
+                {deleteBusy ? tr('commonDeleting') : tr('commonDelete')}
               </button>
             ) : null}
           </div>

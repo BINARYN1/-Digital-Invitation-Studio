@@ -479,18 +479,15 @@ export function EditorPage() {
     return (
       <div className="page page-head">
         <Seo title={tr('edSeoNotFound')} noindex />
-        <span className="eyebrow">Loyiha</span>
-        <h1 className="display display--lg">Loyiha topilmadi</h1>
-        <p className="lede">
-          Bu loyiha o&apos;chirilgan yoki havola noto&apos;g&apos;ri. Loyihalar ro&apos;yxatidan
-          yangisini tanlang.
-        </p>
+        <span className="eyebrow">{tr('edProjectEyebrow')}</span>
+        <h1 className="display display--lg">{tr('edNotFound')}</h1>
+        <p className="lede">{tr('edNotFoundDesc')}</p>
         <div className="notfound__actions" style={{ justifyContent: 'flex-start' }}>
           <Link to="/boshqaruv" className="btn">
-            Loyihalarim
+            {tr('navProjects')}
           </Link>
           <Link to="/shablonlar" className="btn btn--secondary">
-            Shablonlar
+            {tr('navTemplates')}
           </Link>
         </div>
       </div>

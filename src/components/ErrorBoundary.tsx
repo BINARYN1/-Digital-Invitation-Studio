@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { normalizeError, reportError, type AppError } from '../lib/errors';
+import { detectLanguage, t } from '../lib/i18n';
 
 export type ErrorBoundaryVariant = 'full' | 'page' | 'section' | 'compact';
 
@@ -76,18 +77,19 @@ export class ErrorBoundary extends Component<Props, State> {
     }
 
     const variant = this.props.variant ?? 'page';
+    const language = detectLanguage();
     const title =
       this.props.title ??
       (variant === 'compact' || variant === 'section'
-        ? 'Bu bo‘limni ko‘rsatib bo‘lmadi'
-        : 'Nimadir noto‘g‘ri ketdi');
+        ? t(language, 'errCompactTitle')
+        : t(language, 'errTitle'));
     const description =
       this.props.description ??
       (variant === 'compact'
-        ? 'Boshqa qismlar ishlashda davom etadi.'
+        ? t(language, 'errCompactText')
         : variant === 'section'
-          ? 'Sahifaning boshqa qismlari ishlashda davom etadi. Qayta urinib ko‘ring.'
-          : 'Sahifani qayta yuklang yoki qayta urinib ko‘ring. Ma’lumotlaringiz brauzerda saqlangan.');
+          ? t(language, 'errSectionText')
+          : t(language, 'errPageText'));
 
     return (
       <div className={`error-state error-state--${variant}`} role="alert">
@@ -95,16 +97,16 @@ export class ErrorBoundary extends Component<Props, State> {
           <span className="monogram-lg" aria-hidden="true">
             TS
           </span>
-          <span className="eyebrow">Xatolik</span>
+          <span className="eyebrow">{t(language, 'errEyebrow')}</span>
           <h2 className="display display--sm">{title}</h2>
           <p className="error-state__text">{description}</p>
           <div className="error-state__actions">
             <button type="button" className="btn btn--sm" onClick={this.reset}>
-              Qayta urinish
+              {t(language, 'errRetry')}
             </button>
             {variant !== 'compact' ? (
               <a className="btn btn--ghost btn--sm" href="/">
-                Bosh sahifa
+                {t(language, 'errHome')}
               </a>
             ) : null}
           </div>
