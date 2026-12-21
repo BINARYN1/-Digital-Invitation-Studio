@@ -23,6 +23,7 @@ relevant skill files** in `.agents/skills/`:
 | Video assets, posters, sources, hero film placement, duplicates, uploads | `.agents/skills/cinematic-video-integration/SKILL.md` |
 | Template design, palette/type/composition, film choice, opening style | `.agents/skills/invitation-art-direction/SKILL.md` |
 | Wedding-specific design directions, opening, content | `.agents/skills/wedding-experience-design/SKILL.md` |
+| Uzbek cultural invitation collection, art direction, typography | `.agents/skills/uzbek-cultural-invitation/SKILL.md` |
 | Template creation engine, config, validation, developer documentation | `.agents/skills/template-creation-engine/SKILL.md` |
 | Template regression validation | `.agents/skills/template-regression-qa/SKILL.md` |
 | Video rendering debugging | `.agents/skills/video-rendering-debugging/SKILL.md` |
@@ -45,7 +46,7 @@ relevant skill files** in `.agents/skills/`:
 | Final release gate and checklist | `.agents/skills/production-release-checklist/SKILL.md` |
 
 `docs/DEVELOPMENT-SKILLS.md` maps tasks to skills and describes the standard
-workflow. There are 67 project skills in `.agents/skills/`:
+workflow. There are 68 project skills in `.agents/skills/`:
 `accessibility`, `performance-optimization`, `vercel-react-best-practices`
 (existing, preserved) plus `gsap-motion-design`,
 `cinematic-video-integration`, `invitation-art-direction`,
@@ -67,6 +68,7 @@ workflow. There are 67 project skills in `.agents/skills/`:
 `webgl-performance`, `visual-composition-qa`,
 `luxury-3d-opening`,
 `video-cinematography`,
+`uzbek-cultural-invitation`,
 `product-ux-engineering`, `invitation-content-design`, `media-asset-engineering`,
 `react-editor-engineering`, `responsive-quality-assurance`,
 `production-release-engineering`.
