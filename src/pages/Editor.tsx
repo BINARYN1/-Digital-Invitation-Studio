@@ -85,6 +85,7 @@ import type {
 import { defaultQuiz, isVintageTvId } from '../lib/templates/experiences';
 import { formatLongDate } from '../lib/format';
 import { fill, useLanguage } from '../lib/i18n';
+import { trackProductEvent } from '../lib/product-analytics';
 import type { IconName } from '../components/Icon';
 import '../styles/editor-extra.css';
 import '../styles/workspace.css';
@@ -208,6 +209,7 @@ export function EditorPage() {
   const [dragSection, setDragSection] = useState<SectionId | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
+  const editStarted = useRef(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const reduced = useReducedMotion();
 
@@ -282,6 +284,10 @@ export function EditorPage() {
   const update = useCallback(
     (updater: (invitation: Invitation) => Invitation) => {
       if (!draft) return;
+      if (!editStarted.current) {
+        editStarted.current = true;
+        trackProductEvent('edit_started', { route: 'editor' });
+      }
       const next = updater(draft);
       commit(next);
       updateInvitation(draft.id, () => next);
@@ -510,6 +516,7 @@ export function EditorPage() {
       flash(tr('edShareNotReady'));
       return;
     }
+    trackProductEvent('share_action', { source: 'editor-copy' });
     void copyText(publicUrl).then((ok) => {
       flash(ok ? tr('edShareCopied') : tr('edShareCopyFailed'));
     });
@@ -517,6 +524,7 @@ export function EditorPage() {
 
   const downloadQrSvg = () => {
     if (!publicUrl || !shareReady) return;
+    trackProductEvent('share_action', { source: 'editor-qr' });
     void qrSvg(publicUrl, 512)
       .then((svg) => {
         downloadSvg(svg, `${draft.slug}-qr.svg`);
@@ -550,6 +558,7 @@ export function EditorPage() {
   }, [account, cloudReady, draft, publishCloud, pushToCloud]);
 
   const handlePublish = () => {
+    trackProductEvent('publish_attempted', { route: 'editor' });
     if (!safePublicInvitationUrl(draft.slug)) {
       flash(tr('edShareBadSlug'));
       return;
@@ -578,6 +587,7 @@ export function EditorPage() {
     setCheckOpen(false);
     setPublishOpen(true);
     setPublishCloudError(null);
+    trackProductEvent('publish_completed', { result: account && cloudReady ? 'cloud-pending' : 'local' });
     // A signed-in host gets a really reachable link: push the published row so
     // another device can open it. A failure is shown, never hidden.
     if (account && cloudReady) {
@@ -801,7 +811,10 @@ export function EditorPage() {
             target="_blank"
             rel="noreferrer"
             className="btn btn--secondary btn--sm"
-            onClick={() => saveNow()}
+            onClick={() => {
+              saveNow();
+              trackProductEvent('preview_generated', { route: 'editor' });
+            }}
           >
             <Icon name="eye" size={14} />
             {tr('edPreview')}

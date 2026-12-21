@@ -1,5 +1,4 @@
 import { memo, useMemo } from 'react';
-import type { MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { Template } from '../lib/types';
 import { layoutMeta } from '../lib/templates/catalog';
@@ -52,15 +51,6 @@ export const TemplateCard = memo(function TemplateCard({
   const opening = useMemo(() => previewOpening(template), [template]);
   const layoutName = layoutMeta(template.layout).name;
 
-  // The cover is a real page, not a picture: the button opens the full
-  // preview on the invitation detail. The preview itself still responds to
-  // hover and keyboard focus.
-  const openPreview = (event: MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    event.stopPropagation();
-    onOpen?.(template);
-  };
-
   return (
     <article className="tcard tcard--p5">
       <div className="tcard__canvas">
@@ -69,23 +59,16 @@ export const TemplateCard = memo(function TemplateCard({
           to={href}
           aria-label={`${template.name} — ${tr('cardFullView').toLowerCase()}`}
         >
-          <button
-            type="button"
-            className="tcard__open"
-            onClick={openPreview}
-            aria-label={`${template.name} — ${tr('tplPreview').toLowerCase()}`}
-          >
-            <TemplatePreview template={template} showOpening={false} />
-            <span className="tcard__hover">
-              <span className="tcard__hover-title">
-                <Icon name="external" size={14} />
-                {tr('tplPreview')}
-              </span>
-              <span className="tcard__hover-meta">
-                {layoutName} · {opening.label}
-              </span>
+          <TemplatePreview template={template} showOpening={false} />
+          <span className="tcard__hover" aria-hidden="true">
+            <span className="tcard__hover-title">
+              <Icon name="external" size={14} />
+              {tr('cardFullView')}
             </span>
-          </button>
+            <span className="tcard__hover-meta">
+              {layoutName} · {opening.label}
+            </span>
+          </span>
         </Link>
       </div>
 

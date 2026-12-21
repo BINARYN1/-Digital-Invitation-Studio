@@ -21,6 +21,7 @@ import {
 } from '../lib/qr';
 import { resolveRsvpTransport } from '../lib/rsvp';
 import { visitorId } from '../lib/visitor';
+import { trackProductEvent } from '../lib/product-analytics';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { resolveOpening } from '../lib/openings';
 import { resolveTemplatePhoto } from '../lib/invitation';
@@ -276,6 +277,7 @@ export function PublicInvitationPage() {
       showNote('shareFailed');
       return;
     }
+    trackProductEvent('share_action', { source: 'public' });
     try {
       if (canUseWebShare()) {
         const shared = await shareNative({
@@ -310,6 +312,7 @@ export function PublicInvitationPage() {
 
   const submitRsvp = async (input: RsvpInput): Promise<{ queued?: boolean } | void> => {
     if (!invitation) return;
+    trackProductEvent('rsvp_interaction', { source: invitation.remoteId ? 'cloud' : 'local' });
     let queued = false;
     // Hosted invitation: the answer belongs on the server, so the host sees it
     // on any device. Without a connection it is queued on this device and the

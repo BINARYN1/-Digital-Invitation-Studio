@@ -7,7 +7,7 @@ const configured = (import.meta.env.VITE_SITE_URL as string | undefined)?.trim()
 export const SITE_NAME = 'Taklifnoma Studio';
 
 export const SITE_DESCRIPTION =
-  'Premium raqamli taklifnomalar: 105 shablon, vizual muharrir, 3D ochilish, musiqa va RSVP.';
+  'Premium raqamli taklifnomalar: 211 shablon, vizual muharrir, 3D ochilish, musiqa va RSVP.';
 
 export function siteOrigin(): string {
   if (configured) return configured.replace(/\/$/, '');

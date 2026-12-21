@@ -257,7 +257,9 @@ function Footer() {
         <div className="footer__col">
           <span className="footer__label">{tr('footerContact')}</span>
           <span className="footer__muted">{tr('footerLocation')}</span>
-          <span className="footer__muted">hello@taklifnoma.studio</span>
+          <a className="footer__muted" href="mailto:hello@taklifnoma.studio">hello@taklifnoma.studio</a>
+          <Link to="/maxfiylik">{tr('footerPrivacy')}</Link>
+          <Link to="/shartlar">{tr('footerTerms')}</Link>
         </div>
       </div>
       <div className="page footer__base">

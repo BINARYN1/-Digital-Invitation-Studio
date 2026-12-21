@@ -4,6 +4,13 @@ import { resolveInvitationVideo, resolveScrollFilm } from '../src/lib/designs.ts
 import { resolveOpeningExperience } from '../src/lib/opening-experiences.ts';
 import { previewInvitation } from '../src/lib/invitation.ts';
 import { applyTemplateToInvitation } from '../src/lib/invitation.ts';
+import {
+  computeFunnel,
+  sanitizeAnalyticsProps,
+  segmentSession,
+  summarizeSegments,
+  type ProductEventRecord,
+} from '../src/lib/product-analytics.ts';
 
 describe('template registry', () => {
   test('has 211 templates', () => {
@@ -53,6 +60,74 @@ describe('video mapping', () => {
       expect(resolveInvitationVideo(invitation).hasVideo).toBe(false);
       expect(resolveScrollFilm(invitation)).toBeNull();
     }
+  });
+});
+
+describe('product analytics privacy and funnel', () => {
+  test('drops sensitive keys and unknown values', () => {
+    const clean = sanitizeAnalyticsProps({
+      templateId: 'nikoh-zarafshon',
+      // @ts-expect-error keys outside the whitelist must never be recorded
+      email: 'guest@example.com',
+      // @ts-expect-error keys outside the whitelist must never be recorded
+      message: 'private note',
+      // @ts-expect-error keys outside the whitelist must never be recorded
+      token: 'secret-token',
+      value: 'x'.repeat(200),
+      category: 'nikoh',
+      kind: undefined,
+      route: 'catalog',
+    });
+    expect(clean).toEqual({
+      templateId: 'nikoh-zarafshon',
+      value: 'x'.repeat(48),
+      category: 'nikoh',
+      route: 'catalog',
+    });
+  });
+
+  test('computes funnel steps and drop-offs per session', () => {
+    const at = '2026-12-21T10:00:00.000Z';
+    const events: ProductEventRecord[] = [
+      // Session A: visits, browses, selects, edits, publishes.
+      { event: 'home_visit', at, session: 's1' },
+      { event: 'catalog_visit', at, session: 's1' },
+      { event: 'template_preview', at, session: 's1' },
+      { event: 'template_selected', at, session: 's1' },
+      { event: 'editor_opened', at, session: 's1' },
+      { event: 'edit_started', at, session: 's1' },
+      { event: 'preview_generated', at, session: 's1' },
+      { event: 'publish_attempted', at, session: 's1' },
+      { event: 'publish_completed', at, session: 's1' },
+      // Session B: leaves on the homepage.
+      { event: 'home_visit', at, session: 's2' },
+      // Session C: browses only.
+      { event: 'home_visit', at, session: 's3' },
+      { event: 'catalog_visit', at, session: 's3' },
+      { event: 'template_preview', at, session: 's3' },
+    ];
+    const funnel = computeFunnel(events);
+    expect(funnel.totalSessions).toBe(3);
+    const byId = Object.fromEntries(funnel.steps.map((step) => [step.id, step.sessions]));
+    expect(byId.visited).toBe(3);
+    expect(byId.browsed_catalog).toBe(2);
+    expect(byId.previewed_template).toBe(2);
+    expect(byId.selected_template).toBe(1);
+    expect(byId.published).toBe(1);
+    const selected = funnel.steps.find((step) => step.id === 'selected_template');
+    expect(selected?.dropped).toBe(1);
+    expect(selected?.rate).toBeCloseTo(1 / 3, 5);
+
+    const segments = summarizeSegments(events);
+    expect(segments.counts).toEqual({
+      left_immediately: 1,
+      browsed_only: 1,
+      selected_only: 0,
+      edited_not_published: 0,
+      published: 1,
+    });
+    expect(segmentSession(new Set(['template_selected']))).toBe('selected_only');
+    expect(segmentSession(new Set(['edit_started']))).toBe('edited_not_published');
   });
 });
 

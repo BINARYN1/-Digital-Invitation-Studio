@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useStudio } from '../state/StudioContext';
 import { TemplateCard, isNewTemplate } from '../components/TemplateCard';
@@ -16,6 +16,8 @@ import { MotionReveal } from '../components/Motion';
 import { previewOpening } from '../lib/templates/preview';
 import { categoryDescription, categoryName, fill, useLanguage } from '../lib/i18n';
 import { NotFoundPage } from './NotFound';
+import { trackProductEvent } from '../lib/product-analytics';
+import { absoluteUrl } from '../lib/site';
 import '../styles/template-5.css';
 
 type SortKey = 'curated' | 'new' | 'name' | 'layout' | 'style';
@@ -76,10 +78,22 @@ export function TemplatesPage() {
     setSearch(next, { replace: true });
   };
   const setQuery = (value: string) => setParam('q', value, '');
-  const setSort = (value: string) => setParam('sort', value, 'curated');
-  const setStyle = (value: string) => setParam('style', value, 'all');
-  const setTone = (value: string) => setParam('tone', value, 'all');
-  const setFont = (value: string) => setParam('font', value, 'all');
+  const setSort = (value: string) => {
+    trackProductEvent('filter_used', { filter: 'sort', value });
+    setParam('sort', value, 'curated');
+  };
+  const setStyle = (value: string) => {
+    trackProductEvent('filter_used', { filter: 'style', value });
+    setParam('style', value, 'all');
+  };
+  const setTone = (value: string) => {
+    trackProductEvent('filter_used', { filter: 'tone', value });
+    setParam('tone', value, 'all');
+  };
+  const setFont = (value: string) => {
+    trackProductEvent('filter_used', { filter: 'font', value });
+    setParam('font', value, 'all');
+  };
   const setOnlyFavorites = (value: boolean) => setParam('fav', value ? '1' : '', '');
   const setOnly3D = (value: boolean) => setParam('3d', value ? '1' : '', '');
   const setOnlyInteractive = (value: boolean) => setParam('interactive', value ? '1' : '', '');
@@ -87,6 +101,24 @@ export function TemplatesPage() {
   useEffect(() => {
     setRecentIds(readRecentTemplates());
   }, []);
+
+  // Count a search only after typing pauses, never on every keystroke, and
+  // never send the typed words — only that a search happened.
+  const lastSearch = useRef('');
+  useEffect(() => {
+    const needle = query.trim();
+    if (!needle) {
+      lastSearch.current = '';
+      return;
+    }
+    const id = window.setTimeout(() => {
+      if (lastSearch.current !== needle) {
+        lastSearch.current = needle;
+        trackProductEvent('search_used', { route: 'catalog' });
+      }
+    }, 700);
+    return () => window.clearTimeout(id);
+  }, [query]);
 
   /**
    * Popularity comes from real view records of this workspace, never from a
@@ -184,11 +216,17 @@ export function TemplatesPage() {
 
   const use = useCallback(
     (template: Template) => {
+      trackProductEvent('template_selected', { templateId: template.id, source: 'catalog' });
       const invitation = createInvitation(template);
       navigate(`/editor/${invitation.id}`);
     },
     [createInvitation, navigate],
   );
+
+  const openPreview = useCallback((template: Template) => {
+    trackProductEvent('template_preview', { templateId: template.id, route: 'catalog' });
+    setPreviewTemplate(template);
+  }, []);
 
   const toggleFav = useCallback(
     (item: Template) => toggleFavorite(item.id),
@@ -196,6 +234,7 @@ export function TemplatesPage() {
   );
 
   const setCategory = (id: string) => {
+    trackProductEvent('category_select', { category: id });
     if (locked) {
       navigate(id === 'all' ? '/shablonlar' : `/kategoriya/${id}`);
       return;
@@ -207,6 +246,7 @@ export function TemplatesPage() {
   };
 
   const clearFilters = () => {
+    trackProductEvent('filter_used', { filter: 'clear' });
     setSearch(new URLSearchParams(), { replace: true });
   };
 
@@ -229,6 +269,14 @@ export function TemplatesPage() {
     <>
       <Seo
         title={`${locked ? categoryName(language, locked.id, locked.name) : tr('navTemplates')} — Taklifnoma Studio`}
+        url={absoluteUrl(locked ? `/kategoriya/${locked.id}` : '/shablonlar')}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: locked ? categoryName(language, locked.id, locked.name) : tr('navTemplates'),
+          url: absoluteUrl(locked ? `/kategoriya/${locked.id}` : '/shablonlar'),
+          isPartOf: { '@type': 'WebSite', name: 'Taklifnoma Studio', url: absoluteUrl('/') },
+        }}
         description={
           locked
             ? fill(tr('tplLockedSeo'), {
@@ -469,7 +517,7 @@ export function TemplatesPage() {
                     favorite={favorites.includes(template.id)}
                     onToggleFavorite={toggleFav}
                     onUse={use}
-                    onOpen={setPreviewTemplate}
+                    onOpen={openPreview}
                   />
                 </MotionReveal>
               ))}

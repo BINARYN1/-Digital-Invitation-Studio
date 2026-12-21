@@ -9,6 +9,8 @@
  * - `supabaseError` turns PostgREST/network failures into the same shape.
  */
 
+import { trackProductEvent } from './product-analytics';
+
 export type ErrorKind =
   | 'offline'
   | 'network'
@@ -331,6 +333,13 @@ export function reportError(error: unknown, context: ErrorContext): AppError {
     online: isOnline(),
     page: typeof window !== 'undefined' ? window.location.pathname : '',
   };
+
+  // Count errors in the funnel with only safe labels — never the message.
+  trackProductEvent('error_encountered', {
+    area: context.area,
+    action: context.action,
+    kind: normalized.kind,
+  });
 
   if (isDev()) {
     const fingerprint = `${normalized.kind}|${normalized.code ?? ''}|${report.developerMessage}|${context.area}|${context.action ?? ''}`;

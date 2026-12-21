@@ -27,6 +27,8 @@ import { recordRecentTemplate } from '../lib/templates/recent';
 import { videoFamilyOf } from '../components/TemplateCard';
 import { musicEngine } from '../lib/music';
 import { getQualityProfile } from '../lib/quality';
+import { trackProductEvent } from '../lib/product-analytics';
+import { absoluteUrl } from '../lib/site';
 import type { Template } from '../lib/types';
 import { categoryDescription, categoryName, fill, useLanguage } from '../lib/i18n';
 
@@ -135,6 +137,7 @@ export function TemplateDetailPage() {
 
   const use = useCallback(
     (item: Template) => {
+      trackProductEvent('template_selected', { templateId: item.id, source: 'detail' });
       const invitation = createInvitation(item);
       navigate(`/editor/${invitation.id}`);
     },
@@ -292,6 +295,25 @@ export function TemplateDetailPage() {
       <Seo
         title={fill(tr('tdTplSeo'), { name: template.name, category: categoryTitle })}
         description={`${template.name}: ${styleLine(template)}. ${template.description}`}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'CreativeWork',
+          name: template.name,
+          description: template.description,
+          genre: categoryTitle,
+          url: absoluteUrl(`/shablon/${template.id}`),
+          image: absoluteUrl('/images/og-default.jpg'),
+          isPartOf: {
+            '@type': 'CollectionPage',
+            name: 'Taklifnoma Studio templates',
+            url: absoluteUrl('/shablonlar'),
+          },
+          provider: {
+            '@type': 'Organization',
+            name: 'Taklifnoma Studio',
+            url: absoluteUrl('/'),
+          },
+        }}
       />
 
       <div className="page mk-head td__head">

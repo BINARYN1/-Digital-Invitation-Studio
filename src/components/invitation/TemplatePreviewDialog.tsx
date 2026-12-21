@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../Icon';
 import { useStudio } from '../../state/StudioContext';
-import { useLanguage } from '../../lib/i18n';
+import { categoryName, useLanguage } from '../../lib/i18n';
 import { TemplatePreview } from './TemplatePreview';
 import { previewOpening } from '../../lib/templates/preview';
 import type { Template } from '../../lib/types';
@@ -25,7 +25,7 @@ export function TemplatePreviewDialog({
   onClose,
   onUse,
 }: TemplatePreviewDialogProps) {
-  const { tr } = useLanguage();
+  const { language, tr } = useLanguage();
   const { createInvitation } = useStudio();
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnRef = useRef<HTMLElement | null>(null);
@@ -83,7 +83,9 @@ export function TemplatePreviewDialog({
       <div className="tplp__panel" ref={panelRef}>
         <header className="tplp__head">
           <div className="tplp__meta">
-            <span className="tplp__eyebrow">{template.category} · {template.name}</span>
+            <span className="tplp__eyebrow">
+              {categoryName(language, template.category)} · {template.name}
+            </span>
             <h2 id="tplp-title" className="display display--md">{template.name}</h2>
           </div>
           <button ref={closeRef} type="button" className="icon-btn" onClick={close} aria-label={tr('commonClose')}>

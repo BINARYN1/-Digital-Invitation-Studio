@@ -10,6 +10,7 @@ import { ScrollScrubVideo } from '../components/experience/ScrollScrubVideo';
 import { CountUp, MotionReveal } from '../components/Motion';
 import { categoryName, fill, useLanguage } from '../lib/i18n';
 import type { Template } from '../lib/types';
+import { trackProductEvent } from '../lib/product-analytics';
 import '../styles/home.css';
 
 const LIVE_IDS = ['nikoh-zarafshon', 'fotiha-oqshomi', 'yubiley-60'];
@@ -87,6 +88,23 @@ export function HomePage() {
 
   const featuredCategory = featured ? getCategory(featured.category) : null;
 
+  const faqItems = [
+    { q: tr('homeFaqQ1'), a: tr('homeFaqA1') },
+    { q: tr('homeFaqQ2'), a: tr('homeFaqA2') },
+    { q: tr('homeFaqQ3'), a: tr('homeFaqA3') },
+    { q: tr('homeFaqQ4'), a: tr('homeFaqA4') },
+    { q: tr('homeFaqQ5'), a: tr('homeFaqA5') },
+  ];
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  };
+
   // The film sits below the sticky bar, so the pinned stage must measure it.
   useEffect(() => {
     const nav = document.querySelector<HTMLElement>('.nav');
@@ -111,7 +129,7 @@ export function HomePage() {
 
   return (
     <>
-      <Seo title={tr('homeSeoTitle')} description={tr('homeSeoDescription')} />
+      <Seo title={tr('homeSeoTitle')} description={tr('homeSeoDescription')} jsonLd={faqJsonLd} />
 
       <div className="hm-film">
         <ScrollScrubVideo
@@ -138,12 +156,20 @@ export function HomePage() {
                 </h1>
                 <p className="hm-hero__text">{tr('homeHeroText')}</p>
                 <div className="hm-hero__actions">
-                  <Link to="/shablonlar" className="btn btn--light">
+                  <Link
+                    to="/shablonlar"
+                    className="btn btn--light"
+                    onClick={() => trackProductEvent('hero_cta_click', { target: 'catalog' })}
+                  >
                     {tr('homeHeroCta')}
                     <Icon name="arrow-right" size={15} />
                   </Link>
                   {featured ? (
-                    <Link to={`/shablon/${featured.id}`} className="btn btn--outline-light">
+                    <Link
+                      to={`/shablon/${featured.id}`}
+                      className="btn btn--outline-light"
+                      onClick={() => trackProductEvent('hero_cta_click', { target: 'sample' })}
+                    >
                       {tr('homeHeroSample')}
                     </Link>
                   ) : null}
@@ -476,6 +502,33 @@ export function HomePage() {
                 <p className="hm-cap__text">{tr(capability.text)}</p>
                 <p className="hm-cap__note">{tr(capability.note)}</p>
               </MotionReveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="hm-faq" id="savollar">
+        <div className="page">
+          <ChapterHead
+            number="07"
+            label={tr('homeFaqEyebrow').replace(/^07\s*—\s*/, '')}
+            title={
+              <>
+                {tr('homeFaqTitleA')} <em>{tr('homeFaqTitleB')}</em>
+              </>
+            }
+            note={tr('homeFaqNote')}
+          />
+          <div className="hm-faq__list">
+            {faqItems.map((item, index) => (
+              <details key={item.q} className="hm-faq__item">
+                <summary className="hm-faq__summary">
+                  <span className="hm-faq__num">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="hm-faq__q">{item.q}</span>
+                  <Icon name="chevron-down" size={16} className="hm-faq__icon" />
+                </summary>
+                <p className="hm-faq__a">{item.a}</p>
+              </details>
             ))}
           </div>
         </div>

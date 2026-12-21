@@ -3,9 +3,21 @@ import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { SiteLayout } from './components/Layout';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomePage } from './pages/Home';
-import { TemplatesPage } from './pages/Templates';
-import { DashboardPage } from './pages/Dashboard';
 import { NotFoundPage } from './pages/NotFound';
+import { trackProductEvent } from './lib/product-analytics';
+
+const TemplatesPage = lazy(() =>
+  import('./pages/Templates').then((module) => ({ default: module.TemplatesPage })),
+);
+const DashboardPage = lazy(() =>
+  import('./pages/Dashboard').then((module) => ({ default: module.DashboardPage })),
+);
+const PrivacyPage = lazy(() =>
+  import('./pages/Legal').then((module) => ({ default: module.PrivacyPage })),
+);
+const TermsPage = lazy(() =>
+  import('./pages/Legal').then((module) => ({ default: module.TermsPage })),
+);
 
 // The editor, public invitation and admin panel pull in heavy code (3D scenes,
 // QR, music synthesis), so they load on demand.
@@ -188,15 +200,55 @@ function RouteScrollManager() {
   return null;
 }
 
+/**
+ * Records funnel entry points for the public journey. Only fixed event names
+ * are sent — no page path, slug, name or guest token (see product-analytics).
+ */
+function RouteAnalytics() {
+  const { pathname } = useLocation();
+  const last = useRef('');
+  useEffect(() => {
+    if (pathname === last.current) return;
+    last.current = pathname;
+    if (pathname === '/') {
+      trackProductEvent('home_visit');
+    } else if (pathname === '/shablonlar' || pathname.startsWith('/kategoriya/')) {
+      trackProductEvent('catalog_visit', { route: 'catalog' });
+    } else if (pathname.startsWith('/shablon/')) {
+      trackProductEvent('template_view', { route: 'template' });
+    } else if (pathname.startsWith('/editor/')) {
+      trackProductEvent('editor_opened', { route: 'editor' });
+    } else if (pathname.startsWith('/i/')) {
+      trackProductEvent('invitation_view', { route: 'invitation' });
+    }
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <>
       <RouteScrollManager />
+      <RouteAnalytics />
       <Routes>
         <Route element={<SiteLayout />}>
           <Route index element={<HomePage />} />
-          <Route path="/shablonlar" element={<TemplatesPage />} />
-          <Route path="/kategoriya/:id" element={<TemplatesPage />} />
+          <Route
+            path="/shablonlar"
+            element={
+              <LazyRoute>
+                <TemplatesPage />
+              </LazyRoute>
+            }
+          />
+          <Route
+            path="/kategoriya/:id"
+            element={
+              <LazyRoute>
+                <TemplatesPage />
+              </LazyRoute>
+            }
+          />
           <Route
             path="/shablon/:id"
             element={
@@ -205,7 +257,30 @@ export default function App() {
               </LazyRoute>
             }
           />
-          <Route path="/boshqaruv" element={<DashboardPage />} />
+          <Route
+            path="/boshqaruv"
+            element={
+              <LazyRoute>
+                <DashboardPage />
+              </LazyRoute>
+            }
+          />
+          <Route
+            path="/maxfiylik"
+            element={
+              <LazyRoute>
+                <PrivacyPage />
+              </LazyRoute>
+            }
+          />
+          <Route
+            path="/shartlar"
+            element={
+              <LazyRoute>
+                <TermsPage />
+              </LazyRoute>
+            }
+          />
           <Route
             path="/boshqaruv/mehmonlar/:id"
             element={

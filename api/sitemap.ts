@@ -5,6 +5,8 @@
  * the query and by the RLS policy; nothing private reaches the file.
  */
 
+import sitemapPaths from '../src/lib/templates/sitemap-paths.json';
+
 interface RequestLike {
   url?: string;
   headers?: Record<string, string | string[] | undefined>;
@@ -48,9 +50,19 @@ export default async function handler(req: RequestLike, res: ResponseLike): Prom
   const base = env('SUPABASE_URL');
   const key = env('SUPABASE_ANON_KEY');
 
-  const urls: { loc: string; lastmod?: string }[] = [
-    { loc: `${site}/` },
-    { loc: `${site}/shablonlar` },
+  const urls: { loc: string; lastmod?: string; changefreq?: string }[] = [
+    { loc: `${site}/`, changefreq: 'weekly' },
+    { loc: `${site}/shablonlar`, changefreq: 'weekly' },
+    ...sitemapPaths.categories.map((id) => ({
+      loc: `${site}/kategoriya/${encodeURIComponent(id)}`,
+      changefreq: 'weekly',
+    })),
+    ...sitemapPaths.templates.map((id) => ({
+      loc: `${site}/shablon/${encodeURIComponent(id)}`,
+      changefreq: 'monthly',
+    })),
+    { loc: `${site}/maxfiylik`, changefreq: 'yearly' },
+    { loc: `${site}/shartlar`, changefreq: 'yearly' },
   ];
 
   if (base && key) {
@@ -83,7 +95,7 @@ ${urls
     (item) =>
       `  <url><loc>${xmlEscape(item.loc)}</loc>${
         item.lastmod ? `<lastmod>${item.lastmod}</lastmod>` : ''
-      }</url>`,
+      }${item.changefreq ? `<changefreq>${item.changefreq}</changefreq>` : ''}</url>`,
   )
   .join('\n')}
 </urlset>`;
