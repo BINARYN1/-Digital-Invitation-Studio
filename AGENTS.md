@@ -27,6 +27,8 @@ relevant skill files** in `.agents/skills/`:
 | Advanced invitation editor UX, layout, tools, state, autosave | `.agents/skills/advanced-invitation-editor/SKILL.md` |
 | Invitation music and audio experience, player, rights | `.agents/skills/music-audio-experience/SKILL.md` |
 | Photography and gallery experience, image presentation | `.agents/skills/photography-gallery/SKILL.md` |
+| Invitation animation and interaction library, reusable patterns | `.agents/skills/animation-interaction-library/SKILL.md` |
+| Photography and gallery experience, image presentation | `.agents/skills/photography-gallery/SKILL.md` |
 | Template creation engine, config, validation, developer documentation | `.agents/skills/template-creation-engine/SKILL.md` |
 | Template regression validation | `.agents/skills/template-regression-qa/SKILL.md` |
 | Video rendering debugging | `.agents/skills/video-rendering-debugging/SKILL.md` |
@@ -49,7 +51,7 @@ relevant skill files** in `.agents/skills/`:
 | Final release gate and checklist | `.agents/skills/production-release-checklist/SKILL.md` |
 
 `docs/DEVELOPMENT-SKILLS.md` maps tasks to skills and describes the standard
-workflow. There are 72 project skills in `.agents/skills/`:
+workflow. There are 73 project skills in `.agents/skills/`:
 `accessibility`, `performance-optimization`, `vercel-react-best-practices`
 (existing, preserved) plus `gsap-motion-design`,
 `cinematic-video-integration`, `invitation-art-direction`,
@@ -79,6 +81,7 @@ workflow. There are 72 project skills in `.agents/skills/`:
 `advanced-invitation-editor`,
 `music-audio-experience`,
 `photography-gallery`,
+`animation-interaction-library`,
 `production-release-engineering`.
 Do not delete or overwrite existing skills.
 
