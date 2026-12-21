@@ -11,6 +11,7 @@ import {
   summarizeSegments,
   type ProductEventRecord,
 } from '../src/lib/product-analytics.ts';
+import { assignExperiment } from '../src/lib/experiments.ts';
 
 describe('template registry', () => {
   test('has 211 templates', () => {
@@ -99,6 +100,7 @@ describe('product analytics privacy and funnel', () => {
       { event: 'preview_generated', at, session: 's1' },
       { event: 'publish_attempted', at, session: 's1' },
       { event: 'publish_completed', at, session: 's1' },
+      { event: 'share_action', at, session: 's1' },
       // Session B: leaves on the homepage.
       { event: 'home_visit', at, session: 's2' },
       // Session C: browses only.
@@ -114,6 +116,7 @@ describe('product analytics privacy and funnel', () => {
     expect(byId.previewed_template).toBe(2);
     expect(byId.selected_template).toBe(1);
     expect(byId.published).toBe(1);
+    expect(byId.shared).toBe(1);
     const selected = funnel.steps.find((step) => step.id === 'selected_template');
     expect(selected?.dropped).toBe(1);
     expect(selected?.rate).toBeCloseTo(1 / 3, 5);
@@ -128,6 +131,31 @@ describe('product analytics privacy and funnel', () => {
     });
     expect(segmentSession(new Set(['template_selected']))).toBe('selected_only');
     expect(segmentSession(new Set(['edit_started']))).toBe('edited_not_published');
+  });
+});
+
+describe('experiment assignment', () => {
+  test('is disabled by default and deterministic when enabled', () => {
+    const experiment = {
+      id: 'home_cta_label',
+      variants: [
+        { id: 'control', weight: 1 },
+        { id: 'short', weight: 1 },
+      ],
+    } as const;
+    expect(assignExperiment(experiment, 'v_abc', false)).toBeNull();
+    const first = assignExperiment(experiment, 'v_abc', true);
+    expect(first === 'control' || first === 'short').toBe(true);
+    expect(assignExperiment(experiment, 'v_abc', true)).toBe(first);
+
+    const counts: Record<string, number> = { control: 0, short: 0 };
+    for (let index = 0; index < 400; index += 1) {
+      const variant = assignExperiment(experiment, `v_${index}`, true);
+      if (variant) counts[variant] += 1;
+    }
+    // Both variants must receive a meaningful share of sessions.
+    expect(counts.control).toBeGreaterThan(80);
+    expect(counts.short).toBeGreaterThan(80);
   });
 });
 

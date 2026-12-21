@@ -90,3 +90,11 @@ A future Admin "Funnel" tab can call `readProductEvents()` / `computeFunnel()` (
 
 - Browser: enable "Do Not Track" or Global Privacy Control, or run `setAnalyticsOptOut(true)` from `src/lib/product-analytics.ts` in the console (writes `taklifnoma.analytics.optout = '1'`).
 - There is no visible Settings toggle yet; see "Remaining problems" in the final audit report.
+
+## Update — round 2
+
+- Funnel now ends with `shared` (`share_action`) after `published`.
+- Dashboard publish and copy-link are instrumented.
+- `share_action` is recorded only after a successful share/copy (public page, editor, dashboard).
+- A/B infrastructure is prepared in `src/lib/experiments.ts`: deterministic per-session assignment, disabled unless `VITE_EXPERIMENTS=1`. No experiment is active or claimed as tested.
+- Unit tests cover the added funnel step and experiment determinism/balance.

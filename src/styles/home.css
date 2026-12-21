@@ -1393,3 +1393,19 @@
     transition: none;
   }
 }
+
+.hm-hero__free {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(247, 241, 230, 0.72);
+}
+
+@media (max-width: 640px) {
+  .hm-hero__free {
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+  }
+}

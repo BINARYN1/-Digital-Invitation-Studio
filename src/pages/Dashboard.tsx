@@ -10,6 +10,8 @@ import { formatLongDate, relativeTime } from '../lib/format';
 import { categoryName, fill, useLanguage } from '../lib/i18n';
 import { isPublishable, validateInvitation } from '../lib/invitation';
 import { Modal } from '../components/Modal';
+import { copyText, safePublicInvitationUrl } from '../lib/qr';
+import { trackProductEvent } from '../lib/product-analytics';
 import type { Invitation } from '../lib/types';
 import '../styles/dashboard-start.css';
 
@@ -181,6 +183,7 @@ export function DashboardPage() {
    * reported instead of showing a link that is still private.
    */
   const publish = async (invitation: Invitation) => {
+    trackProductEvent('publish_attempted', { route: 'dashboard' });
     if (!isPublishable(invitation)) {
       setNotice(
         fill(tr('dashNoticeIncomplete'), { title: invitation.title }),
@@ -190,6 +193,9 @@ export function DashboardPage() {
     setNotice(null);
     const publishedAt = new Date().toISOString();
     setStatus(invitation.id, 'published');
+    trackProductEvent('publish_completed', {
+      result: cloudReady && account ? 'cloud-pending' : 'local',
+    });
     if (!cloudReady || !account) {
       setNotice(
         fill(tr('dashNoticeLocal'), { title: invitation.title }),
@@ -315,6 +321,18 @@ export function DashboardPage() {
     setCategoryFilter('all');
     setFilter('all');
     setSort('updated');
+  };
+
+  const copyLink = (invitation: Invitation) => {
+    const url = invitation.status === 'published' ? safePublicInvitationUrl(invitation.slug) : null;
+    if (!url) {
+      setNotice(tr('edShareNotReady'));
+      return;
+    }
+    void copyText(url).then((ok) => {
+      setNotice(ok ? tr('dashLinkCopied') : tr('edShareCopyFailed'));
+      if (ok) trackProductEvent('share_action', { source: 'dashboard' });
+    });
   };
 
   const message = notice ?? cloudNote;
@@ -731,6 +749,18 @@ export function DashboardPage() {
                         >
                           <Icon name="check" size={14} />
                           {publishingId === invitation.id ? tr('dashPublishing') : tr('dashPublish')}
+                        </button>
+                      ) : null}
+                      {!archived && invitation.status === 'published' ? (
+                        <button
+                          type="button"
+                          className="btn btn--sm btn--secondary proj-card__copy"
+                          onClick={() => copyLink(invitation)}
+                          aria-label={`${invitation.title} — ${tr('dashCopyLink')}`}
+                          title={tr('dashCopyLink')}
+                        >
+                          <Icon name="copy" size={14} />
+                          {tr('dashCopyLink')}
                         </button>
                       ) : null}
                     </div>

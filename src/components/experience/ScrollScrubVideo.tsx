@@ -9,6 +9,8 @@ interface ScrollScrubVideoProps {
   /** Desktop (landscape) and mobile (portrait) renditions. */
   desktop: string;
   mobile?: string;
+  /** Optional smaller WebM desktop rendition; MP4 stays as the fallback. */
+  webm?: string;
   poster: string;
   kicker: string;
   title: string;
@@ -48,6 +50,7 @@ interface ScrollScrubVideoProps {
 export function ScrollScrubVideo({
   desktop,
   mobile,
+  webm,
   poster,
   kicker,
   title,
@@ -64,6 +67,16 @@ export function ScrollScrubVideo({
   const seekingRef = useRef(false);
 
   const [source, setSource] = useState(desktop);
+  // Lazy initialiser probes once before the first video request, so a capable
+  // desktop browser never downloads the larger MP4 first.
+  const [webmSupported] = useState(() => {
+    if (!webm || typeof document === 'undefined') return false;
+    try {
+      return Boolean(document.createElement('video').canPlayType('video/webm'));
+    } catch {
+      return false;
+    }
+  });
   const [reduced, setReduced] = useState(false);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
@@ -109,11 +122,13 @@ export function ScrollScrubVideo({
     return () => connection.removeEventListener?.('change', sync);
   }, []);
 
+  const useWebm = Boolean(webm && source === desktop && webmSupported);
+
   // A new rendition starts on a dark frame; hold the poster until its first
   // frame is decoded.
   useEffect(() => {
     setReady(false);
-  }, [source]);
+  }, [source, useWebm]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -207,7 +222,7 @@ export function ScrollScrubVideo({
       video.removeEventListener('seeked', onSeeked);
       if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
     };
-  }, [reduced, limited, source]);
+  }, [reduced, limited, source, useWebm]);
 
   const handleMeta = () => {
     // Metadata alone has no decoded frame; showing the film then flashes black.
@@ -241,9 +256,9 @@ export function ScrollScrubVideo({
           />
           {showVideo ? (
             <video
+              key={`${source}:${useWebm ? 'webm' : 'mp4'}`}
               ref={videoRef}
               className={`cine__video${ready ? ' is-ready' : ''}`}
-              src={source}
               poster={poster}
               muted
               playsInline
@@ -265,7 +280,10 @@ export function ScrollScrubVideo({
                 setReady(false);
               }}
               aria-hidden="true"
-            />
+            >
+              {useWebm && webm ? <source src={webm} type="video/webm" /> : null}
+              <source src={source} type={source.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
+            </video>
           ) : null}
 
           <div className="cine__veil" aria-hidden="true" />

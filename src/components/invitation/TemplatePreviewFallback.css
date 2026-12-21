@@ -1,0 +1,59 @@
+/* Minimal skeleton styles for LazyTemplatePreview before the full preview CSS loads. */
+.tprev {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 820 / 1180;
+  overflow: hidden;
+  background: var(--tprev-paper, #f7f2e9);
+  color: var(--tprev-ink, #221c17);
+}
+
+.tprev__skeleton {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--tprev-paper, #f7f2e9);
+}
+
+.tprev__skeleton i {
+  display: block;
+  width: 34%;
+  height: 2px;
+  background: var(--tprev-line, #e8ded0);
+}
+
+.tprev__skeleton i:nth-child(1) {
+  width: 18%;
+  height: 3px;
+  background: var(--tprev-accent, #c9a86a);
+  opacity: 0.7;
+}
+
+.tprev__skeleton i:nth-child(2) {
+  width: 44%;
+  height: 10px;
+}
+
+.tprev__skeleton i:nth-child(3) {
+  width: 28%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tprev__skeleton i {
+    animation: tprevFallbackPulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes tprevFallbackPulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}

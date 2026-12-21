@@ -331,6 +331,11 @@ export const FUNNEL_STEPS: FunnelStep[] = [
     label: 'Published successfully',
     events: ['publish_completed'],
   },
+  {
+    id: 'shared',
+    label: 'Shared an invitation',
+    events: ['share_action'],
+  },
 ];
 
 export interface FunnelRow {

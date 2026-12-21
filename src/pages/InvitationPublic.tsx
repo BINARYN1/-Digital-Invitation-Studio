@@ -277,7 +277,11 @@ export function PublicInvitationPage() {
       showNote('shareFailed');
       return;
     }
-    trackProductEvent('share_action', { source: 'public' });
+    const finishCopy = async () => {
+      const copied = await copyText(url);
+      showNote(copied ? 'shareCopied' : 'shareFailed');
+      if (copied) trackProductEvent('share_action', { source: 'public' });
+    };
     try {
       if (canUseWebShare()) {
         const shared = await shareNative({
@@ -285,12 +289,15 @@ export function PublicInvitationPage() {
           text: t(language, 'shareText'),
           url,
         });
-        if (shared) return;
+        if (shared) {
+          trackProductEvent('share_action', { source: 'public' });
+          return;
+        }
       }
-      showNote((await copyText(url)) ? 'shareCopied' : 'shareFailed');
+      await finishCopy();
     } catch (error) {
       if ((error as { name?: string } | null)?.name === 'AbortError') return;
-      showNote((await copyText(url)) ? 'shareCopied' : 'shareFailed');
+      await finishCopy();
     }
   };
 

@@ -128,6 +128,7 @@ export const PAGE_ENTRIES = {
   homeHeroText: ['Muhri bosilgan konvert, jonli musiqa va bitta havolada butun marosim. Shablondan boshlang — matn, surat va sanani o‘zingizga moslang.', 'Конверт с сургучной печатью, живая музыка и вся церемония в одной ссылке. Начните с шаблона — адаптируйте текст, фото и дату.', 'A sealed envelope, live music and the whole celebration in one link. Start from a template and adapt the text, photos and date.'],
   homeHeroCta: ['Taklifnoma yaratish', 'Создать приглашение', 'Create an invitation'],
   homeHeroSample: ['Namunani ochish', 'Открыть образец', 'Open a sample'],
+  homeHeroFree: ['Bepul boshlash · Ro‘yxatdan o‘tish shart emas', 'Бесплатный старт · Регистрация не нужна', 'Free to start · No sign-up needed'],
   homeHeroHint: ['Suring — film boshlanadi', 'Прокрутите — фильм начнётся', 'Scroll — the film begins'],
   homeStatTemplates: ['shablon', 'шаблонов', 'templates'],
   homeStatCategories: ['tadbir turi', 'видов событий', 'event types'],
@@ -277,7 +278,12 @@ export const PAGE_ENTRIES = {
   tplFactTypography: ['Tipografiya', 'Типографика', 'Typography'],
   tplFactStyle: ['Usul', 'Стиль', 'Style'],
   tplFilmStop: ['Tishtagib ko‘rish', 'Пауза', 'Pause'],
-  tplFilmPlay: ['Ochish', 'Включить', 'Play'],
+  tplFilmPlay: ['Videoni ko‘rish', 'Показать видео', 'Play film'],
+  tplFilmMuted: ['Ovozsiz film ko‘rinishi', 'Видео без звука', 'Muted film preview'],
+  tplFilmError: ['Film yuklanmadi — taklifnoma ko‘rinishi ko‘rsatilmoqda.', 'Видео не загрузилось — показан вид приглашения.', 'The film could not load — showing the invitation instead.'],
+  tplOnlyVideo: ['Videoli', 'С видео', 'With video'],
+  dashCopyLink: ['Havolani nusxalash', 'Скопировать ссылку', 'Copy link'],
+  dashLinkCopied: ['Havola nusxalandi', 'Ссылка скопирована', 'Link copied'],
 
   /* ---------------- Template card / detail ---------------- */
   cardFullView: ['To‘liq ko‘rish', 'Смотреть полностью', 'View in full'],

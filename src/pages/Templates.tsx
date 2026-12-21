@@ -5,6 +5,8 @@ import { TemplateCard, isNewTemplate } from '../components/TemplateCard';
 import { CategoryChips } from '../components/CategoryChips';
 import { LAYOUTS } from '../lib/templates/catalog';
 import { isInteractiveTemplate } from '../lib/interactive';
+import { previewInvitation } from '../lib/invitation';
+import { resolveInvitationVideo } from '../lib/designs';
 import { DESIGN_STYLES, styleLabel, styleOf } from '../lib/templates/styles';
 import { readRecentTemplates } from '../lib/templates/recent';
 import { TemplatePreview } from '../components/invitation/TemplatePreview';
@@ -63,13 +65,14 @@ export function TemplatesPage() {
   const onlyFavorites = search.get('fav') === '1';
   const only3D = search.get('3d') === '1';
   const onlyInteractive = search.get('interactive') === '1';
+  const onlyVideo = search.get('video') === '1';
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [categoryId, query, sort, style, tone, font, onlyFavorites, only3D, onlyInteractive]);
+  }, [categoryId, query, sort, style, tone, font, onlyFavorites, only3D, onlyVideo, onlyInteractive]);
 
   const setParam = (key: string, value: string, fallback = 'all') => {
     const next = new URLSearchParams(search);
@@ -97,6 +100,10 @@ export function TemplatesPage() {
   const setOnlyFavorites = (value: boolean) => setParam('fav', value ? '1' : '', '');
   const setOnly3D = (value: boolean) => setParam('3d', value ? '1' : '', '');
   const setOnlyInteractive = (value: boolean) => setParam('interactive', value ? '1' : '', '');
+  const setOnlyVideo = (value: boolean) => {
+    trackProductEvent('filter_used', { filter: 'video', value: String(value) });
+    setParam('video', value ? '1' : '', '');
+  };
 
   useEffect(() => {
     setRecentIds(readRecentTemplates());
@@ -164,12 +171,23 @@ export function TemplatesPage() {
     return ids;
   }, [templates]);
 
+  // Film templates, resolved with the same function the guest opening uses.
+  // This is the only source for the "With video" filter, so it cannot drift.
+  const videoIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const template of templates) {
+      if (resolveInvitationVideo(previewInvitation(template)).hasVideo) ids.add(template.id);
+    }
+    return ids;
+  }, [templates]);
+
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const filtered = templates.filter((template) => {
       if (categoryId !== 'all' && template.category !== categoryId) return false;
       if (onlyFavorites && !favorites.includes(template.id)) return false;
       if (only3D && !opening3D.has(template.id)) return false;
+      if (onlyVideo && !videoIds.has(template.id)) return false;
       if (onlyInteractive && !isInteractiveTemplate(template)) return false;
       if (tone === 'dark' && !template.palette.dark) return false;
       if (tone === 'light' && template.palette.dark) return false;
@@ -206,12 +224,14 @@ export function TemplatesPage() {
     sort,
     onlyFavorites,
     only3D,
+    onlyVideo,
     onlyInteractive,
     tone,
     font,
     style,
     favorites,
     opening3D,
+    videoIds,
   ]);
 
   const use = useCallback(
@@ -259,6 +279,7 @@ export function TemplatesPage() {
     query ||
     onlyFavorites ||
     only3D ||
+    onlyVideo ||
     onlyInteractive ||
     tone !== 'all' ||
     font !== 'all' ||
@@ -411,6 +432,14 @@ export function TemplatesPage() {
                 onChange={(event) => setOnly3D(event.target.checked)}
               />
               {tr('tplOnly3d')}
+            </label>
+            <label className="checkbox checkbox--chip">
+              <input
+                type="checkbox"
+                checked={onlyVideo}
+                onChange={(event) => setOnlyVideo(event.target.checked)}
+              />
+              {tr('tplOnlyVideo')}
             </label>
             <label className="checkbox checkbox--chip">
               <input

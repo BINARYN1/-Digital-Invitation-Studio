@@ -5,7 +5,7 @@ import { getCategory } from '../lib/templates/catalog';
 import { styleLine } from '../lib/templates/descriptor';
 import { Seo } from '../components/Seo';
 import { Icon } from '../components/Icon';
-import { TemplatePreview } from '../components/invitation/TemplatePreview';
+import { LazyTemplatePreview } from '../components/invitation/LazyTemplatePreview';
 import { ScrollScrubVideo } from '../components/experience/ScrollScrubVideo';
 import { CountUp, MotionReveal } from '../components/Motion';
 import { categoryName, fill, useLanguage } from '../lib/i18n';
@@ -134,6 +134,7 @@ export function HomePage() {
       <div className="hm-film">
         <ScrollScrubVideo
           desktop="/media/intro-desktop.mp4"
+          webm="/media/intro-desktop.webm"
           mobile="/media/intro-mobile.mp4"
           poster="/images/cinematic/scene-couple.jpg"
           kicker={tr('homeKicker')}
@@ -174,6 +175,7 @@ export function HomePage() {
                     </Link>
                   ) : null}
                 </div>
+                <p className="hm-hero__free">{tr('homeHeroFree')}</p>
               </div>
 
               <div className="hm-hero__foot">
@@ -261,7 +263,7 @@ export function HomePage() {
                   className="hm-plate"
                   aria-label={`${featured.name} — ${tr('homeFeaturedSeeFull')}`}
                 >
-                  <TemplatePreview template={featured} />
+                  <LazyTemplatePreview template={featured} />
                   <span className="hm-plate__tag">{tr('homePlateLive')}</span>
                 </Link>
                 <span className="hm-plate__caption">
@@ -387,7 +389,7 @@ export function HomePage() {
                     <span className="hm-live__dot" />
                     {String(index + 1).padStart(2, '0')}
                   </span>
-                  <TemplatePreview template={template} />
+                  <LazyTemplatePreview template={template} />
                   <span className="hm-live__open">
                     {tr('homeLiveOpen')}
                     <Icon name="external" size={13} />

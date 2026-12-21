@@ -1,10 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../Icon';
 import { useStudio } from '../../state/StudioContext';
 import { categoryName, useLanguage } from '../../lib/i18n';
 import { TemplatePreview } from './TemplatePreview';
 import { previewOpening } from '../../lib/templates/preview';
+import { previewInvitation } from '../../lib/invitation';
+import { resolveInvitationVideo } from '../../lib/designs';
+import { trackProductEvent } from '../../lib/product-analytics';
 import type { Template } from '../../lib/types';
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 interface TemplatePreviewDialogProps {
   template: Template | null;
@@ -30,19 +36,58 @@ export function TemplatePreviewDialog({
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnRef = useRef<HTMLElement | null>(null);
   const [showFilm, setShowFilm] = useState(false);
+  const [filmSrc, setFilmSrc] = useState('');
+  const [filmError, setFilmError] = useState(false);
 
   const panelRef = useRef<HTMLDivElement>(null);
+
+  const preview = useMemo(() => (template ? previewInvitation(template) : null), [template]);
+  const video = useMemo(() => (preview ? resolveInvitationVideo(preview) : null), [preview]);
+  const hasVideo = Boolean(video?.hasVideo);
+
+  // Pick the real template film (desktop or mobile rendition) only when the
+  // visitor asks for it, so the dialog never downloads a film for a still
+  // template and never shows a button that does nothing.
+  useEffect(() => {
+    if (!showFilm || !video?.hasVideo) {
+      setFilmSrc('');
+      return;
+    }
+    const narrow = typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches;
+    setFilmSrc(narrow ? video.mobileSrc : video.desktopSrc);
+  }, [showFilm, video]);
 
   useEffect(() => {
     if (!template) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
     returnRef.current = previouslyFocused;
     setShowFilm(false);
+    setFilmError(false);
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const panel = panelRef.current;
+      if (!panel) return;
+      const nodes = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (node) => node.offsetParent !== null || node === document.activeElement,
+      );
+      if (nodes.length === 0) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (active === first || active === panel || !panel.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !panel.contains(active)) {
+        event.preventDefault();
+        first.focus();
       }
     };
     document.addEventListener('keydown', onKey);
@@ -95,16 +140,47 @@ export function TemplatePreviewDialog({
 
         <div className="tplp__body">
           <div className="tplp__stage">
-            <TemplatePreview template={template} showOpening={false} />
-            <button
-              type="button"
-              className="tplp__film"
-              aria-pressed={showFilm}
-              onClick={() => setShowFilm((value) => !value)}
-            >
-              <Icon name="play" size={12} />
-              {showFilm ? tr('tplFilmStop') : tr('tplFilmPlay')}
-            </button>
+            {showFilm && filmSrc ? (
+              <div className="tplp__filmwrap">
+                <video
+                  key={filmSrc}
+                  className="tplp__video"
+                  src={filmSrc}
+                  poster={video?.desktopPoster}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label={tr('tplFilmMuted')}
+                  onError={() => {
+                    setShowFilm(false);
+                    setFilmError(true);
+                  }}
+                />
+                <span className="tplp__filmnote">{tr('tplFilmMuted')}</span>
+              </div>
+            ) : (
+              <TemplatePreview template={template} showOpening={false} />
+            )}
+            {hasVideo ? (
+              <button
+                type="button"
+                className="tplp__film"
+                aria-pressed={showFilm}
+                onClick={() => {
+                  setFilmError(false);
+                  setShowFilm((value) => !value);
+                  trackProductEvent('template_preview', {
+                    templateId: template.id,
+                    value: showFilm ? 'invitation' : 'film',
+                  });
+                }}
+              >
+                <Icon name={showFilm ? 'pause' : 'play'} size={12} />
+                {showFilm ? tr('tplFilmStop') : tr('tplFilmPlay')}
+              </button>
+            ) : null}
           </div>
 
           <div className="tplp__info">
@@ -144,6 +220,10 @@ export function TemplatePreviewDialog({
                 type="button"
                 className="btn btn--secondary btn--sm"
                 onClick={() => {
+                  trackProductEvent('template_selected', {
+                    templateId: template.id,
+                    source: 'preview-dialog',
+                  });
                   const invitation = createInvitation(template);
                   window.open(`/editor/${invitation.id}`, '_blank', 'noreferrer');
                 }}
@@ -155,6 +235,11 @@ export function TemplatePreviewDialog({
               </button>
             </div>
 
+            {filmError ? (
+              <p className="tplp__note" role="status">
+                {tr('tplFilmError')}
+              </p>
+            ) : null}
             <p className="tplp__note">
               {tr('tplPreviewNote')}
             </p>

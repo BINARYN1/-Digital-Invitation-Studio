@@ -516,9 +516,9 @@ export function EditorPage() {
       flash(tr('edShareNotReady'));
       return;
     }
-    trackProductEvent('share_action', { source: 'editor-copy' });
     void copyText(publicUrl).then((ok) => {
       flash(ok ? tr('edShareCopied') : tr('edShareCopyFailed'));
+      if (ok) trackProductEvent('share_action', { source: 'editor-copy' });
     });
   };
 
