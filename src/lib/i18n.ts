@@ -49,6 +49,7 @@ type Dict = {
   rsvpThanks: string;
   rsvpTitle: string;
   rsvpLede: string;
+  rsvpPreviewNote: string;
   scrollHint: string;
   galleryPhoto: string;
   openPhoto: string;
@@ -134,6 +135,8 @@ const UZ: Dict = {
   rsvpTitle: 'Tashrifingizni tasdiqlang',
   rsvpLede:
     'Javobingiz mezbonlarga joy va dasturxonni rejalashda yordam beradi. Bir daqiqada hal qilinadi.',
+  rsvpPreviewNote:
+    'Bu faqat namuna. RSVP javoblari saqlanmaydi — o‘z taklifnomangizni yaratib, mehmonlar javobini sinab ko‘ring.',
   scrollHint: 'Pastga suring — taklifnoma ochiladi',
   galleryPhoto: 'Taklifnoma surati',
   openPhoto: 'suratni katta ko‘rish',
@@ -218,6 +221,8 @@ const RU: Dict = {
   rsvpThanks: 'RSVP',
   rsvpTitle: 'Подтвердите участие',
   rsvpLede: 'Ваш ответ поможет хозяевам спланировать места и угощение. Это займёт минуту.',
+  rsvpPreviewNote:
+    'Это только образец. Ответы RSVP не сохраняются — создайте своё приглашение и проверьте ответы гостей.',
   scrollHint: 'Прокрутите вниз — приглашение откроется',
   galleryPhoto: 'Фотография приглашения',
   openPhoto: 'открыть фото',
@@ -301,6 +306,8 @@ const EN: Dict = {
   rsvpThanks: 'RSVP',
   rsvpTitle: 'Please confirm your visit',
   rsvpLede: 'Your answer helps the hosts plan seats and catering. It takes a minute.',
+  rsvpPreviewNote:
+    'This is a sample only. RSVP answers are not saved — create your own invitation to test guest replies.',
   scrollHint: 'Scroll down — the invitation opens',
   galleryPhoto: 'Invitation photo',
   openPhoto: 'open photo',

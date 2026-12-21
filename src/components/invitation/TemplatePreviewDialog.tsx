@@ -38,6 +38,8 @@ export function TemplatePreviewDialog({
   const [showFilm, setShowFilm] = useState(false);
   const [filmSrc, setFilmSrc] = useState('');
   const [filmError, setFilmError] = useState(false);
+  const [linkNote, setLinkNote] = useState(false);
+  const draftRef = useRef<{ templateId: string; invitationId: string } | null>(null);
 
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -63,6 +65,8 @@ export function TemplatePreviewDialog({
     returnRef.current = previouslyFocused;
     setShowFilm(false);
     setFilmError(false);
+    setLinkNote(false);
+    draftRef.current = null;
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -114,6 +118,22 @@ export function TemplatePreviewDialog({
   const start = () => {
     onUse(template);
     close();
+  };
+
+  const openInEditor = () => {
+    if (!template) return;
+    // Reuse one draft while the dialog is open, so a double click cannot
+    // create duplicate invitation records in the dashboard.
+    if (draftRef.current?.templateId !== template.id) {
+      const invitation = createInvitation(template);
+      draftRef.current = { templateId: template.id, invitationId: invitation.id };
+    }
+    trackProductEvent('template_selected', {
+      templateId: template.id,
+      source: 'preview-dialog',
+    });
+    const opened = window.open(`/editor/${draftRef.current.invitationId}`, '_blank', 'noreferrer');
+    setLinkNote(!opened);
   };
 
   return (
@@ -219,14 +239,7 @@ export function TemplatePreviewDialog({
               <button
                 type="button"
                 className="btn btn--secondary btn--sm"
-                onClick={() => {
-                  trackProductEvent('template_selected', {
-                    templateId: template.id,
-                    source: 'preview-dialog',
-                  });
-                  const invitation = createInvitation(template);
-                  window.open(`/editor/${invitation.id}`, '_blank', 'noreferrer');
-                }}
+                onClick={openInEditor}
               >
                 {tr('tplPreviewLink')}
               </button>
@@ -238,6 +251,11 @@ export function TemplatePreviewDialog({
             {filmError ? (
               <p className="tplp__note" role="status">
                 {tr('tplFilmError')}
+              </p>
+            ) : null}
+            {linkNote ? (
+              <p className="tplp__note" role="status">
+                {tr('tplPopupBlocked')}
               </p>
             ) : null}
             <p className="tplp__note">

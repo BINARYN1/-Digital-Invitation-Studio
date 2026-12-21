@@ -107,11 +107,11 @@ export function MusicPlayer({ trackId, initialVolume, playing, onToggle }: Music
         type="button"
         className={`xp-icon${playing ? ' is-on' : ''}`}
         onClick={() => setOpen((value) => !value)}
-        aria-label={playing ? 'Musiqa' : 'Musiqa yoqish'}
+        aria-label={tr('musicControl')}
         aria-expanded={open}
         aria-controls="xp-music-panel"
         aria-busy={busy}
-        title={track ? `${track.title} — ${track.mood}` : 'Musiqa'}
+        title={track ? track.title : tr('musicControl')}
       >
         {starting || buffering ? (
           <span className="spinner xp-music__spinner" aria-hidden="true" />
@@ -127,16 +127,16 @@ export function MusicPlayer({ trackId, initialVolume, playing, onToggle }: Music
           tabIndex={-1}
           className="xp-music__panel"
           role="dialog"
-          aria-label="Musiqa"
+          aria-label={tr('musicControl')}
           aria-busy={busy}
         >
           <div className="xp-music__head">
-            <span className="xp-music__kicker">{category?.label ?? 'Musiqa'}</span>
-            <span className="xp-music__title">{track?.title ?? 'Tanlanmagan'}</span>
+            <span className="xp-music__kicker">{category?.label ?? tr('musicControl')}</span>
+            <span className="xp-music__title">{track?.title ?? tr('musicNoTrack')}</span>
             <span className="xp-music__mood">{track?.subtitle ?? ''}</span>
             {track && rights ? (
               <span className="xp-music__meta">
-                {rights.kind === 'recording' ? 'Yozuv' : 'Sintez'} · {trackLengthLabel(track)}
+                {tr(rights.kind === 'recording' ? 'musicRecorded' : 'musicSynth')} · {trackLengthLabel(track)}
               </span>
             ) : null}
           </div>
@@ -205,16 +205,16 @@ export function MusicPlayer({ trackId, initialVolume, playing, onToggle }: Music
               ) : (
                 rights.licence
               )}
-              {rights.attributionRequired ? ' · Muallif ko‘rsatiladi' : ''}
+              {rights.attributionRequired ? tr('musicAttribution') : ''}
             </p>
           ) : null}
 
           <p className="xp-music__note">
             {starting
-              ? 'Musiqa yuklanmoqda. Brauzer ruxsat bersa, darhol boshlanadi.'
+              ? tr('musicLoadingNote')
               : buffering
-                ? 'Ulanish sekin — yozuv yuklanmoqda…'
-                : 'Musiqa faqat siz boshlaganingizda yangraydi.'}
+                ? tr('musicBufferingNote')
+                : tr('musicAutoplayNote')}
           </p>
         </div>
       ) : null}

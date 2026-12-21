@@ -22,6 +22,8 @@ interface RsvpCardProps {
    */
   storageKey?: string;
   language?: Language;
+  /** Sample mode for catalogue previews: shows the options, never saves. */
+  preview?: boolean;
 }
 
 interface SavedAnswer {
@@ -50,7 +52,7 @@ function readSaved(key?: string): SavedAnswer | null {
 }
 
 /** Guest RSVP with a real seat stepper, commit and an edit path. */
-export function RsvpCard({ guest, onSubmit, storageKey, language = 'uz' }: RsvpCardProps) {
+export function RsvpCard({ guest, onSubmit, storageKey, language = 'uz', preview = false }: RsvpCardProps) {
   const tr = (key: Parameters<typeof t>[1]) => t(language, key);
   const options: { id: RsvpAnswer; label: string; note: string }[] = [
     { id: 'yes', label: tr('rsvpYes'), note: tr('rsvpYesNote') },
@@ -139,6 +141,27 @@ export function RsvpCard({ guest, onSubmit, storageKey, language = 'uz' }: RsvpC
     setAnswer(options[next].id);
     optionRefs.current[next]?.focus();
   };
+
+  if (preview) {
+    return (
+      <div className="xp-rsvp xp-rsvp--preview">
+        <div className="xp-options" aria-hidden="true">
+          {options.map((option, index) => (
+            <span key={option.id} className={`xp-option${index === 0 ? ' is-active' : ''}`}>
+              <span className="xp-option__dot" />
+              <span className="xp-option__body">
+                <strong>{option.label}</strong>
+                <span>{option.note}</span>
+              </span>
+            </span>
+          ))}
+        </div>
+        <p className="xp-rsvp__privacy xp-rsvp__preview-note" role="note">
+          {tr('rsvpPreviewNote')}
+        </p>
+      </div>
+    );
+  }
 
   if (submitted) {
     return (

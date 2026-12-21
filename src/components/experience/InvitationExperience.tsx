@@ -498,6 +498,7 @@ export function InvitationExperience({
             language={language}
             onSubmit={onRsvp}
             storageKey={`taklifnoma.rsvp.${invitation.id}.${guest?.id ?? 'guest'}`}
+            preview={embedded}
           />
         </Reveal>
       </section>
@@ -577,9 +578,15 @@ export function InvitationExperience({
       {script ? <SceneDecor kind={script.decor} /> : null}
 
       <header className="xp-bar">
-        <a className="xp-bar__mark" href="#top" aria-label={tr('publicBackTop')}>
-          {monogram}
-        </a>
+        {embedded ? (
+          <span className="xp-bar__mark" aria-hidden="true">
+            {monogram}
+          </span>
+        ) : (
+          <a className="xp-bar__mark" href="#top" aria-label={tr('publicBackTop')}>
+            {monogram}
+          </a>
+        )}
         <span className="xp-bar__title">{names}</span>
         <div className="xp-bar__tools">
           {hasMusic ? (
@@ -590,15 +597,17 @@ export function InvitationExperience({
               onToggle={onToggleMusic}
             />
           ) : null}
-          <button
-            type="button"
-            className="xp-icon"
-            onClick={onShare}
-            aria-label={tr('share')}
-            title={tr('share')}
-          >
-            <Icon name="share" size={16} />
-          </button>
+          {!embedded ? (
+            <button
+              type="button"
+              className="xp-icon"
+              onClick={onShare}
+              aria-label={tr('share')}
+              title={tr('share')}
+            >
+              <Icon name="share" size={16} />
+            </button>
+          ) : null}
         </div>
       </header>
 
@@ -695,12 +704,13 @@ export function InvitationExperience({
           </div>
 
           <p className="xp-foot__credit">
-            <Link to="/">Taklifnoma Studio</Link> {tr('madeWith')}
+            {embedded ? <span>Taklifnoma Studio</span> : <Link to="/">Taklifnoma Studio</Link>}{' '}
+            {tr('madeWith')}
           </p>
         </footer>
       </main>
 
-      {rsvpEnabled && !rsvpInView ? (
+      {rsvpEnabled && !rsvpInView && !embedded ? (
         <a className="xp-cta" href="#rsvp">
           <Icon name="heart" size={14} />
           RSVP

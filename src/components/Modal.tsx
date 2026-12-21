@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Icon } from './Icon';
+import { useLanguage } from '../lib/i18n';
 
 interface ModalProps {
   open: boolean;
@@ -15,6 +16,7 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function Modal({ open, onClose, title, eyebrow, children, footer, size = 'md' }: ModalProps) {
+  const { tr } = useLanguage();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -73,7 +75,7 @@ export function Modal({ open, onClose, title, eyebrow, children, footer, size = 
       <button
         type="button"
         className="modal__backdrop"
-        aria-label="Yopish"
+        aria-label={tr('commonClose')}
         tabIndex={-1}
         aria-hidden="true"
         onClick={onClose}
@@ -86,7 +88,7 @@ export function Modal({ open, onClose, title, eyebrow, children, footer, size = 
               {title}
             </h2>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Yopish">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={tr('commonClose')}>
             <Icon name="close" size={18} />
           </button>
         </header>

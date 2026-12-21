@@ -13,7 +13,9 @@ import type { Template } from '../lib/types';
 import { trackProductEvent } from '../lib/product-analytics';
 import '../styles/home.css';
 
-const LIVE_IDS = ['nikoh-zarafshon', 'fotiha-oqshomi', 'yubiley-60'];
+// Real catalogue IDs across three event types; missing IDs used to fail silently
+// and forced the section to fall back to the first three templates.
+const LIVE_IDS = ['video-wedding-1-garden', 'royal-classic-2', 'gold-2'];
 
 function ChapterHead({
   number,
@@ -123,6 +125,7 @@ export function HomePage() {
   }, []);
 
   const use = (template: Template) => {
+    trackProductEvent('template_selected', { templateId: template.id, source: 'home' });
     const invitation = createInvitation(template);
     navigate(`/editor/${invitation.id}`);
   };

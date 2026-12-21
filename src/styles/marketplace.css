@@ -820,3 +820,13 @@
   margin-top: 32px;
   text-align: center;
 }
+
+.td__preview-note {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--gold, #b08d57);
+  background: rgba(0, 0, 0, 0.03);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--muted, #5d5a55);
+}

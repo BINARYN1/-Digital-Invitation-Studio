@@ -287,6 +287,9 @@ export function TemplateDetailPage() {
           </ScaledFrame>
         )}
       </div>
+      {view === 'experience' && !isTv ? (
+        <p className="td__preview-note">{tr('tdExperiencePreviewNote')}</p>
+      ) : null}
     </div>
   );
 
