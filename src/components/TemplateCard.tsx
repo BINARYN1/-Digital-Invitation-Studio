@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react';
+import type { MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { Template } from '../lib/types';
 import { layoutMeta } from '../lib/templates/catalog';
@@ -16,6 +17,8 @@ interface TemplateCardProps {
   favorite?: boolean;
   onToggleFavorite?: (template: Template) => void;
   onUse: (template: Template) => void;
+  /** Opens the full template preview (keyboard and touch friendly). */
+  onOpen?: (template: Template) => void;
 }
 
 /** Family of a signature film template, e.g. `video-wedding-3-*` → 3. */
@@ -38,6 +41,7 @@ export const TemplateCard = memo(function TemplateCard({
   favorite = false,
   onToggleFavorite,
   onUse,
+  onOpen,
 }: TemplateCardProps) {
   const { language, tr } = useLanguage();
   const category = categoryName(language, template.category);
@@ -48,6 +52,15 @@ export const TemplateCard = memo(function TemplateCard({
   const opening = useMemo(() => previewOpening(template), [template]);
   const layoutName = layoutMeta(template.layout).name;
 
+  // The cover is a real page, not a picture: the button opens the full
+  // preview on the invitation detail. The preview itself still responds to
+  // hover and keyboard focus.
+  const openPreview = (event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onOpen?.(template);
+  };
+
   return (
     <article className="tcard tcard--p5">
       <div className="tcard__canvas">
@@ -56,16 +69,23 @@ export const TemplateCard = memo(function TemplateCard({
           to={href}
           aria-label={`${template.name} — ${tr('cardFullView').toLowerCase()}`}
         >
-          <TemplatePreview template={template} showOpening={false} />
-          <span className="tcard__hover">
-            <span className="tcard__hover-title">
-              <Icon name="external" size={14} />
-              {tr('cardFullView')}
+          <button
+            type="button"
+            className="tcard__open"
+            onClick={openPreview}
+            aria-label={`${template.name} — ${tr('tplPreview').toLowerCase()}`}
+          >
+            <TemplatePreview template={template} showOpening={false} />
+            <span className="tcard__hover">
+              <span className="tcard__hover-title">
+                <Icon name="external" size={14} />
+                {tr('tplPreview')}
+              </span>
+              <span className="tcard__hover-meta">
+                {layoutName} · {opening.label}
+              </span>
             </span>
-            <span className="tcard__hover-meta">
-              {layoutName} · {opening.label}
-            </span>
-          </span>
+          </button>
         </Link>
       </div>
 
@@ -121,15 +141,19 @@ export const TemplateCard = memo(function TemplateCard({
       </div>
 
       <div className="tcard__actions">
-        <Link to={href} className="btn btn--secondary btn--sm tcard__btn">
-          {tr('commonView')}
-        </Link>
+        <button
+          type="button"
+          className="btn btn--secondary btn--sm tcard__btn"
+          onClick={() => onOpen?.(template)}
+        >
+          {tr('tplPreview')}
+        </button>
         <button
           type="button"
           className="btn btn--sm tcard__btn tcard__btn--use"
           onClick={() => onUse(template)}
         >
-          {tr('cardUse')}
+          {tr('tplUseTemplate')}
         </button>
       </div>
     </article>

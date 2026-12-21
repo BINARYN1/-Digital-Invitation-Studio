@@ -8,6 +8,7 @@ import { isInteractiveTemplate } from '../lib/interactive';
 import { DESIGN_STYLES, styleLabel, styleOf } from '../lib/templates/styles';
 import { readRecentTemplates } from '../lib/templates/recent';
 import { TemplatePreview } from '../components/invitation/TemplatePreview';
+import { TemplatePreviewDialog } from '../components/invitation/TemplatePreviewDialog';
 import type { Template } from '../lib/types';
 import { Seo } from '../components/Seo';
 import { Icon } from '../components/Icon';
@@ -62,6 +63,7 @@ export function TemplatesPage() {
   const onlyInteractive = search.get('interactive') === '1';
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -467,6 +469,7 @@ export function TemplatesPage() {
                     favorite={favorites.includes(template.id)}
                     onToggleFavorite={toggleFav}
                     onUse={use}
+                    onOpen={setPreviewTemplate}
                   />
                 </MotionReveal>
               ))}
@@ -491,6 +494,8 @@ export function TemplatesPage() {
           </>
         )}
       </div>
+
+      <TemplatePreviewDialog template={previewTemplate} onClose={() => setPreviewTemplate(null)} onUse={use} />
     </>
   );
 }

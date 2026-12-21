@@ -170,3 +170,248 @@
     bottom: 8px;
   }
 }
+
+/* ==========================================================================
+   Template discovery — detailed preview dialog
+   --------------------------------------------------------------------------
+   One dialog for image and video templates. It is driven by the same data as
+   the card, so the composition is never a picture of another composition.
+   ========================================================================== */
+
+.tplp {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 40px);
+}
+
+.tplp__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  backdrop-filter: blur(6px);
+  cursor: default;
+}
+
+.tplp__panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.4vw, 30px);
+  width: min(1180px, 100%);
+  max-height: calc(100dvh - clamp(24px, 6vw, 64px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(18px, 3vw, 40px);
+  background: var(--surface, #fffdf9);
+  border: 1px solid var(--line, rgba(20, 18, 16, 0.14));
+  border-radius: 18px;
+  box-shadow: 0 40px 100px -40px rgba(20, 18, 16, 0.55);
+  animation: tplpIn 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes tplpIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.tplp__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tplp__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tplp__eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft, #6b635a);
+}
+
+.tplp__head .display {
+  margin: 0;
+  font-size: clamp(20px, 3.2vw, 32px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.tplp__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: start;
+}
+
+.tplp__stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 14px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink, #16130f) 6%, var(--surface, #fffdf9));
+}
+
+.tplp__stage :is(.tprev, .tplcanvas, img) {
+  width: 100%;
+  max-height: 74dvh;
+  object-fit: contain;
+}
+
+.tplp__film {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 13px;
+  color: #fff;
+  background: rgba(16, 14, 12, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+
+.tplp__film:hover {
+  background: rgba(16, 14, 12, 0.9);
+}
+
+.tplp__info {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.tplp__lede {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-soft, #6b635a);
+}
+
+.tplp__facts {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  border-top: 1px solid var(--line, rgba(20, 18, 16, 0.14));
+}
+
+.tplp__facts > div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line, rgba(20, 18, 16, 0.14));
+}
+
+.tplp__facts dt {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft, #6b635a);
+}
+
+.tplp__facts dd {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.tplp__traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tplp__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.tplp__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft, #6b635a);
+}
+
+@media (max-width: 960px) {
+  .tplp__body {
+    grid-template-columns: 1fr;
+  }
+
+  .tplp__stage :is(.tprev, .tplcanvas, img) {
+    max-height: 56dvh;
+  }
+
+  .tplp__facts > div {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .tplp {
+    padding: 10px;
+  }
+
+  .tplp__panel {
+    width: 100%;
+    max-height: calc(100dvh - 20px);
+    padding: 18px;
+    border-radius: 14px;
+  }
+
+  .tplp__facts > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .tplp__actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+@media (hover: none) {
+  .tplp__film {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tplp__panel {
+    animation: none;
+  }
+}
+
+/* The dialog lives inside the routed page. Pin it to the viewport so its
+   backdrop, scrolling and focus trap behave like a modal, not like a section
+   that happens to be tall. */
+.tplp {
+  position: fixed;
+  inset: 0;
+}
+
+.tplp__backdrop {
+  background: color-mix(in srgb, var(--ink, #16130f) 55%, transparent);
+  backdrop-filter: blur(6px);
+}
