@@ -71,7 +71,7 @@ relevant skill files** in `.agents/skills/`:
 | Final release gate and checklist | `.agents/skills/production-release-checklist/SKILL.md` |
 
 `docs/DEVELOPMENT-SKILLS.md` maps tasks to skills and describes the standard
-workflow. There are 119 project skills in `.agents/skills/`:
+workflow. There are 120 project skills in `.agents/skills/`:
 `accessibility`, `performance-optimization`, `vercel-react-best-practices`
 (existing, preserved) plus `gsap-motion-design`,
 `cinematic-video-integration`, `invitation-art-direction`,
@@ -134,6 +134,7 @@ workflow. There are 119 project skills in `.agents/skills/`:
 `event-day-management`,
 `invitation-lifecycle`,
 `ai-creative-director`,
+`multi-tenant`,
 `production-release-engineering`.
 Do not delete or overwrite existing skills.
 
