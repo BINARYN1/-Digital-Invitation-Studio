@@ -22,6 +22,7 @@ relevant skill files** in `.agents/skills/`:
 | GSAP timelines, opening motion, ScrollTrigger, reduced motion | `.agents/skills/gsap-motion-design/SKILL.md` |
 | Video assets, posters, sources, hero film placement, duplicates, uploads | `.agents/skills/cinematic-video-integration/SKILL.md` |
 | Template design, palette/type/composition, film choice, opening style | `.agents/skills/invitation-art-direction/SKILL.md` |
+| Wedding-specific design directions, opening, content | `.agents/skills/wedding-experience-design/SKILL.md` |
 | Template regression validation | `.agents/skills/template-regression-qa/SKILL.md` |
 | Video rendering debugging | `.agents/skills/video-rendering-debugging/SKILL.md` |
 | React state synchronization | `.agents/skills/react-state-debugging/SKILL.md` |
@@ -43,7 +44,7 @@ relevant skill files** in `.agents/skills/`:
 | Final release gate and checklist | `.agents/skills/production-release-checklist/SKILL.md` |
 
 `docs/DEVELOPMENT-SKILLS.md` maps tasks to skills and describes the standard
-workflow. There are 62 project skills in `.agents/skills/`:
+workflow. There are 63 project skills in `.agents/skills/`:
 `accessibility`, `performance-optimization`, `vercel-react-best-practices`
 (existing, preserved) plus `gsap-motion-design`,
 `cinematic-video-integration`, `invitation-art-direction`,
@@ -52,6 +53,7 @@ workflow. There are 62 project skills in `.agents/skills/`:
 `gsap-lifecycle-qa`, `media-asset-validation`,
 `public-invitation-testing`, `editor-consistency-testing`,
 `frontend-performance-qa`, `production-readiness`, `production-release-checklist`,
+`wedding-experience-design`,
 `product-architecture`, `user-journey-design`, `template-discovery`,
 `advanced-invitation-editor`, `autosave-and-persistence`, `user-dashboard`,
 `admin-dashboard`, `template-management`, `media-library-management`,
