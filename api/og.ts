@@ -77,10 +77,16 @@ function clamp(value: string, max: number): string {
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 }
 
-function safeImage(candidate: string | undefined, fallback: string): string {
+function safeImage(candidate: string | undefined, fallback: string, site: string): string {
   if (candidate) {
     const value = candidate.trim();
+    if (!value) return fallback;
+    // Already a full HTTP URL — use directly.
     if (/^https?:\/\//i.test(value)) return value;
+    // Relative path — resolve against the site origin.
+    if (value.startsWith('/')) return `${site}${value}`;
+    // Relative path without leading slash.
+    return `${site}/${value}`;
   }
   return fallback;
 }
@@ -155,7 +161,7 @@ export default async function handler(req: RequestLike, res: ResponseLike): Prom
     [when, content.venue, content.message].filter(Boolean).join(' · ') || row.title,
     180,
   );
-  const image = safeImage(row.design?.photos?.cover, `${site}/images/og-default.jpg`);
+  const image = safeImage(row.design?.photos?.cover, `${site}/images/og-default.jpg`, site);
   const canonical = `${site}/i/${encodeURIComponent(row.slug)}`;
 
   const jsonLd = {
