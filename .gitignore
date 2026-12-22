@@ -47,6 +47,7 @@ supabase/.gitignore
 __pycache__/
 *.pyc
 reports/media-factory/
+reports/admin-audit-log.jsonl
 
 # Git
 git/

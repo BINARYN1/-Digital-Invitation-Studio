@@ -1,0 +1,259 @@
+{
+  "generated_at": "2026-12-22T20:16:48+00:00",
+  "tool": "python tools/admin_ops.py report",
+  "health": {
+    "generated_at": "2026-12-22T20:16:47+00:00",
+    "summary": {
+      "ok": 10,
+      "warn": 2,
+      "fail": 0
+    },
+    "checks": [
+      {
+        "id": "python",
+        "label": "Python runtime",
+        "state": "ok",
+        "detail": "Python 3.12.10"
+      },
+      {
+        "id": "node_tooling",
+        "label": "Node tooling",
+        "state": "ok",
+        "detail": "node and npm found"
+      },
+      {
+        "id": "frontend_build",
+        "label": "Frontend build output",
+        "state": "ok",
+        "detail": "dist/index.html, dist/sitemap.xml, dist/sw.js exist"
+      },
+      {
+        "id": "templates",
+        "label": "Template registry and assets",
+        "state": "ok",
+        "detail": "211/211 valid, 0 missing assets"
+      },
+      {
+        "id": "references",
+        "label": "Asset references",
+        "state": "ok",
+        "detail": "38 unique refs, 0 broken, 3 unreferenced"
+      },
+      {
+        "id": "admin_rpc_sql",
+        "label": "Admin RPC definitions (static)",
+        "state": "ok",
+        "detail": "10 admin RPC calls in src/lib/admin.ts, 0 missing in migrations"
+      },
+      {
+        "id": "admin_audit_sql",
+        "label": "Server-side admin audit log",
+        "state": "warn",
+        "detail": "no admin audit-log table or function found in supabase/migrations"
+      },
+      {
+        "id": "supabase_env",
+        "label": "Supabase client configuration",
+        "state": "ok",
+        "detail": "VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY present (values not shown)"
+      },
+      {
+        "id": "ai_env",
+        "label": "AI proxy configuration",
+        "state": "ok",
+        "detail": "Server AI key or AI endpoint variable present (values not shown)"
+      },
+      {
+        "id": "pillow",
+        "label": "Pillow (image optimization)",
+        "state": "ok",
+        "detail": "installed in this Python environment"
+      },
+      {
+        "id": "ffmpeg",
+        "label": "ffmpeg (video processing)",
+        "state": "warn",
+        "detail": "not found in PATH"
+      },
+      {
+        "id": "media_report",
+        "label": "Media factory report",
+        "state": "ok",
+        "detail": "reports/media-report.json: 9 findings, 0 blocking"
+      }
+    ],
+    "note": "Local and static checks only. No live database, storage or provider call was made."
+  },
+  "templates": {
+    "generated_at": "2026-12-22T20:16:47+00:00",
+    "status": "pass",
+    "templates_total": 211,
+    "unique_ids": 211,
+    "duplicate_ids": [],
+    "categories_total": 11,
+    "unknown_categories": [],
+    "video_assets_total": 8,
+    "video_assets": 8,
+    "video_templates_total": 26,
+    "image_based_templates_total": 185,
+    "valid_templates": 211,
+    "invalid_templates": [],
+    "templates_with_issues": {},
+    "missing_assets": [],
+    "unknown_video_templates": [],
+    "unknown_video_assets": [],
+    "template_image_references_missing": []
+  },
+  "media": {
+    "generated_at": "2026-12-22T20:16:48+00:00",
+    "inventory": {
+      "total_files": 41,
+      "total_bytes": 67076299,
+      "total_human": "64.0 MB",
+      "by_category": {
+        "audio": {
+          "count": 6,
+          "bytes": 33200281,
+          "size_human": "31.7 MB"
+        },
+        "icon": {
+          "count": 4,
+          "bytes": 23397,
+          "size_human": "22.8 KB"
+        },
+        "image": {
+          "count": 21,
+          "bytes": 2382839,
+          "size_human": "2.3 MB"
+        },
+        "video": {
+          "count": 10,
+          "bytes": 31469782,
+          "size_human": "30.0 MB"
+        }
+      },
+      "by_format": {
+        "jpeg": 21,
+        "mp4": 9,
+        "mp3": 6,
+        "png": 4,
+        "webm": 1
+      },
+      "duplicate_groups": [],
+      "corrupt_files": []
+    },
+    "largest_files": [
+      {
+        "path": "public/media/intro-desktop.mp4",
+        "size_human": "11.4 MB",
+        "bytes": 11983457
+      },
+      {
+        "path": "public/audio/uzbek-heritage.mp3",
+        "size_human": "8.1 MB",
+        "bytes": 8515753
+      },
+      {
+        "path": "public/media/intro-mobile.mp4",
+        "size_human": "7.4 MB",
+        "bytes": 7788264
+      },
+      {
+        "path": "public/audio/wind-leaves.mp3",
+        "size_human": "6.2 MB",
+        "bytes": 6552227
+      },
+      {
+        "path": "public/audio/old-letter.mp3",
+        "size_human": "5.5 MB",
+        "bytes": 5771695
+      },
+      {
+        "path": "public/audio/wedding-orchestra.mp3",
+        "size_human": "4.5 MB",
+        "bytes": 4668979
+      },
+      {
+        "path": "public/audio/wedding-harp.mp3",
+        "size_human": "4.3 MB",
+        "bytes": 4508987
+      },
+      {
+        "path": "public/audio/a-new-life.mp3",
+        "size_human": "3.0 MB",
+        "bytes": 3182640
+      },
+      {
+        "path": "public/media/intro-desktop.webm",
+        "size_human": "3.0 MB",
+        "bytes": 3094412
+      },
+      {
+        "path": "public/media/phones/phone1.mp4",
+        "size_human": "1.9 MB",
+        "bytes": 1990480
+      }
+    ],
+    "references": {
+      "total_unique_references": 38,
+      "broken": [],
+      "unused_public_assets": [
+        "/images/cinematic/scene-florals.jpg",
+        "/images/cinematic/scene-venue.jpg",
+        "/images/table.jpg"
+      ]
+    },
+    "quality": {
+      "total": 9,
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 5,
+        "info": 3
+      },
+      "blocking": 0
+    }
+  },
+  "consistency": {
+    "generated_at": "2026-12-22T20:16:48+00:00",
+    "admin_client_exists": true,
+    "rpc_functions_called": [
+      "admin_archive_template",
+      "admin_daily_activity",
+      "admin_invitations",
+      "admin_migrate_template",
+      "admin_overview",
+      "admin_rsvp_feed",
+      "admin_update_template",
+      "admin_upsert_category",
+      "admin_users",
+      "invitation_analytics"
+    ],
+    "rpc_functions_called_count": 10,
+    "rpc_functions_defined_in_sql": [
+      "admin_archive_template",
+      "admin_daily_activity",
+      "admin_invitations",
+      "admin_migrate_template",
+      "admin_overview",
+      "admin_rsvp_feed",
+      "admin_set_user_role",
+      "admin_set_user_status",
+      "admin_update_template",
+      "admin_upsert_category",
+      "admin_users",
+      "invitation_analytics"
+    ],
+    "missing_rpc_definitions": [],
+    "migration_files": [
+      "0001_init.sql",
+      "0002_admin_analytics.sql",
+      "0003_security_hardening.sql",
+      "0004_security_final.sql",
+      "0005_account_settings.sql"
+    ],
+    "audit_log_sql_present": false
+  },
+  "local_audit_entries": 0
+}
