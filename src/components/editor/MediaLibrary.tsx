@@ -28,7 +28,7 @@ import {
 import { deleteMediaByUrl, uploadMediaWithProgress } from '../../lib/remote';
 import { getErrorMessage, normalizeError, reportError, withRetry } from '../../lib/errors';
 import type { PhotoKey } from '../../lib/types';
-import { fill, useLanguage } from '../../lib/i18n';
+import { fill, useLanguage, type TextKey } from '../../lib/i18n';
 
 type SlotKey = PhotoKey;
 type TargetKind = 'cover' | 'portrait' | 'secondary' | 'gallery';
@@ -61,10 +61,16 @@ interface MediaLibraryProps {
   onNotify: (message: string) => void;
 }
 
-const SLOTS: ReadonlyArray<{ key: SlotKey; label: string; aspect: number }> = [
-  { key: 'cover', label: 'Asosiy surat', aspect: 3 / 4 },
-  { key: 'portrait', label: 'Portret', aspect: 4 / 5 },
-  { key: 'secondary', label: "Qo'shimcha detal", aspect: 4 / 3 },
+type Translate = (key: TextKey) => string;
+
+const SLOTS: ReadonlyArray<{
+  key: SlotKey;
+  labelKey: 'mediaSlotCover' | 'mediaSlotPortrait' | 'mediaSlotSecondary';
+  aspect: number;
+}> = [
+  { key: 'cover', labelKey: 'mediaSlotCover', aspect: 3 / 4 },
+  { key: 'portrait', labelKey: 'mediaSlotPortrait', aspect: 4 / 5 },
+  { key: 'secondary', labelKey: 'mediaSlotSecondary', aspect: 4 / 3 },
 ];
 const GALLERY_LIMIT = 8;
 const GALLERY_ASPECT = 4 / 5;
@@ -82,11 +88,12 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-function targetLabel(target: ApplyTarget): string {
+function targetLabel(target: ApplyTarget, tr: Translate): string {
   if (target.kind === 'gallery') {
-    return target.index === null ? 'Galereyaga qo‘shish' : 'Galereyadagi suratni almashtirish';
+    return target.index === null ? tr('mediaAddToGallery') : tr('mediaReplaceInGallery');
   }
-  return SLOTS.find((slot) => slot.key === target.kind)?.label ?? 'Surat';
+  const slot = SLOTS.find((item) => item.key === target.kind);
+  return slot ? tr(slot.labelKey) : tr('mediaPhotoFallback');
 }
 
 function refBadge(ref: string | null | undefined): 'cloud' | 'local' | 'legacy' | null {
@@ -199,13 +206,13 @@ function CropDialog({
       })
       .catch((caught) => {
         reportError(caught, { area: 'media', action: 'crop-preview' });
-        if (alive) setError(getErrorMessage(caught, 'Surat ko‘rinishini chizib bo‘lmadi.'));
+        if (alive) setError(getErrorMessage(caught, tr('mediaCropPreviewFail')));
       });
     return () => {
       alive = false;
       release?.();
     };
-  }, [asset.id, crop.zoom, crop.offsetX, crop.offsetY, aspect]);
+  }, [asset.id, crop.zoom, crop.offsetX, crop.offsetY, aspect, tr]);
 
   const galleryFull = target.kind === 'gallery' && target.index === null && galleryCount >= GALLERY_LIMIT;
 
@@ -255,7 +262,9 @@ function CropDialog({
         } catch (cloudError) {
           reportError(cloudError, { area: 'media', action: 'crop-cloud-upload' });
           onNotify(
-            `Bulutga yuklanmadi: ${getErrorMessage(cloudError, 'xato')}. Surat mahalliy saqlandi.`,
+            fill(tr('mediaCloudUploadFail'), {
+              error: getErrorMessage(cloudError, tr('mediaFailed')),
+            }),
           );
         }
       }
@@ -263,7 +272,7 @@ function CropDialog({
       onApply(target, ref);
     } catch (caught) {
       reportError(caught, { area: 'media', action: 'crop-apply' });
-      setError(getErrorMessage(caught, 'Suratni tayyorlab bo‘lmadi.'));
+      setError(getErrorMessage(caught, tr('mediaCouldNotPrepare')));
     } finally {
       setBusy(false);
     }
@@ -273,7 +282,7 @@ function CropDialog({
     <Modal
       open
       onClose={busy ? () => undefined : onClose}
-      title="Suratni kadrlash"
+      title={tr('mediaCropTitle')}
       eyebrow={tr('mediaLibraryTitle')}
       size="md"
       footer={
@@ -293,16 +302,16 @@ function CropDialog({
             disabled={busy || galleryFull}
           >
             {busy
-              ? `Tayyorlanmoqda… ${progress}%`
+              ? fill(tr('mediaPreparingPct'), { pct: progress })
               : target.kind === 'gallery' && target.index === null
-                ? 'Galereyaga qo‘shish'
-                : 'Qo‘llash'}
+                ? tr('mediaAddToGallery')
+                : tr('mediaApply')}
           </button>
         </div>
       }
     >
       <div className="media-crop">
-        <div className="media-crop__targets" role="group" aria-label="Surat qayerga qo‘yiladi">
+        <div className="media-crop__targets" role="group" aria-label={tr('mediaCropTargetsAria')}>
           {SLOTS.map((slot) => (
             <button
               key={slot.key}
@@ -312,7 +321,7 @@ function CropDialog({
               onClick={() => selectTarget(slot.key)}
               disabled={busy}
             >
-              {slot.label}
+              {tr(slot.labelKey)}
             </button>
           ))}
           <button
@@ -323,8 +332,8 @@ function CropDialog({
             disabled={busy || (galleryCount >= GALLERY_LIMIT && request.target.kind !== 'gallery')}
           >
             {target.kind === 'gallery' && target.index !== null
-              ? `Galereya ${target.index + 1}-surat`
-              : 'Galereya'}
+              ? fill(tr('mediaGalleryChipN'), { n: target.index + 1 })
+              : tr('mediaGalleryChip')}
           </button>
         </div>
 
@@ -333,7 +342,7 @@ function CropDialog({
             ref={canvasRef}
             className="media-crop__canvas"
             tabIndex={0}
-            aria-label="Kadr ko‘rinishi. Ok tugmalari bilan suratni suring, plus va minus bilan kattalashtiring."
+            aria-label={tr('mediaCropCanvasAria')}
             onKeyDown={(event) => {
               if (busy) return;
               const step = 0.04;
@@ -391,15 +400,12 @@ function CropDialog({
               dragRef.current = null;
             }}
           />
-          <p className="media-crop__hint">
-            Suratni sudrab joyini tanlang yoki quyidagi boshqaruvlarni ishlating. Kichik
-            ekranlarda ham barmoq bilan surish mumkin.
-          </p>
+          <p className="media-crop__hint">{tr('mediaCropHint')}</p>
         </div>
 
         <div className="media-crop__controls">
           <label className="media-crop__control">
-            <span>Kattalashtirish · {crop.zoom.toFixed(2)}×</span>
+            <span>{tr('mediaZoom')} · {crop.zoom.toFixed(2)}×</span>
             <input
               type="range"
               min={1}
@@ -414,7 +420,7 @@ function CropDialog({
             />
           </label>
           <label className="media-crop__control">
-            <span>Gorizontal · {Math.round(crop.offsetX * 100)}%</span>
+            <span>{tr('mediaHorizontal')} · {Math.round(crop.offsetX * 100)}%</span>
             <input
               type="range"
               min={-1}
@@ -429,7 +435,7 @@ function CropDialog({
             />
           </label>
           <label className="media-crop__control">
-            <span>Vertikal · {Math.round(crop.offsetY * 100)}%</span>
+            <span>{tr('mediaVertical')} · {Math.round(crop.offsetY * 100)}%</span>
             <input
               type="range"
               min={-1}
@@ -452,7 +458,7 @@ function CropDialog({
               }
               disabled={busy}
             >
-              Markazga qaytarish
+              {tr('mediaResetCenter')}
             </button>
             <span className="media-crop__meta">
               {asset.name} · {asset.width}×{asset.height} · {formatBytes(asset.size)}
@@ -461,8 +467,17 @@ function CropDialog({
         </div>
 
         <p className="field__hint">
-          {targetLabel(target)} uchun nisbat: {aspect === GALLERY_ASPECT ? '4:5' : aspect === 4 / 3 ? '4:3' : aspect === 4 / 5 ? '4:5' : '3:4'}. Natija yangi nusxa
-          sifatida saqlanadi; asl surat kutubxonada qoladi. EXIF/GPS ma’lumotlari saqlanmaydi.
+          {fill(tr('mediaCropRatioNote'), {
+            target: targetLabel(target, tr),
+            ratio:
+              aspect === GALLERY_ASPECT
+                ? '4:5'
+                : aspect === 4 / 3
+                  ? '4:3'
+                  : aspect === 4 / 5
+                    ? '4:5'
+                    : '3:4',
+          })}
         </p>
 
         {busy || progress > 0 ? (
@@ -477,7 +492,7 @@ function CropDialog({
         ) : null}
         {galleryFull ? (
           <p className="field__error" role="alert">
-            Galereya to‘la (ko‘pi bilan {GALLERY_LIMIT} surat). Avval bittasini o‘chiring.
+            {fill(tr('mediaGalleryFullWithClear'), { max: GALLERY_LIMIT })}
           </p>
         ) : null}
       </div>
@@ -531,7 +546,7 @@ export function MediaLibrary({
       setLibraryError(null);
     } catch (error) {
       reportError(error, { area: 'media', action: 'list-library' });
-      setLibraryError(getErrorMessage(error, 'Kutubxonani o‘qib bo‘lmadi.'));
+      setLibraryError(getErrorMessage(error, tr('mediaLibraryLoadFail')));
     } finally {
       setLoading(false);
     }
@@ -580,11 +595,11 @@ export function MediaLibrary({
     let ref = mediaRef(variant.id);
     if (accountId) {
       try {
-        patchJob(jobId ?? '', { progress: 82, label: 'Bulutga yuklanmoqda…' });
+        patchJob(jobId ?? '', { progress: 82, label: tr('mediaUploadingCloud') });
         const url = await uploadToCloud(`${asset.id}-${variant.id}`, blob, (fraction) =>
           patchJob(jobId ?? '', {
             progress: 82 + Math.round(fraction * 14),
-            label: `Bulutga yuklanmoqda… ${Math.round(fraction * 100)}%`,
+            label: `${tr('mediaUploadingCloud')} ${Math.round(fraction * 100)}%`,
           }),
         );
         if (url) {
@@ -592,9 +607,9 @@ export function MediaLibrary({
           ref = url;
         }
       } catch (cloudError) {
-        const reason = getErrorMessage(cloudError, 'bulutga yuklanmadi');
+        const reason = getErrorMessage(cloudError, tr('mediaFailed'));
         reportError(cloudError, { area: 'media', action: 'gallery-cloud-upload' });
-        setUploadError(`Bulutga yuklanmadi: ${reason}. Surat mahalliy saqlandi.`);
+        setUploadError(fill(tr('mediaCloudUploadFail'), { error: reason }));
       }
     }
     const next = [...galleryRef.current];
@@ -614,40 +629,38 @@ export function MediaLibrary({
     id: string,
     mode: 'library' | { kind: 'slot'; slot: SlotKey } | { kind: 'gallery'; index: number | null },
   ) => {
-    patchJob(id, { progress: 3, label: 'Tekshirilmoqda…', status: 'working' });
+    patchJob(id, { progress: 3, label: tr('mediaChecking'), status: 'working' });
     try {
       const { meta, processed } = await saveAssetFromFile(file, file.name, {
         originalSize: file.size,
         onProgress: (fraction, label) =>
           patchJob(id, { progress: Math.max(3, Math.round(fraction * 55)), label }),
       });
-      patchJob(id, { progress: 58, label: 'Kutubxonaga saqlanmoqda…' });
+      patchJob(id, { progress: 58, label: tr('mediaSavingLibrary') });
       let cloudNote = '';
       let cloudFailed = false;
       if (accountId) {
         try {
-          patchJob(id, { progress: 64, label: 'Bulutga yuklanmoqda…' });
+          patchJob(id, { progress: 64, label: tr('mediaUploadingCloud') });
           const url = await uploadToCloud(`${meta.id}`, processed.source, (fraction) =>
             patchJob(id, {
               progress: 64 + Math.round(fraction * 20),
-              label: `Bulutga yuklanmoqda… ${Math.round(fraction * 100)}%`,
+              label: `${tr('mediaUploadingCloud')} ${Math.round(fraction * 100)}%`,
             }),
           );
           if (url) {
             await setAssetCloudUrl(meta.id, url);
-            cloudNote = 'Bulutga yuklandi';
+            cloudNote = tr('mediaCloudSaved');
           }
         } catch (cloudError) {
           cloudFailed = true;
-          const reason = getErrorMessage(cloudError, 'bulutga yuklanmadi');
+          const reason = getErrorMessage(cloudError, tr('mediaFailed'));
           reportError(cloudError, { area: 'media', action: 'cloud-upload' });
-          cloudNote = `Mahalliy saqlandi (${reason})`;
-          setUploadError(
-            `Bulutga yuklanmadi: ${reason}. Surat mahalliy kutubxonada saqlandi.`,
-          );
+          cloudNote = fill(tr('mediaLocalSavedReason'), { reason });
+          setUploadError(fill(tr('mediaCloudUploadFailLibrary'), { error: reason }));
         }
       } else {
-        cloudNote = 'Mahalliy kutubxonaga saqlandi';
+        cloudNote = tr('mediaLocalSaved');
       }
 
       await refresh();
@@ -678,24 +691,24 @@ export function MediaLibrary({
       if (mode.index === null && galleryRef.current.length >= GALLERY_LIMIT) {
         patchJob(id, {
           progress: 100,
-          label: 'Kutubxonaga saqlandi; galereya to‘la',
+          label: tr('mediaSavedCloudFull'),
           status: 'done',
         });
-        setUploadError(`Galereya to‘la (ko‘pi bilan ${GALLERY_LIMIT} surat). Surat kutubxonada qoldi.`);
+        setUploadError(fill(tr('mediaGalleryFull'), { max: GALLERY_LIMIT }));
         return;
       }
-      patchJob(id, { progress: 78, label: 'Kadr tayyorlanmoqda…' });
+      patchJob(id, { progress: 78, label: tr('mediaCropPreparing') });
       await addAssetToGallery(meta, mode.index, id);
-      patchJob(id, { progress: 100, label: cloudNote || 'Tayyor', status: 'done', message: cloudFailed ? cloudNote : undefined });
+      patchJob(id, { progress: 100, label: cloudNote || tr('mediaReady'), status: 'done', message: cloudFailed ? cloudNote : undefined });
     } catch (error) {
       // Invalid files are normal user mistakes; only log unexpected failures.
       if (normalizeError(error).kind !== 'validation') {
         reportError(error, { area: 'media', action: 'upload-file' });
       }
-      const message = getErrorMessage(error, 'Surat yuklanmadi.');
+      const message = getErrorMessage(error, tr('mediaUploadFail'));
       patchJob(id, {
         progress: 100,
-        label: 'Xato',
+        label: tr('mediaFailed'),
         status: 'error',
         message,
       });
@@ -712,7 +725,7 @@ export function MediaLibrary({
     const limit = mode === 'library' ? 20 : 12;
     const selected = files.slice(0, limit);
     if (files.length > limit) {
-      setUploadError(`Bir vaqtda ko‘pi bilan ${limit} ta fayl tanlash mumkin. Qolganlari qo‘shilmadi.`);
+      setUploadError(fill(tr('mediaTooManyFiles'), { limit }));
     } else {
       setUploadError(null);
     }
@@ -726,9 +739,9 @@ export function MediaLibrary({
       ...current,
       ...created.map(({ id, file }) => ({
         id,
-        name: file.name || 'Surat',
+        name: file.name || tr('mediaPhotoFallback'),
         progress: 0,
-        label: 'Navbatda…',
+        label: tr('mediaQueue'),
         status: 'working' as const,
       })),
     ]);
@@ -741,7 +754,7 @@ export function MediaLibrary({
   const openCropForAsset = async (assetId: string, target: ApplyTarget, initialCrop: CropSettings | null) => {
     const meta = await getAssetMeta(assetId);
     if (!meta) {
-      setUploadError('Surat kutubxonada topilmadi.');
+      setUploadError(tr('mediaSourceMissing'));
       return;
     }
     setCropRequest({ asset: meta, target, initialCrop });
@@ -766,7 +779,7 @@ export function MediaLibrary({
         initialCrop: found.crop ?? { ...{ aspect: aspectFor(target), zoom: 1, offsetX: 0, offsetY: 0 } },
       });
     } catch {
-      setUploadError('Suratni kadrlash uchun ochib bo‘lmadi.');
+      setUploadError(tr('mediaCropOpenFail'));
     }
   };
 
@@ -782,7 +795,7 @@ export function MediaLibrary({
       } else if (next.length < GALLERY_LIMIT) {
         next.push(ref);
       } else {
-        setUploadError(`Galereya to‘la (ko‘pi bilan ${GALLERY_LIMIT} surat).`);
+        setUploadError(fill(tr('mediaGalleryFullShort'), { max: GALLERY_LIMIT }));
         return;
       }
       commitGallery(next);
@@ -847,16 +860,20 @@ export function MediaLibrary({
             await deleteMediaByUrl(url);
           } catch (cloudError) {
             reportError(cloudError, { area: 'media', action: 'delete-cloud-file' });
-            cloudWarning = getErrorMessage(cloudError, 'bulut faylini o‘chirib bo‘lmadi');
+            cloudWarning = getErrorMessage(cloudError, tr('mediaDeleteCloudWarn'));
           }
         }
       }
       setDeleteRequest(null);
       await refresh();
-      onNotify(cloudWarning ? `Surat mahalliy o‘chirildi; ${cloudWarning}` : 'Surat kutubxonadan o‘chirildi.');
+      onNotify(
+        cloudWarning
+          ? fill(tr('mediaDeletedLocalOnly'), { warning: cloudWarning })
+          : tr('mediaDeleted'),
+      );
     } catch (error) {
       reportError(error, { area: 'media', action: 'delete-asset' });
-      setDeleteError(getErrorMessage(error, 'Suratni o‘chirib bo‘lmadi.'));
+      setDeleteError(getErrorMessage(error, tr('mediaDeleteFail')));
     } finally {
       setDeleteBusy(false);
     }
@@ -876,12 +893,12 @@ export function MediaLibrary({
           <div>
             <span className="field__label">{tr('mediaLibraryTitle')}</span>
             <p className="field__hint">
-              {accountId
-                ? 'Hisob ulangan: yangi suratlar Supabase Storage’ga ham yuklanadi.'
-                : 'Mehmon rejimi: suratlar shu qurilmada (IndexedDB) saqlanadi. Bulutga yuklash uchun hisobingizga kiring.'}
+              {accountId ? tr('mediaCloudHintOn') : tr('mediaCloudHintOff')}
             </p>
           </div>
-          <span className="media-lib__count">{assets.length} surat</span>
+          <span className="media-lib__count">
+            {fill(tr('mediaCount'), { count: assets.length })}
+          </span>
         </div>
 
         <div
@@ -894,13 +911,11 @@ export function MediaLibrary({
         >
           <Icon name="upload" size={18} />
           <div>
-            <strong>Suratlarni bu yerga tashlang</strong>
-            <span>
-              JPG, PNG, WebP · 64×64 dan 12000 px gacha · 12 MB gacha · EXIF/GPS tozalanadi
-            </span>
+            <strong>{tr('mediaDropTitle')}</strong>
+            <span>{tr('mediaDropNote')}</span>
           </div>
           <label className="btn btn--secondary btn--sm">
-            Fayl tanlash
+            {tr('mediaChooseFile')}
             <input
               type="file"
               accept={IMAGE_ACCEPT_ATTR}
@@ -924,13 +939,17 @@ export function MediaLibrary({
                     {job.name}
                   </span>
                   <span className="media-job__pct">
-                    {job.status === 'working' ? `${job.progress}%` : job.status === 'done' ? 'Tayyor' : 'Xato'}
+                    {job.status === 'working'
+                      ? `${job.progress}%`
+                      : job.status === 'done'
+                        ? tr('mediaReady')
+                        : tr('mediaFailed')}
                   </span>
                 </div>
                 <div
                   className="media-progress"
                   role="progressbar"
-                  aria-label={`${job.name} yuklanishi`}
+                  aria-label={fill(tr('mediaUploadingAria'), { name: job.name })}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={job.progress}
@@ -952,7 +971,7 @@ export function MediaLibrary({
               onClick={() => setJobs((current) => current.filter((job) => job.status === 'working'))}
               disabled={busy}
             >
-              Bajarilganlarni tozalash
+              {tr('mediaClearDone')}
             </button>
           </div>
         ) : null}
@@ -969,8 +988,7 @@ export function MediaLibrary({
         ) : null}
         {localCount > 0 ? (
           <p className="field__hint">
-            {localCount} ta surat faqat shu qurilmada saqlangan. Boshqa qurilmada ham ko‘rinishi uchun
-            hisobingiz bilan bulutga yuklang.
+            {fill(tr('mediaLocalCount'), { count: localCount })}
           </p>
         ) : null}
 
@@ -978,7 +996,7 @@ export function MediaLibrary({
           <div className="inline-notice media-lib__pending">
             <Icon name="image" size={14} />
             <span>
-              {targetLabel(pendingTarget)} uchun kutubxonadan surat tanlang.
+              {fill(tr('mediaPickForTarget'), { target: targetLabel(pendingTarget, tr) })}
             </span>
             <button
               type="button"
@@ -991,15 +1009,12 @@ export function MediaLibrary({
         ) : null}
 
         {loading ? (
-          <p className="field__hint">Kutubxona yuklanmoqda…</p>
+          <p className="field__hint">{tr('mediaLibraryLoading')}</p>
         ) : assets.length === 0 ? (
           <div className="media-empty">
             <Icon name="image" size={22} />
-            <strong>Hali surat yuklanmagan</strong>
-            <span>
-              Yuqoridagi maydon orqali JPG, PNG yoki WebP fayl yuklang. Suratlar IndexedDB’da
-              saqlanadi va localStorage’ni to‘ldirmaydi.
-            </span>
+            <strong>{tr('mediaEmptyTitle')}</strong>
+            <span>{tr('mediaEmptyText')}</span>
           </div>
         ) : (
           <ul className="media-grid">
@@ -1017,18 +1032,28 @@ export function MediaLibrary({
       </div>
 
       <PanelSlot
-        title="Asosiy suratlar"
-        hint="Konvert va sahifa uchun uchta joy. Suratni kutubxonadan tanlang yoki yuklab kadrlang."
+        title={tr('mediaPanelTitle')}
+        hint={tr('mediaPanelHint')}
       >
         {SLOTS.map((slot) => {
           const ref = photos[slot.key];
           const badge = refBadge(ref);
-          const templateLabel = slot.key === 'cover' ? 'Standart muqova' : slot.key === 'portrait' ? 'Standart portret' : 'Standart detal';
+          const templateLabel =
+            slot.key === 'cover'
+              ? tr('mediaTemplateCover')
+              : slot.key === 'portrait'
+                ? tr('mediaTemplatePortrait')
+                : tr('mediaTemplateDetail');
+          const slotLabel = tr(slot.labelKey);
           return (
             <div key={slot.key} className="media-slot">
               <div className="media-slot__preview">
                 {ref ? (
-                  <SafeImage src={ref} alt={`${slot.label} ko‘rinishi`} fallbackSrc="/images/og-default.jpg" />
+                  <SafeImage
+                    src={ref}
+                    alt={fill(tr('mediaSlotPreview'), { label: slotLabel })}
+                    fallbackSrc="/images/og-default.jpg"
+                  />
                 ) : (
                   <span className="media-slot__empty">
                     <Icon name="image" size={18} />
@@ -1038,10 +1063,14 @@ export function MediaLibrary({
               </div>
               <div className="media-slot__body">
                 <span className="field__label">
-                  {slot.label}
+                  {slotLabel}
                   {badge ? (
                     <span className={`media-badge${badge === 'cloud' ? ' is-cloud' : ''}`}>
-                      {badge === 'cloud' ? 'Bulut' : badge === 'legacy' ? 'Eski' : 'Mahalliy'}
+                      {badge === 'cloud'
+                        ? tr('mediaCloud')
+                        : badge === 'legacy'
+                          ? tr('mediaLegacy')
+                          : tr('mediaLocal')}
                     </span>
                   ) : null}
                 </span>
@@ -1052,11 +1081,11 @@ export function MediaLibrary({
                     onClick={() => chooseFromLibrary({ kind: slot.key })}
                     disabled={busy}
                   >
-                    Kutubxonadan tanlash
+                    {tr('mediaSelectFromLibrary')}
                   </button>
                   <label className="btn btn--secondary btn--sm">
                     <Icon name="upload" size={13} />
-                    {ref ? 'Almashtirish' : 'Yuklash'}
+                    {ref ? tr('mediaReplace') : tr('mediaUpload')}
                     <input
                       type="file"
                       accept={IMAGE_ACCEPT_ATTR}
@@ -1076,9 +1105,9 @@ export function MediaLibrary({
                         className="btn btn--ghost btn--sm"
                         onClick={() => void cropExisting(ref, { kind: slot.key })}
                         disabled={busy}
-                        title="Kutubxonadagi manba suratdan qayta kadrlash"
+                        title={tr('mediaRecropTitle')}
                       >
-                        Kadrlash
+                        {tr('mediaCrop')}
                       </button>
                       <button
                         type="button"
@@ -1086,7 +1115,7 @@ export function MediaLibrary({
                         onClick={() => removeSlot(slot.key)}
                         disabled={busy}
                       >
-                        Olib tashlash
+                        {tr('mediaRemove')}
                       </button>
                     </>
                   ) : null}
@@ -1099,12 +1128,9 @@ export function MediaLibrary({
 
       <div className="field media-gallery">
         <span className="field__label">
-          Galereya — {gallery.length}/{GALLERY_LIMIT} surat
+          {fill(tr('mediaGalleryLabel'), { count: gallery.length, max: GALLERY_LIMIT })}
         </span>
-        <span className="field__hint">
-          Har bir surat 4:5 nisbatda kesiladi. «Kadrlash» orqali kattalashtirish va joyini
-          o‘zgartirish mumkin. Tartibni strelkalar bilan almashtiring.
-        </span>
+        <span className="field__hint">{tr('mediaGalleryHint')}</span>
         {gallery.length > 0 ? (
           <ol className="gallery-grid">
             {gallery.map((ref, index, all) => {
@@ -1113,19 +1139,23 @@ export function MediaLibrary({
                 <li className="gallery-card" key={`${index}-${ref.slice(-18)}`}>
                   <SafeImage
                     src={ref}
-                    alt={`Galereya surati ${index + 1}`}
+                    alt={fill(tr('mediaGalleryAlt'), { n: index + 1 })}
                     fallbackSrc="/images/og-default.jpg"
                   />
                   {badge ? (
                     <span className={`media-badge gallery-card__badge${badge === 'cloud' ? ' is-cloud' : ''}`}>
-                      {badge === 'cloud' ? 'Bulut' : badge === 'legacy' ? 'Eski' : 'Mahalliy'}
+                      {badge === 'cloud'
+                        ? tr('mediaCloud')
+                        : badge === 'legacy'
+                          ? tr('mediaLegacy')
+                          : tr('mediaLocal')}
                     </span>
                   ) : null}
                   <div className="gallery-card__tools">
                     <button
                       type="button"
                       className="icon-btn"
-                      aria-label={`${index + 1}-suratni chapga surish`}
+                      aria-label={fill(tr('mediaMoveLeftAria'), { n: index + 1 })}
                       disabled={index === 0}
                       onClick={() => moveGallery(index, -1)}
                     >
@@ -1134,7 +1164,7 @@ export function MediaLibrary({
                     <button
                       type="button"
                       className="icon-btn"
-                      aria-label={`${index + 1}-suratni o‘ngga surish`}
+                      aria-label={fill(tr('mediaMoveRightAria'), { n: index + 1 })}
                       disabled={index === all.length - 1}
                       onClick={() => moveGallery(index, 1)}
                     >
@@ -1143,15 +1173,17 @@ export function MediaLibrary({
                     <button
                       type="button"
                       className="icon-btn"
-                      title="Kadrlash"
-                      aria-label={`${index + 1}-suratni kadrlash`}
+                      title={tr('mediaCrop')}
+                      aria-label={fill(tr('mediaCropPhotoAria'), { n: index + 1 })}
                       onClick={() => void cropExisting(ref, { kind: 'gallery', index })}
                     >
                       <Icon name="edit" size={13} />
                     </button>
-                    <label className="icon-btn gallery-card__replace" title="Fayl bilan almashtirish">
+                    <label className="icon-btn gallery-card__replace" title={tr('mediaReplaceFileTitle')}>
                       <Icon name="upload" size={13} />
-                      <span className="visually-hidden">{index + 1}-suratni almashtirish</span>
+                      <span className="visually-hidden">
+                        {fill(tr('mediaReplaceFileAria'), { n: index + 1 })}
+                      </span>
                       <input
                         type="file"
                         accept={IMAGE_ACCEPT_ATTR}
@@ -1167,7 +1199,7 @@ export function MediaLibrary({
                     <button
                       type="button"
                       className="icon-btn"
-                      aria-label={`${index + 1}-suratni o‘chirish`}
+                      aria-label={fill(tr('mediaRemovePhotoAria'), { n: index + 1 })}
                       onClick={() => removeGalleryAt(index)}
                     >
                       <Icon name="close" size={13} />
@@ -1178,15 +1210,13 @@ export function MediaLibrary({
             })}
           </ol>
         ) : (
-          <p className="field__hint">
-            Hali surat yo‘q. Galereya mehmon sahifasida taklif matnidan keyin chiqadi.
-          </p>
+          <p className="field__hint">{tr('mediaGalleryEmpty')}</p>
         )}
 
         <div className="media-gallery__actions">
           <label className={`btn btn--secondary btn--sm gallery-add${busy || gallery.length >= GALLERY_LIMIT ? ' is-disabled' : ''}`}>
             <Icon name="plus" size={13} />
-            {busy ? 'Yuklanmoqda…' : 'Surat qo‘shish'}
+            {busy ? tr('mediaUploading') : tr('mediaAddPhoto')}
             <input
               type="file"
               accept={IMAGE_ACCEPT_ATTR}
@@ -1205,7 +1235,7 @@ export function MediaLibrary({
             onClick={() => chooseFromLibrary({ kind: 'gallery', index: null })}
             disabled={busy || gallery.length >= GALLERY_LIMIT}
           >
-            Kutubxonadan qo‘shish
+            {tr('mediaAddFromLibrary')}
           </button>
         </div>
       </div>
@@ -1253,20 +1283,21 @@ export function MediaLibrary({
           </div>
         }
       >
-        {deleteRequest ? (
+            {deleteRequest ? (
           <div className="media-delete">
             <p>
               <strong>{deleteRequest.name}</strong> ({deleteRequest.width}×{deleteRequest.height} ·{' '}
-              {formatBytes(deleteRequest.size)}) kutubxonadan o‘chirilsinmi?
+              {formatBytes(deleteRequest.size)}){' '}
+              {fill(tr('mediaDeleteConfirm'), { count: 1 })}
             </p>
             {deleteUsed ? (
               <p className="field__error" role="alert">
-                Bu surat taklifnomada ishlatilmoqda. Avval uni almashtiring yoki olib tashlang.
+                {tr('mediaDeleteUsed')}
               </p>
             ) : (
               <p className="field__hint">
-                Surat va undan yasalgan kesmalar o‘chiriladi. Bu amalni ortga qaytarib bo‘lmaydi.
-                Bulutga yuklangan nusxa ham o‘chiriladi.
+                {tr('mediaDeleteDone')}
+                {tr('mediaDeleteAllCloud')}
               </p>
             )}
             {deleteError ? (

@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import type { Guest, Invitation } from '../../lib/types';
 import { formatLongDate, formatWeekday, initials } from '../../lib/format';
 import { mapLinks } from '../../lib/experience';
-import { resolveQuiz, TV_COPY } from '../../lib/templates/experiences';
+import { resolveQuiz, tvCopy } from '../../lib/templates/experiences';
 import { useReducedMotion } from '../../hooks/useEnvironment';
+import { fill, useLanguage } from '../../lib/i18n';
 import { Icon } from '../Icon';
 import { RsvpCard, type RsvpInput } from './RsvpCard';
 import '../../styles/vintage-tv.css';
@@ -43,6 +44,8 @@ export function VintageTvInvitation({
   embedded = false,
 }: VintageTvProps) {
   const { content, design } = invitation;
+  const { language } = useLanguage();
+  const copy = tvCopy(language);
   const quiz = useMemo(() => resolveQuiz(content), [content]);
   const reduced = useReducedMotion();
 
@@ -186,14 +189,14 @@ export function VintageTvInvitation({
               type="button"
               className={`vtv__icon${musicPlaying ? ' is-on' : ''}`}
               onClick={onToggleMusic}
-              aria-label={musicPlaying ? 'Musiqa to‘xtatish' : 'Musiqa qo‘yish'}
+              aria-label={musicPlaying ? copy.musicOff : copy.musicOn}
               aria-pressed={musicPlaying}
             >
               <Icon name={musicPlaying ? 'pause' : 'music'} size={16} />
             </button>
           ) : null}
           {onShare ? (
-            <button type="button" className="vtv__icon" onClick={onShare} aria-label="Ulashish">
+            <button type="button" className="vtv__icon" onClick={onShare} aria-label={copy.share}>
               <Icon name="share" size={16} />
             </button>
           ) : null}
@@ -212,19 +215,19 @@ export function VintageTvInvitation({
             <span className="vtv__arch" aria-hidden="true" />
             <div className="vtv__welcome-copy">
               <span className="vtv__kicker">
-                <span aria-hidden="true">✦</span> {TV_COPY.kicker} <span aria-hidden="true">✦</span>
+                <span aria-hidden="true">✦</span> {copy.kicker} <span aria-hidden="true">✦</span>
               </span>
               <h1 className="vtv__names" id="vtv-names">
-                <span>{content.firstName || 'Ism'}</span>
+                <span>{content.firstName || copy.nameFallback}</span>
                 {content.secondName ? (
                   <>
-                    <em>va</em>
+                    <em>{copy.and}</em>
                     <span>{content.secondName}</span>
                   </>
                 ) : null}
               </h1>
               <p className="vtv__date">
-                {formatLongDate(content.dateISO)}
+                {formatLongDate(content.dateISO, language)}
                 {content.timeText ? <span> · {content.timeText}</span> : null}
               </p>
               <span className="vtv__rule" aria-hidden="true">
@@ -236,10 +239,10 @@ export function VintageTvInvitation({
               <div className="vtv__welcome-actions">
                 <button type="button" className="vtv__btn" onClick={start}>
                   <Icon name="play" size={14} />
-                  {TV_COPY.start}
+                  {copy.start}
                 </button>
                 <button type="button" className="vtv__text-btn" onClick={skipToInvitation}>
-                  {TV_COPY.skip}
+                  {copy.skip}
                   <Icon name="arrow-right" size={13} />
                 </button>
               </div>
@@ -251,7 +254,7 @@ export function VintageTvInvitation({
         ) : null}
 
         {stage !== 'welcome' ? (
-          <section className="vtv__scene" aria-label={TV_COPY.details}>
+          <section className="vtv__scene" aria-label={copy.details}>
             <div className="vtv__set">
               <div className="vtv__antenna" aria-hidden="true">
                 <span />
@@ -269,7 +272,7 @@ export function VintageTvInvitation({
                         <div className="vtv__quiz" key={index}>
                           <div className="vtv__quiz-head">
                             <span className="vtv__quiz-count">
-                              {TV_COPY.question} {index + 1} {TV_COPY.of} {progress}
+                              {copy.question} {index + 1} {copy.of} {progress}
                             </span>
                             <span className="vtv__dots" aria-hidden="true">
                               {quiz.questions.map((item, dot) => (
@@ -322,10 +325,10 @@ export function VintageTvInvitation({
                               disabled={index === 0}
                             >
                               <Icon name="arrow-left" size={13} />
-                              {TV_COPY.back}
+                              {copy.back}
                             </button>
                             <button type="button" className="vtv__text-btn" onClick={skipToInvitation}>
-                              {TV_COPY.skipToInvitation}
+                              {copy.skipToInvitation}
                               <Icon name="arrow-right" size={13} />
                             </button>
                           </div>
@@ -342,17 +345,23 @@ export function VintageTvInvitation({
                               </>
                             ) : null}
                           </h2>
-                          {guest ? <p className="vtv__reveal-guest">Hurmatli {guest.name},</p> : null}
+                          {guest ? (
+                            <p className="vtv__reveal-guest">
+                              {fill(copy.salutation, { name: guest.name })}
+                            </p>
+                          ) : null}
                           <span className="vtv__reveal-rule" aria-hidden="true" />
 
                           <p className="vtv__reveal-date">
-                            {formatLongDate(content.dateISO)}
+                            {formatLongDate(content.dateISO, language)}
                             {content.timeText ? <span> · {content.timeText}</span> : null}
                           </p>
-                          <p className="vtv__reveal-weekday">{formatWeekday(content.dateISO)}</p>
+                          <p className="vtv__reveal-weekday">
+                            {formatWeekday(content.dateISO, language)}
+                          </p>
 
                           <div className="vtv__reveal-meta">
-                            <span className="vtv__reveal-label">Manzil</span>
+                            <span className="vtv__reveal-label">{copy.place}</span>
                             <strong>{content.venue}</strong>
                             {content.address ? <span>{content.address}</span> : null}
                           </div>
@@ -361,13 +370,13 @@ export function VintageTvInvitation({
                             <div className="vtv__reveal-meta">
                               {content.ceremony?.trim() ? (
                                 <p>
-                                  <span className="vtv__reveal-label">Marosim</span>
+                                  <span className="vtv__reveal-label">{copy.ceremony}</span>
                                   {content.ceremony}
                                 </p>
                               ) : null}
                               {content.reception?.trim() ? (
                                 <p>
-                                  <span className="vtv__reveal-label">Ziyofat</span>
+                                  <span className="vtv__reveal-label">{copy.reception}</span>
                                   {content.reception}
                                 </p>
                               ) : null}
@@ -397,7 +406,7 @@ export function VintageTvInvitation({
                 </div>
 
                 <div className="vtv__console">
-                  <span className="vtv__brand">Taklifnoma</span>
+                  <span className="vtv__brand">{copy.brand}</span>
                   <span className="vtv__grill" aria-hidden="true" />
                   <span className="vtv__knobs" aria-hidden="true">
                     <i />
@@ -426,7 +435,7 @@ export function VintageTvInvitation({
                     rel="noreferrer"
                   >
                     <Icon name="map-pin" size={14} />
-                    {TV_COPY.openMap}
+                    {copy.openMap}
                   </a>
                   {onRsvp ? (
                     <button
@@ -435,14 +444,14 @@ export function VintageTvInvitation({
                       onClick={() => setRsvpOpen(true)}
                     >
                       <Icon name="heart" size={14} />
-                      {TV_COPY.rsvp}
+                      {copy.rsvp}
                     </button>
                   ) : null}
                 </>
               ) : null}
               <button type="button" className="vtv__text-btn vtv__text-btn--light" onClick={replay}>
                 <Icon name="undo" size={13} />
-                {TV_COPY.replay}
+                {copy.replay}
               </button>
             </div>
 
@@ -464,13 +473,14 @@ export function VintageTvInvitation({
                     type="button"
                     className="vtv__icon vtv__icon--dark"
                     onClick={() => setRsvpOpen(false)}
-                    aria-label="Yopish"
+                    aria-label={copy.close}
                   >
                     <Icon name="close" size={16} />
                   </button>
                 </div>
                 <RsvpCard
                   guest={guest}
+                  language={language}
                   onSubmit={(input) => (onRsvp ? onRsvp(input) : undefined)}
                   storageKey={`taklifnoma.rsvp.${invitation.id}.${guest?.id ?? 'guest'}`}
                 />

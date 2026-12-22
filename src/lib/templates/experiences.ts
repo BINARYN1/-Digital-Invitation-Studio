@@ -1,4 +1,5 @@
 import type { Invitation, QuizConfig, QuizQuestion } from '../types';
+import type { Language } from '../i18n';
 
 /**
  * The "Vintage Television" story template.
@@ -89,19 +90,92 @@ export function resolveQuiz(content: { quiz?: QuizConfig }): QuizConfig {
 }
 
 /** Labels of the interactive flow, kept short enough for a phone screen. */
-export const TV_COPY = {
-  kicker: 'Kino kechasi',
-  start: 'Ekranni yoqish',
-  skip: 'O‘tkazib yuborish',
-  skipToInvitation: 'Taklifnomaga o‘tish',
-  back: 'Orqaga',
-  next: 'Keyingi savol',
-  question: 'Savol',
-  of: '/',
-  replay: 'Qaytadan boshlash',
-  rsvp: 'Javob berish',
-  place: 'Manzil',
-  openMap: 'Xaritadan ko‘rish',
-  details: 'Taklifnoma',
-  screenOn: 'Ekranni yoqish',
+const TV_COPY_BY_LANGUAGE = {
+  uz: {
+    kicker: 'Kino kechasi',
+    start: 'Ekranni yoqish',
+    skip: 'O‘tkazib yuborish',
+    skipToInvitation: 'Taklifnomaga o‘tish',
+    back: 'Orqaga',
+    next: 'Keyingi savol',
+    question: 'Savol',
+    of: '/',
+    replay: 'Qaytadan boshlash',
+    rsvp: 'Javob berish',
+    place: 'Manzil',
+    openMap: 'Xaritadan ko‘rish',
+    details: 'Taklifnoma',
+    screenOn: 'Ekranni yoqish',
+    nameFallback: 'Ism',
+    and: 'va',
+    musicOn: 'Musiqa qo‘yish',
+    musicOff: 'Musiqa to‘xtatish',
+    share: 'Ulashish',
+    salutation: 'Hurmatli {name},',
+    ceremony: 'Marosim',
+    reception: 'Ziyofat',
+    brand: 'Taklifnoma',
+    close: 'Yopish',
+  },
+  ru: {
+    kicker: 'Киновечер',
+    start: 'Включить экран',
+    skip: 'Пропустить',
+    skipToInvitation: 'Перейти к приглашению',
+    back: 'Назад',
+    next: 'Следующий вопрос',
+    question: 'Вопрос',
+    of: 'из',
+    replay: 'Начать заново',
+    rsvp: 'Ответить',
+    place: 'Место',
+    openMap: 'Открыть карту',
+    details: 'Приглашение',
+    screenOn: 'Включить экран',
+    nameFallback: 'Имя',
+    and: 'и',
+    musicOn: 'Включить музыку',
+    musicOff: 'Остановить музыку',
+    share: 'Поделиться',
+    salutation: 'Уважаемый(ая) {name},',
+    ceremony: 'Церемония',
+    reception: 'Приём',
+    brand: 'Приглашение',
+    close: 'Закрыть',
+  },
+  en: {
+    kicker: 'Movie night',
+    start: 'Switch on the screen',
+    skip: 'Skip',
+    skipToInvitation: 'Go to invitation',
+    back: 'Back',
+    next: 'Next question',
+    question: 'Question',
+    of: 'of',
+    replay: 'Start again',
+    rsvp: 'Respond',
+    place: 'Venue',
+    openMap: 'Open in maps',
+    details: 'Invitation',
+    screenOn: 'Switch on the screen',
+    nameFallback: 'Name',
+    and: 'and',
+    musicOn: 'Play music',
+    musicOff: 'Stop music',
+    share: 'Share',
+    salutation: 'Dear {name},',
+    ceremony: 'Ceremony',
+    reception: 'Reception',
+    brand: 'Invitation',
+    close: 'Close',
+  },
 } as const;
+
+export type TvCopy = (typeof TV_COPY_BY_LANGUAGE)[Language];
+
+export function tvCopy(language: Language): TvCopy {
+  return TV_COPY_BY_LANGUAGE[language] ?? TV_COPY_BY_LANGUAGE.uz;
+}
+
+/** Uzbek copy kept for callers that do not need language selection. */
+export const TV_COPY = TV_COPY_BY_LANGUAGE.uz;

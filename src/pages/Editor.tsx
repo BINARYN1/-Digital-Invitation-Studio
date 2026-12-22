@@ -59,6 +59,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 import { getErrorMessage, reportError, withRetry } from '../lib/errors';
 import { appendVersion, createSnapshot, nextPublishVersion } from '../lib/publish';
 import { migrateLegacyDataUrl } from '../lib/media';
+import { ensureUniqueSlug } from '../lib/url-infrastructure';
 import { DesignControls } from '../components/editor/DesignControls';
 import { PersonalizationPanel } from '../components/editor/PersonalizationPanel';
 import { SupportPanel } from '../components/editor/SupportPanel';
@@ -91,6 +92,13 @@ import '../styles/editor-extra.css';
 import '../styles/workspace.css';
 
 type EditorTab = 'content' | 'design' | 'program' | 'media' | 'music' | 'share';
+
+function autoInvitationTitle(content: InvitationContent): string {
+  const parts = [content.firstName, content.secondName, content.eventTitle]
+    .map((part) => (part ?? '').trim())
+    .filter(Boolean);
+  return parts.join(' — ');
+}
 
 const TABS: { id: EditorTab; label: 'edTabContent'|'edTabDesign'|'edTabProgram'|'edTabMedia'|'edTabMusic'|'edTabShare'; icon: IconName; hint: 'edHintContent'|'edHintDesign'|'edHintProgram'|'edHintMedia'|'edHintMusic'|'edHintShare' }[] = [
   { id: 'content', label: 'edTabContent', icon: 'type', hint: 'edHintContent' },
@@ -210,6 +218,7 @@ export function EditorPage() {
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
   const editStarted = useRef(false);
+  const manualTitleRef = useRef(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const reduced = useReducedMotion();
 
@@ -297,10 +306,17 @@ export function EditorPage() {
 
   const setContent = useCallback(
     <K extends keyof InvitationContent>(key: K, value: InvitationContent[K]) => {
-      update((invitation) => ({
-        ...invitation,
-        content: { ...invitation.content, [key]: value },
-      }));
+      update((invitation) => {
+        const content: InvitationContent = { ...invitation.content, [key]: value };
+        const next = { ...invitation, content };
+        if (
+          !manualTitleRef.current &&
+          (key === 'firstName' || key === 'secondName' || key === 'eventTitle')
+        ) {
+          next.title = autoInvitationTitle(next.content);
+        }
+        return next;
+      });
     },
     [update],
   );
@@ -565,11 +581,31 @@ export function EditorPage() {
       return;
     }
     const publishedAt = new Date().toISOString();
-    const version = nextPublishVersion(draft, draft.slug);
-    const snapshot = createSnapshot(draft, draft.slug, version, publishedAt);
-    setStatus(draft.id, 'published');
-    commit({
+    const firstPublish = !draft.publishedSnapshot && !draft.remoteId;
+    const templateName = getTemplate(draft.templateId)?.name ?? '';
+    const takenSlugs = new Set(
+      invitations
+        .filter((item) => item.id !== draft.id)
+        .flatMap((item) =>
+          item.publishedSnapshot?.slug ? [item.slug, item.publishedSnapshot.slug] : [item.slug],
+        ),
+    );
+    const slugBase = [
+      draft.content.firstName,
+      draft.content.secondName,
+      draft.content.eventTitle || templateName,
+    ]
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .join(' ');
+    const slug = firstPublish
+      ? ensureUniqueSlug(slugBase || draft.title || templateName || 'taklifnoma', takenSlugs)
+      : draft.slug;
+    const version = nextPublishVersion(draft, slug);
+    const snapshot = createSnapshot(draft, slug, version, publishedAt);
+    const publishedDraft: Invitation = {
       ...draft,
+      slug,
       status: 'published',
       publishedAt,
       publishedSnapshot: snapshot,
@@ -578,9 +614,11 @@ export function EditorPage() {
         version,
         publishedAt,
         title: draft.title,
-        slug: draft.slug,
+        slug,
       }),
-    });
+    };
+    commit(publishedDraft);
+    updateInvitation(draft.id, () => publishedDraft);
     setCheckOpen(false);
     setPublishOpen(true);
     setPublishCloudError(null);
@@ -738,9 +776,10 @@ export function EditorPage() {
               id="invitation-title"
               className="editor__title-input"
               value={draft.title}
-              onChange={(event) =>
-                update((invitation) => ({ ...invitation, title: event.target.value }))
-              }
+              onChange={(event) => {
+                manualTitleRef.current = true;
+                update((invitation) => ({ ...invitation, title: event.target.value }));
+              }}
               aria-label={tr('edTitleAria')}
               aria-invalid={Boolean(errors.title)}
             />
