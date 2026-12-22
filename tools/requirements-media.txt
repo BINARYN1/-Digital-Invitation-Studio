@@ -1,0 +1,5 @@
+# Optional dependency for the Python media factory.
+# The core inventory, template validation and reports work with the Python
+# standard library only. Image conversion and thumbnails need Pillow.
+# Tested with Pillow 13.0.0 in .venv-media.
+Pillow==13.0.0

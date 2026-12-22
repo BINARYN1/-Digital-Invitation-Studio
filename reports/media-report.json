@@ -1,0 +1,429 @@
+{
+  "generated_at": "2026-12-22T20:05:41+00:00",
+  "tool": "python tools/media.py report",
+  "inventory": {
+    "total_files": 41,
+    "total_bytes": 67076299,
+    "total_human": "64.0 MB",
+    "by_category": {
+      "audio": {
+        "count": 6,
+        "bytes": 33200281,
+        "size_human": "31.7 MB"
+      },
+      "icon": {
+        "count": 4,
+        "bytes": 23397,
+        "size_human": "22.8 KB"
+      },
+      "image": {
+        "count": 21,
+        "bytes": 2382839,
+        "size_human": "2.3 MB"
+      },
+      "video": {
+        "count": 10,
+        "bytes": 31469782,
+        "size_human": "30.0 MB"
+      }
+    },
+    "by_format": {
+      "jpeg": 21,
+      "mp4": 9,
+      "mp3": 6,
+      "png": 4,
+      "webm": 1
+    },
+    "duplicate_groups": [],
+    "corrupt_files": []
+  },
+  "largest_files": [
+    {
+      "path": "public/media/intro-desktop.mp4",
+      "bytes": 11983457,
+      "size_human": "11.4 MB"
+    },
+    {
+      "path": "public/audio/uzbek-heritage.mp3",
+      "bytes": 8515753,
+      "size_human": "8.1 MB"
+    },
+    {
+      "path": "public/media/intro-mobile.mp4",
+      "bytes": 7788264,
+      "size_human": "7.4 MB"
+    },
+    {
+      "path": "public/audio/wind-leaves.mp3",
+      "bytes": 6552227,
+      "size_human": "6.2 MB"
+    },
+    {
+      "path": "public/audio/old-letter.mp3",
+      "bytes": 5771695,
+      "size_human": "5.5 MB"
+    },
+    {
+      "path": "public/audio/wedding-orchestra.mp3",
+      "bytes": 4668979,
+      "size_human": "4.5 MB"
+    },
+    {
+      "path": "public/audio/wedding-harp.mp3",
+      "bytes": 4508987,
+      "size_human": "4.3 MB"
+    },
+    {
+      "path": "public/audio/a-new-life.mp3",
+      "bytes": 3182640,
+      "size_human": "3.0 MB"
+    },
+    {
+      "path": "public/media/intro-desktop.webm",
+      "bytes": 3094412,
+      "size_human": "3.0 MB"
+    },
+    {
+      "path": "public/media/phones/phone1.mp4",
+      "bytes": 1990480,
+      "size_human": "1.9 MB"
+    },
+    {
+      "path": "public/media/phones/phone2.mp4",
+      "bytes": 1807335,
+      "size_human": "1.7 MB"
+    },
+    {
+      "path": "public/media/phones/phone5.mp4",
+      "bytes": 1525994,
+      "size_human": "1.5 MB"
+    },
+    {
+      "path": "public/media/phones/phone6.mp4",
+      "bytes": 1090609,
+      "size_human": "1.0 MB"
+    },
+    {
+      "path": "public/media/phones/phone3.mp4",
+      "bytes": 1021152,
+      "size_human": "997.2 KB"
+    },
+    {
+      "path": "public/media/phones/phone4.mp4",
+      "bytes": 703300,
+      "size_human": "686.8 KB"
+    }
+  ],
+  "references": {
+    "sources_scanned": 243,
+    "total_unique_references": 38,
+    "broken": [],
+    "unused_public_assets": [
+      "/images/cinematic/scene-florals.jpg",
+      "/images/cinematic/scene-venue.jpg",
+      "/images/table.jpg"
+    ]
+  },
+  "templates": {
+    "generated_at": "2026-12-22T20:05:41+00:00",
+    "status": "pass",
+    "templates_total": 211,
+    "unique_ids": 211,
+    "duplicate_ids": [],
+    "categories_total": 11,
+    "unknown_categories": [],
+    "video_assets_total": 8,
+    "video_assets": {
+      "swanGarden": {
+        "id": "swanGarden",
+        "desktopSrc": "/media/phones/phone1.mp4",
+        "mobileSrc": "/media/phones/phone1.mp4",
+        "desktopPoster": "/posters/swann-garden.jpg",
+        "mobilePoster": "/posters/swann-garden.jpg"
+      },
+      "starryNight": {
+        "id": "starryNight",
+        "desktopSrc": "/media/phones/phone2.mp4",
+        "mobileSrc": "/media/phones/phone2.mp4",
+        "desktopPoster": "/posters/starry-night.jpg",
+        "mobilePoster": "/posters/starry-night.jpg"
+      },
+      "ivoryBotanical": {
+        "id": "ivoryBotanical",
+        "desktopSrc": "/media/phones/phone3.mp4",
+        "mobileSrc": "/media/phones/phone3.mp4",
+        "desktopPoster": "/posters/ivory-botanical.jpg",
+        "mobilePoster": "/posters/ivory-botanical.jpg"
+      },
+      "blushEnvelope": {
+        "id": "blushEnvelope",
+        "desktopSrc": "/media/phones/phone4.mp4",
+        "mobileSrc": "/media/phones/phone4.mp4",
+        "desktopPoster": "/posters/blush-envelope.jpg",
+        "mobilePoster": "/posters/blush-envelope.jpg"
+      },
+      "floralBirds": {
+        "id": "floralBirds",
+        "desktopSrc": "/media/phones/phone5.mp4",
+        "mobileSrc": "/media/phones/phone5.mp4",
+        "desktopPoster": "/posters/floral-birds.jpg",
+        "mobilePoster": "/posters/floral-birds.jpg"
+      },
+      "pinkOval": {
+        "id": "pinkOval",
+        "desktopSrc": "/media/phones/phone6.mp4",
+        "mobileSrc": "/media/phones/phone6.mp4",
+        "desktopPoster": "/posters/pink-oval.jpg",
+        "mobilePoster": "/posters/pink-oval.jpg"
+      },
+      "ivoryArch": {
+        "id": "ivoryArch",
+        "desktopSrc": "/media/phones/phone7.mp4",
+        "mobileSrc": "/media/phones/phone7.mp4",
+        "desktopPoster": "/posters/ivory-arch.jpg",
+        "mobilePoster": "/posters/ivory-arch.jpg"
+      },
+      "gardenPath": {
+        "id": "gardenPath",
+        "desktopSrc": "/media/intro-desktop.mp4",
+        "mobileSrc": "/media/intro-mobile.mp4",
+        "desktopPoster": "/posters/garden-path-desktop.jpg",
+        "mobilePoster": "/posters/garden-path-mobile.jpg"
+      }
+    },
+    "video_templates_total": 26,
+    "image_based_templates_total": 185,
+    "valid_templates": 211,
+    "invalid_templates": [],
+    "templates_with_issues": {},
+    "missing_assets": [],
+    "unknown_video_templates": [],
+    "unknown_video_assets": [],
+    "template_image_references_missing": []
+  },
+  "videos": {
+    "ffmpeg_available": false,
+    "count": 10,
+    "items": [
+      {
+        "path": "public/media/intro-desktop.mp4",
+        "bytes": 11983457,
+        "size_human": "11.4 MB",
+        "container": "mp4",
+        "width": 1280,
+        "height": 720,
+        "duration_s": 7.93,
+        "frame_rate": null,
+        "corrupt": false,
+        "note": null
+      },
+      {
+        "path": "public/media/intro-desktop.webm",
+        "bytes": 3094412,
+        "size_human": "3.0 MB",
+        "container": "webm",
+        "width": null,
+        "height": null,
+        "duration_s": null,
+        "frame_rate": null,
+        "corrupt": false,
+        "note": "WebM (EBML) metadata is not parsed by this tool; use ffprobe when available."
+      },
+      {
+        "path": "public/media/intro-mobile.mp4",
+        "bytes": 7788264,
+        "size_human": "7.4 MB",
+        "container": "mp4",
+        "width": 720,
+        "height": 1280,
+        "duration_s": 7.93,
+        "frame_rate": null,
+        "corrupt": false,
+        "note": null
+      },
+      {
+        "path": "public/media/phones/phone1.mp4",
+        "bytes": 1990480,
+        "size_human": "1.9 MB",
+        "container": "mp4",
+        "width": 720,
+        "height": 1280,
+        "duration_s": 8.08,
+        "frame_rate": null,
+        "corrupt": false,
+        "note": null
+      },
+      {
+        "path": "public/media/phones/phone2.mp4",
+        "bytes": 1807335,
+        "size_human": "1.7 MB",
+        "container": "mp4",
+        "width": 720,
+        "height": 1280,
+        "duration_s": 14.97,
+        "frame_rate": null,
+        "corrupt": false,
+        "note": null
+      },
+      {
+        "path": "public/media/phones/phone3.mp4",
+        "bytes": 1021152,
+        "size_human": "997.2 KB",
+        "container": "mp4",
+        "width": 576,
+        "height": 1024,
+        "duration_s": 17.58,
+        "frame_rate": null,
+        "corrupt": false,
+        "note": null
+      },
+      {
+        "path": "public/media/phones/phone4.mp4",
+        "bytes": 703300,
+        "size_human": "686.8 KB",
+        "container": "mp4",
+        "width": 720,
+        "height": 1280,
+        "duration_s": 8.0,
+        "frame_rate": null,
+        "corrupt": false,
+        "note": null
+      },
+      {
+        "path": "public/media/phones/phone5.mp4",
+        "bytes": 1525994,
+        "size_human": "1.5 MB",
+        "container": "mp4",
+        "width": 728,
+        "height": 1404,
+        "duration_s": 5.21,
+        "frame_rate": null,
+        "corrupt": false,
+        "note": null
+      },
+      {
+        "path": "public/media/phones/phone6.mp4",
+        "bytes": 1090609,
+        "size_human": "1.0 MB",
+        "container": "mp4",
+        "width": 740,
+        "height": 1360,
+        "duration_s": 26.5,
+        "frame_rate": null,
+        "corrupt": false,
+        "note": null
+      },
+      {
+        "path": "public/media/phones/phone7.mp4",
+        "bytes": 464779,
+        "size_human": "453.9 KB",
+        "container": "mp4",
+        "width": 720,
+        "height": 1280,
+        "duration_s": 8.06,
+        "frame_rate": null,
+        "corrupt": false,
+        "note": null
+      }
+    ]
+  },
+  "quality": {
+    "total": 9,
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 5,
+      "info": 3
+    },
+    "by_category": {
+      "resolution": 2,
+      "size": 4,
+      "unused-asset": 3
+    },
+    "blocking": 0,
+    "findings": [
+      {
+        "id": "MF-004",
+        "severity": "medium",
+        "category": "size",
+        "subject": "public/media/intro-desktop.mp4",
+        "message": "Video is 11.4 MB (review threshold 8.0 MB).",
+        "suggestion": "Check whether a smaller rendition is suitable for mobile. Keep the original.",
+        "verification": "automatic"
+      },
+      {
+        "id": "MF-001",
+        "severity": "low",
+        "category": "size",
+        "subject": "public/audio/old-letter.mp3",
+        "message": "Audio is 5.5 MB (review threshold 5.0 MB).",
+        "suggestion": "Review bitrate and duration. Keep the original recording.",
+        "verification": "automatic"
+      },
+      {
+        "id": "MF-002",
+        "severity": "low",
+        "category": "size",
+        "subject": "public/audio/uzbek-heritage.mp3",
+        "message": "Audio is 8.1 MB (review threshold 5.0 MB).",
+        "suggestion": "Review bitrate and duration. Keep the original recording.",
+        "verification": "automatic"
+      },
+      {
+        "id": "MF-003",
+        "severity": "low",
+        "category": "size",
+        "subject": "public/audio/wind-leaves.mp3",
+        "message": "Audio is 6.2 MB (review threshold 5.0 MB).",
+        "suggestion": "Review bitrate and duration. Keep the original recording.",
+        "verification": "automatic"
+      },
+      {
+        "id": "MF-005",
+        "severity": "low",
+        "category": "resolution",
+        "subject": "public/posters/floral-birds.jpg",
+        "message": "Poster is 720px wide but its source video is 728px wide.",
+        "suggestion": "Generate the poster from the source video at the source width or higher.",
+        "verification": "automatic"
+      },
+      {
+        "id": "MF-006",
+        "severity": "low",
+        "category": "resolution",
+        "subject": "public/posters/pink-oval.jpg",
+        "message": "Poster is 720px wide but its source video is 740px wide.",
+        "suggestion": "Generate the poster from the source video at the source width or higher.",
+        "verification": "automatic"
+      },
+      {
+        "id": "MF-007",
+        "severity": "info",
+        "category": "unused-asset",
+        "subject": "/images/cinematic/scene-florals.jpg",
+        "message": "Public media file is not referenced by scanned source files.",
+        "suggestion": "Confirm whether it is used dynamically before removing anything.",
+        "verification": "automatic"
+      },
+      {
+        "id": "MF-008",
+        "severity": "info",
+        "category": "unused-asset",
+        "subject": "/images/cinematic/scene-venue.jpg",
+        "message": "Public media file is not referenced by scanned source files.",
+        "suggestion": "Confirm whether it is used dynamically before removing anything.",
+        "verification": "automatic"
+      },
+      {
+        "id": "MF-009",
+        "severity": "info",
+        "category": "unused-asset",
+        "subject": "/images/table.jpg",
+        "message": "Public media file is not referenced by scanned source files.",
+        "suggestion": "Confirm whether it is used dynamically before removing anything.",
+        "verification": "automatic"
+      }
+    ]
+  }
+}

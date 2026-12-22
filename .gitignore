@@ -42,5 +42,11 @@ supabase/.gitignore
 *.tgz
 *.tgz.*
 
+# Python media factory
+.venv-media/
+__pycache__/
+*.pyc
+reports/media-factory/
+
 # Git
-.git/
+git/

@@ -1,0 +1,77 @@
+{
+  "generated_at": "2026-12-22T20:05:41+00:00",
+  "status": "pass",
+  "templates_total": 211,
+  "unique_ids": 211,
+  "duplicate_ids": [],
+  "categories_total": 11,
+  "unknown_categories": [],
+  "video_assets_total": 8,
+  "video_assets": {
+    "swanGarden": {
+      "id": "swanGarden",
+      "desktopSrc": "/media/phones/phone1.mp4",
+      "mobileSrc": "/media/phones/phone1.mp4",
+      "desktopPoster": "/posters/swann-garden.jpg",
+      "mobilePoster": "/posters/swann-garden.jpg"
+    },
+    "starryNight": {
+      "id": "starryNight",
+      "desktopSrc": "/media/phones/phone2.mp4",
+      "mobileSrc": "/media/phones/phone2.mp4",
+      "desktopPoster": "/posters/starry-night.jpg",
+      "mobilePoster": "/posters/starry-night.jpg"
+    },
+    "ivoryBotanical": {
+      "id": "ivoryBotanical",
+      "desktopSrc": "/media/phones/phone3.mp4",
+      "mobileSrc": "/media/phones/phone3.mp4",
+      "desktopPoster": "/posters/ivory-botanical.jpg",
+      "mobilePoster": "/posters/ivory-botanical.jpg"
+    },
+    "blushEnvelope": {
+      "id": "blushEnvelope",
+      "desktopSrc": "/media/phones/phone4.mp4",
+      "mobileSrc": "/media/phones/phone4.mp4",
+      "desktopPoster": "/posters/blush-envelope.jpg",
+      "mobilePoster": "/posters/blush-envelope.jpg"
+    },
+    "floralBirds": {
+      "id": "floralBirds",
+      "desktopSrc": "/media/phones/phone5.mp4",
+      "mobileSrc": "/media/phones/phone5.mp4",
+      "desktopPoster": "/posters/floral-birds.jpg",
+      "mobilePoster": "/posters/floral-birds.jpg"
+    },
+    "pinkOval": {
+      "id": "pinkOval",
+      "desktopSrc": "/media/phones/phone6.mp4",
+      "mobileSrc": "/media/phones/phone6.mp4",
+      "desktopPoster": "/posters/pink-oval.jpg",
+      "mobilePoster": "/posters/pink-oval.jpg"
+    },
+    "ivoryArch": {
+      "id": "ivoryArch",
+      "desktopSrc": "/media/phones/phone7.mp4",
+      "mobileSrc": "/media/phones/phone7.mp4",
+      "desktopPoster": "/posters/ivory-arch.jpg",
+      "mobilePoster": "/posters/ivory-arch.jpg"
+    },
+    "gardenPath": {
+      "id": "gardenPath",
+      "desktopSrc": "/media/intro-desktop.mp4",
+      "mobileSrc": "/media/intro-mobile.mp4",
+      "desktopPoster": "/posters/garden-path-desktop.jpg",
+      "mobilePoster": "/posters/garden-path-mobile.jpg"
+    }
+  },
+  "video_templates_total": 26,
+  "image_based_templates_total": 185,
+  "valid_templates": 211,
+  "invalid_templates": [],
+  "templates_with_issues": {},
+  "missing_assets": [],
+  "unknown_video_templates": [],
+  "unknown_video_assets": [],
+  "template_image_references_missing": []
+}
