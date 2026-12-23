@@ -178,6 +178,17 @@ test('long Unicode content stays readable and does not overflow the public invit
   }
 });
 
+test('reduced motion homepage does not request intro videos', async ({ page }) => {
+  const mediaRequsts: string[] = [];
+  page.on('request', (request) => {
+    if (/\.(mp4|webm|mp3|wav|m4a)(\?|$)/.test(request.url())) mediaRequsts.push(request.url());
+  });
+  await page.goto('/');
+  await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(900);
+  expect(mediaRequsts).toEqual([]);
+});
+
 test('guest management is localized in English and editor tabs expose keyboard tab semantics', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('taklifnoma.language', 'en'));
   await page.setViewportSize({ width: 390, height: 844 });

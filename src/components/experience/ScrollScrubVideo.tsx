@@ -77,7 +77,12 @@ export function ScrollScrubVideo({
       return false;
     }
   });
-  const [reduced, setReduced] = useState(false);
+  // Read the setting before the first render so the <video> never mounts and
+  // starts a network request while reduced motion is active.
+  const [reduced, setReduced] = useState(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [limited, setLimited] = useState(false);
