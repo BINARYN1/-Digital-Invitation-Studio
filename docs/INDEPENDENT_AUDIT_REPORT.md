@@ -131,6 +131,27 @@ Not a certification. No physical devices, live Supabase, Vercel or AI provider w
   warnings; build exit 0; `bun test tests` 41 passed; Chromium Playwright
   12 passed (7 device + 5 regression). No visual screenshot review was done.
 
+## Phase 3 update — template factory pass
+
+- **Validator summary bug (fixed):** `validateAllTemplates()` reported both
+  `valid` and `invalid` as `results.size` (211/211). It now counts real results:
+  211 valid, 0 invalid.
+- **Automated template invariants (new):** `tests/templates.test.ts` checks all
+  211 templates for unique ids and recipes, valid categories/fonts/layouts,
+  existing local photos/posters/film sources, preview-to-published snapshot
+  consistency, and preservation of host content/photos/music on every switch.
+- **Inventory script and matrix (new):** `scripts/template-inventory.ts` writes
+  `docs/TEMPLATE_QUALITY_MATRIX.md`. Current data: 211 templates, 11 categories,
+  21 derived styles, 16 layouts, 3 fonts, 84 palettes, 26 video templates,
+  0 exact duplicate signatures, 6 near-duplicate groups, 0 missing assets,
+  0 recipe duplicate signatures. 103 older templates lack an explicit `style`
+  field (derived by the catalogue).
+- **Visual quality scoring (NOT DONE):** no template received a 1–10 visual
+  score. All 211 rows are marked "Not reviewed" because no visual inspection
+  of each template was performed.
+- **Factory guide (new):** `docs/TEMPLATE_FACTORY_GUIDE.md` documents adding a
+  template, required checks and test commands.
+
 ## Production readiness
 
 Not ready for a 10/10 release claim. Functional flows covered by Chromium tests

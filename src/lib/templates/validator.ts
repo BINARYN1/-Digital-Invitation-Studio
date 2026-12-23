@@ -51,10 +51,12 @@ export function validateAllTemplates(): {
   }
   const duplicateIds = Array.from(idCounts.values()).some((count) => count > 1);
 
-  // Count total errors and warnings
+  // Count validation results, errors and warnings.
+  let validCount = 0;
   let totalErrors = 0;
   let totalWarnings = 0;
   for (const validation of results.values()) {
+    if (validation.valid) validCount += 1;
     totalErrors += validation.errors.length;
     totalWarnings += validation.warnings.length;
   }
@@ -63,8 +65,8 @@ export function validateAllTemplates(): {
     results,
     summary: {
       total: TEMPLATES.length,
-      valid: results.size,
-      invalid: results.size,
+      valid: validCount,
+      invalid: results.size - validCount,
       duplicateIds,
       totalErrors,
       totalWarnings,
