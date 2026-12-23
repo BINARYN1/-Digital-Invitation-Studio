@@ -13,6 +13,7 @@
     "test": "bun test tests",
     "test:e2e": "playwright test",
     "test:devices": "playwright test e2e/device-compat.spec.ts",
+    "test:regression": "playwright test e2e/regression.spec.ts",
     "check:env": "node scripts/check-env.mjs",
     "deploy:check": "node scripts/deploy-check.mjs"
   },

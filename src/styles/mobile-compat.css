@@ -51,6 +51,26 @@
   }
 }
 
+/* Undo/redo must stay reachable on phones: there is no Ctrl+Z on a touch
+   keyboard. Keep the two history icon buttons visible in the mobile toolbar. */
+@media (max-width: 900px) {
+  .editor .editor__bar-right {
+    flex-wrap: wrap;
+  }
+
+  .editor .editor__history {
+    display: flex;
+    flex: none;
+    padding-right: 4px;
+    margin-right: 0;
+  }
+
+  .editor .editor__history .icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
 /*
  * iOS Safari zooms the whole page when a focused input is below 16px.
  * Only iOS pays this cost, and only on narrow screens, so desktop density

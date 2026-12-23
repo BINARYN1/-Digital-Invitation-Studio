@@ -63,6 +63,12 @@ function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? '';
 }
 
+/** Host header values are only accepted in a plain hostname[:port] shape. */
+function validHost(value: string): boolean {
+  if (!value || value.length > 253) return false;
+  return /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::\d{1,5})?$/i.test(value);
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -104,10 +110,9 @@ export default async function handler(req: RequestLike, res: ResponseLike): Prom
   const slug = rawSlug.trim().toLowerCase();
   const configuredSite = (env('SITE_URL') || env('PUBLIC_SITE_URL')).replace(/\/$/, '');
   const host = first(req.headers?.['x-forwarded-host']) || first(req.headers?.host);
-  const site = (configuredSite || (host ? `https://${host}` : '') || 'https://taklifnoma.studio').replace(
-    /\/$/,
-    '',
-  );
+  const site = (
+    configuredSite || (host && validHost(host) ? `https://${host}` : '') || 'https://taklifnoma.studio'
+  ).replace(/\/$/, '');
 
   if (!slug || !SLUG_RE.test(slug)) {
     fail(res, 400, 'Bad slug');
@@ -189,8 +194,12 @@ export default async function handler(req: RequestLike, res: ResponseLike): Prom
   if (!noindex) res.setHeader('Link', `<${canonical}>; rel="canonical"`);
 
   const redirect = !noindex && !isCrawler;
+  // Always redirect to the same origin. A configured SITE_URL is used for
+  // canonical/Open Graph URLs, while the browser redirect never trusts a header
+  // host (which could otherwise turn this route into an open redirect).
+  const redirectPath = `/i/${encodeURIComponent(row.slug)}`;
   const redirectScript = redirect
-    ? `<script>window.location.replace(${JSON.stringify(canonical).replace(/</g, '\\u003c')});</script>`
+    ? `<script>window.location.replace(${JSON.stringify(redirectPath).replace(/</g, '\\u003c')});</script>`
     : '';
 
   res.status(200).send(`<!doctype html>

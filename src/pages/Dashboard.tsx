@@ -11,6 +11,7 @@ import { categoryName, fill, useLanguage } from '../lib/i18n';
 import { isPublishable, validateInvitation } from '../lib/invitation';
 import { Modal } from '../components/Modal';
 import { copyText, safePublicInvitationUrl } from '../lib/qr';
+import { publishedSlugOf } from '../lib/publish';
 import { trackProductEvent } from '../lib/product-analytics';
 import type { Invitation } from '../lib/types';
 import '../styles/dashboard-start.css';
@@ -324,7 +325,7 @@ export function DashboardPage() {
   };
 
   const copyLink = (invitation: Invitation) => {
-    const url = invitation.status === 'published' ? safePublicInvitationUrl(invitation.slug) : null;
+    const url = invitation.status === 'published' ? safePublicInvitationUrl(publishedSlugOf(invitation)) : null;
     if (!url) {
       setNotice(tr('edShareNotReady'));
       return;
@@ -651,7 +652,7 @@ export function DashboardPage() {
               const archived = Boolean(invitation.archivedAt);
               const previewHref =
                 invitation.status === 'published'
-                  ? `/i/${encodeURIComponent(invitation.slug)}`
+                  ? `/i/${encodeURIComponent(publishedSlugOf(invitation))}`
                   : `/i/${encodeURIComponent(invitation.slug)}?preview=1`;
               const attending = invitation.rsvps
                 .filter((rsvp) => rsvp.answer === 'yes')

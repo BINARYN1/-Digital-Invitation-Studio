@@ -57,7 +57,13 @@ import {
 import { MediaLibrary } from '../components/editor/MediaLibrary';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { getErrorMessage, reportError, withRetry } from '../lib/errors';
-import { appendVersion, createSnapshot, nextPublishVersion } from '../lib/publish';
+import {
+  appendVersion,
+  createSnapshot,
+  hasUnpublishedChanges,
+  nextPublishVersion,
+  publishedSlugOf,
+} from '../lib/publish';
 import { migrateLegacyDataUrl } from '../lib/media';
 import { ensureUniqueSlug } from '../lib/url-infrastructure';
 import { DesignControls } from '../components/editor/DesignControls';
@@ -364,7 +370,8 @@ export function EditorPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [undo, redo, flash, saveNow]);
 
-  const publicUrl = draft ? safePublicInvitationUrl(draft.slug) : null;
+  // A published project shares its live snapshot slug, not an edited draft slug.
+  const publicUrl = draft ? safePublicInvitationUrl(publishedSlugOf(draft)) : null;
   const shareReady = Boolean(draft && draft.status === 'published' && publicUrl);
 
   // Keep the editor copy in step with a cloud row created after publishing,
@@ -543,6 +550,7 @@ export function EditorPage() {
   const invitationErrors = errors;
   const shareTitle = draft.content.eventTitle
     ? `${draft.title} — ${draft.content.eventTitle}` : draft.title;
+  const hasLiveUpdates = hasUnpublishedChanges(draft);
   const whatsappHref = publicUrl && shareReady ? whatsappShareUrl(publicUrl, shareTitle) : null;
   const telegramHref = publicUrl && shareReady ? telegramShareUrl(publicUrl, shareTitle) : null;
 
@@ -857,9 +865,21 @@ export function EditorPage() {
             {tr('edPreview')}
           </a>
           {draft.status === 'published' ? (
-            <button type="button" className="btn btn--secondary btn--sm" onClick={handleUnpublish}>
-              {tr('edUnpublish')}
-            </button>
+            <>
+              {hasLiveUpdates ? (
+                <button
+                  type="button"
+                  className="btn btn--sm ws-publish-btn"
+                  onClick={() => setCheckOpen(true)}
+                >
+                  <Icon name="share" size={14} />
+                  {tr('edRepublish')}
+                </button>
+              ) : null}
+              <button type="button" className="btn btn--secondary btn--sm" onClick={handleUnpublish}>
+                {tr('edUnpublish')}
+              </button>
+            </>
           ) : (
             <button
               type="button"
@@ -2420,6 +2440,24 @@ export function EditorPage() {
 
               {cloudNotice}
 
+              {hasLiveUpdates ? (
+                <div className="note-box" role="status">
+                  <Icon name="alert" size={15} />
+                  <div>
+                    <p>{tr('edUnpublishedChanges')}</p>
+                    <button
+                      type="button"
+                      className="btn btn--sm ws-publish-btn"
+                      onClick={() => setCheckOpen(true)}
+                      style={{ marginTop: 10 }}
+                    >
+                      <Icon name="share" size={14} />
+                      {tr('edRepublish')}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
               <Field label={tr('edPublicLink')} htmlFor="public-link" hint={tr('edPublicLinkHint')}>
                 <input
                   id="public-link"
@@ -2533,7 +2571,7 @@ export function EditorPage() {
               <dl className="share-facts">
                 <div>
                   <dt>Slug</dt>
-                  <dd>{draft.slug}</dd>
+                  <dd>{publishedSlugOf(draft)}</dd>
                 </div>
                 <div>
                   <dt>{tr('edDate')}</dt>
@@ -2835,7 +2873,7 @@ export function EditorPage() {
               disabled={!isPublishable(draft)}
             >
               <Icon name="share" size={14} />
-              {tr('edPublish')}
+              {draft.status === 'published' ? tr('edRepublish') : tr('edPublish')}
             </button>
           </>
         }

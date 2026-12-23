@@ -850,6 +850,8 @@ export const PAGE_ENTRIES = {
   edPreview: ['Ko‘rish', 'Просмотр', 'Preview'],
   edShare: ['Ulashish', 'Поделиться', 'Share'],
   edPublish: ['Nashr etish', 'Опубликовать', 'Publish'],
+  edRepublish: ['Yangilab nashr etish', 'Обновить публикацию', 'Update published'],
+  edUnpublishedChanges: ['Havolada hali ko‘rinmagan o‘zgarishlar bor. Yangilab nashr eting.', 'Есть изменения, которых ещё нет на опубликованной странице. Обновите публикацию.', 'There are changes not yet visible on the live link. Update the published invitation.'],
   edUnpublish: ['Nashrdan olish', 'Снять с публикации', 'Unpublish'],
   edFixIssues: ['Nashr etishdan oldin ularni to‘ldiring.', 'Заполните их перед публикацией.', 'Fill them in before publishing.'],
   edMainInfo: ['Asosiy ma’lumot', 'Основные данные', 'Main details'],
