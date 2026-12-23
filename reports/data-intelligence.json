@@ -1,0 +1,237 @@
+{
+  "generated_at": "2026-12-23T17:33:55+00:00",
+  "tool": "python tools/data_intel.py report",
+  "availability": {
+    "template_catalog": "available (reports/template-catalog.json)",
+    "cloud_database": "not connected in this environment (no live Supabase credentials)",
+    "tables_defined_in_migrations": [
+      "profiles",
+      "categories",
+      "templates",
+      "invitations",
+      "guests",
+      "rsvps",
+      "invitation_views"
+    ],
+    "server_product_event_table": "absent",
+    "product_events_storage": "browser localStorage 'taklifnoma.analytics.v1'; optional VITE_ANALYTICS_URL beacon",
+    "invitation_views": "privacy-conscious rows: invitation_id, guest_id, device, viewed_at (no IP, no user agent)",
+    "search_query_text": "not stored by the client; only that a search happened",
+    "events_export_supplied": false,
+    "migration_files": [
+      "0001_init.sql",
+      "0002_admin_analytics.sql",
+      "0003_security_hardening.sql",
+      "0004_security_final.sql",
+      "0005_account_settings.sql"
+    ]
+  },
+  "catalog": {
+    "source": "catalog-export",
+    "registered_templates": 211,
+    "parsed_templates": 211,
+    "missing_from_parse": [],
+    "extra_not_registered": [],
+    "categories": {
+      "nikoh": 126,
+      "fotiha": 28,
+      "qiz-uzatish": 9,
+      "sunnat": 9,
+      "nahor-oshi": 7,
+      "yubiley": 7,
+      "bitiruv": 6,
+      "korporativ": 6,
+      "tugilgan-kun": 5,
+      "beshik": 4,
+      "boshqa": 4
+    },
+    "styles": {
+      "unspecified": 103,
+      "four-seasons": 12,
+      "dark-romance": 8,
+      "hand-painted": 8,
+      "luxury-packaging": 8,
+      "pressed-flowers": 8,
+      "royal-palace": 8,
+      "shapes-editorial": 8,
+      "typography-first": 8,
+      "uzbek-heritage": 8,
+      "wax-stationery": 8,
+      "storytelling": 6,
+      "cultural": 3,
+      "romantic": 3,
+      "architectural": 2,
+      "botanical": 2,
+      "floral": 2,
+      "minimal": 2,
+      "vintage": 2,
+      "cinematic": 1,
+      "editorial": 1
+    },
+    "video_templates": 26,
+    "image_templates": 185,
+    "featured_templates": 98,
+    "three_d_modes": {
+      "book": 34,
+      "envelope": 59,
+      "none": 118
+    },
+    "complexity": {
+      "complex": 17,
+      "moderate": 88,
+      "simple": 106
+    },
+    "palette_count": 80,
+    "category_name_count": 11
+  },
+  "catalog_quality": {
+    "source": "catalog-export",
+    "registered_templates": 211,
+    "parsed_templates": 211,
+    "missing_metadata_ids": [],
+    "unregistered_ids": [],
+    "unknown_categories": [],
+    "issues": [],
+    "status": "pass"
+  },
+  "events": null,
+  "forecast": null,
+  "example_recommendation": {
+    "filters": {
+      "category": "nikoh"
+    },
+    "fallback": false,
+    "recommendations": [
+      {
+        "id": "story-a-journey-together",
+        "name": "A Journey Together",
+        "category": "nikoh",
+        "style": "storytelling",
+        "layout": "program-timeline",
+        "palette_name": "Terrakota",
+        "threeD": "book",
+        "photo": "secondary",
+        "video": false,
+        "featured": true,
+        "complexity": "moderate",
+        "score": 40,
+        "reasons": [
+          {
+            "type": "category",
+            "message": "Matches the selected event category (nikoh).",
+            "weight": 30
+          },
+          {
+            "type": "featured",
+            "message": "Curated featured template.",
+            "weight": 10
+          }
+        ]
+      },
+      {
+        "id": "hand-painted-architectural",
+        "name": "Architectural Illustration",
+        "category": "nikoh",
+        "style": "hand-painted",
+        "layout": "grid-poster",
+        "palette_name": "Arxitektura siyohi",
+        "threeD": "none",
+        "photo": "cover",
+        "video": false,
+        "featured": true,
+        "complexity": "simple",
+        "score": 40,
+        "reasons": [
+          {
+            "type": "category",
+            "message": "Matches the selected event category (nikoh).",
+            "weight": 30
+          },
+          {
+            "type": "featured",
+            "message": "Curated featured template.",
+            "weight": 10
+          }
+        ]
+      },
+      {
+        "id": "shapes-asymmetric-editorial",
+        "name": "Asymmetric Editorial",
+        "category": "nikoh",
+        "style": "shapes-editorial",
+        "layout": "editorial-split",
+        "palette_name": "Jurnal siyohi",
+        "threeD": "none",
+        "photo": "cover",
+        "video": false,
+        "featured": true,
+        "complexity": "simple",
+        "score": 40,
+        "reasons": [
+          {
+            "type": "category",
+            "message": "Matches the selected event category (nikoh).",
+            "weight": 30
+          },
+          {
+            "type": "featured",
+            "message": "Curated featured template.",
+            "weight": 10
+          }
+        ]
+      },
+      {
+        "id": "typo-asymmetric-typography",
+        "name": "Asymmetric Typography",
+        "category": "nikoh",
+        "style": "typography-first",
+        "layout": "duotone-band",
+        "palette_name": "Indigo",
+        "threeD": "none",
+        "photo": "cover",
+        "video": false,
+        "featured": true,
+        "complexity": "simple",
+        "score": 40,
+        "reasons": [
+          {
+            "type": "category",
+            "message": "Matches the selected event category (nikoh).",
+            "weight": 30
+          },
+          {
+            "type": "featured",
+            "message": "Curated featured template.",
+            "weight": 10
+          }
+        ]
+      },
+      {
+        "id": "season-autumn-leaves",
+        "name": "Autumn Leaves",
+        "category": "nikoh",
+        "style": "four-seasons",
+        "layout": "vertical-spine",
+        "palette_name": "Buklangan zang",
+        "threeD": "book",
+        "photo": "cover",
+        "video": false,
+        "featured": true,
+        "complexity": "moderate",
+        "score": 40,
+        "reasons": [
+          {
+            "type": "category",
+            "message": "Matches the selected event category (nikoh).",
+            "weight": 30
+          },
+          {
+            "type": "featured",
+            "message": "Curated featured template.",
+            "weight": 10
+          }
+        ]
+      }
+    ]
+  }
+}
