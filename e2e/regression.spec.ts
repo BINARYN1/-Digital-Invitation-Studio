@@ -215,6 +215,26 @@ test('guest management is localized in English and editor tabs expose keyboard t
   await expect(page.locator('#editor-panel-design')).toHaveAttribute('role', 'tabpanel');
 });
 
+test('editor support feedback form validates and saves messages locally', async ({ page }) => {
+  const id = await startFromCatalog(page);
+  expect(id).toBeTruthy();
+  await page.getByRole('button', { name: 'Yordam', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Yuborish' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('kamida 3 belgi');
+  await dialog.locator('#support-subject').fill('Shablon rasm yuklanmadi');
+  await dialog.locator('#support-message').fill('Telefonda rasm yuklashda xatolik chiqdi.');
+  await dialog.getByRole('button', { name: 'Yuborish' }).click();
+  await expect(dialog).toContainText('Shablon rasm yuklanmadi');
+  const saved = await page.evaluate(() => localStorage.getItem('taklifnoma.support-tickets.v1'));
+  expect(saved).toContain('Shablon rasm yuklanmadi');
+  await page.reload();
+  await expect(page.locator('#firstName')).toBeVisible();
+  await page.getByRole('button', { name: 'Yordam', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('Shablon rasm yuklanmadi');
+});
+
 test('guest creation rejects duplicates, persists, and personal links use the published slug', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const id = await startFromCatalog(page);
