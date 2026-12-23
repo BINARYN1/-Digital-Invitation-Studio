@@ -48,10 +48,10 @@ export function SystemNotices() {
         <div className="sys-notice sys-notice--error" role="alert">
           <Icon name="alert" size={15} />
           <span>
-            {storageError.kind === 'quota'
-              ? tr('sysStorageQuota')
-              : storageError.kind === 'corrupt'
-                ? tr('sysStorageCorrupt')
+            {storageError.kind === 'corrupt'
+              ? storageError.message
+              : storageError.kind === 'quota'
+                ? tr('sysStorageQuota')
                 : tr('sysStorageUnavailable')}
           </span>
           <button

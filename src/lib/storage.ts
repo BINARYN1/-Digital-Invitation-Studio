@@ -1,4 +1,4 @@
-import type { PersistedState, SupportData } from './types';
+import type { Guest, Invitation, PersistedState, SupportData } from './types';
 
 const STORAGE_KEY = 'taklifnoma-studio.v1';
 
@@ -45,6 +45,60 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
+/** Keeps readable invitations and drops records that would crash the UI. */
+function sanitizeInvitation(value: unknown): Invitation | null {
+  if (!isRecord(value)) return null;
+  const { id, title, templateId, slug, status, content, design, guests, rsvps, views } = value;
+  if (typeof id !== 'string' || !id.trim()) return null;
+  if (typeof title !== 'string' || typeof templateId !== 'string' || !templateId.trim()) return null;
+  if (!isRecord(content) || !isRecord(design)) return null;
+  if (typeof content.eventTitle !== 'string' || typeof content.firstName !== 'string') return null;
+  if (!isRecord(design.photos) || typeof design.layout !== 'string') return null;
+
+  const cleanGuests: Guest[] = Array.isArray(guests)
+    ? guests
+        .filter(
+          (guest): guest is Guest =>
+            isRecord(guest) &&
+            typeof guest.id === 'string' &&
+            typeof guest.name === 'string' &&
+            typeof guest.token === 'string',
+        )
+        .map((guest) => ({
+          ...guest,
+          group: typeof guest.group === 'string' ? guest.group : '',
+          seats:
+            typeof guest.seats === 'number' && Number.isFinite(guest.seats) && guest.seats > 0
+              ? Math.floor(guest.seats)
+              : 1,
+        }))
+    : [];
+  const cleanRsvps = Array.isArray(rsvps)
+    ? (rsvps.filter(
+        (rsvp) =>
+          isRecord(rsvp) &&
+          typeof rsvp.id === 'string' &&
+          typeof rsvp.name === 'string' &&
+          typeof rsvp.answer === 'string',
+      ) as Invitation['rsvps'])
+    : [];
+  const cleanViews = Array.isArray(views)
+    ? (views.filter((view) => isRecord(view) && typeof view.id === 'string') as Invitation['views'])
+    : [];
+
+  return {
+    ...(value as unknown as Invitation),
+    slug: typeof slug === 'string' ? slug : id,
+    status: status === 'published' ? 'published' : 'draft',
+    guests: cleanGuests,
+    rsvps: cleanRsvps,
+    views: cleanViews,
+    versions: Array.isArray(value.versions)
+      ? (value.versions as Invitation['versions'])
+      : [],
+  };
+}
+
 /**
  * Reads the workspace from local storage. Any unexpected shape falls back to a
  * clean state instead of crashing the app, and a corrupt payload is reported so
@@ -68,10 +122,15 @@ export function loadState(): { state: PersistedState; error: StorageError | null
     if (!isRecord(parsed) || !Array.isArray(parsed.invitations)) throw new Error('shape');
     const base = emptyState();
     const rawSettings = isRecord(parsed.settings) ? parsed.settings : {};
+    const rawInvitations = parsed.invitations as unknown[];
+    const invitations = rawInvitations
+      .map(sanitizeInvitation)
+      .filter((invitation): invitation is Invitation => invitation !== null);
+    const skipped = rawInvitations.length - invitations.length;
     return {
       state: {
         version: base.version,
-        invitations: parsed.invitations as PersistedState['invitations'],
+        invitations,
         favorites: Array.isArray(parsed.favorites) ? (parsed.favorites as string[]) : [],
         profile: { ...base.profile, ...(isRecord(parsed.profile) ? parsed.profile : {}) },
         settings: {
@@ -96,7 +155,13 @@ export function loadState(): { state: PersistedState; error: StorageError | null
           : [],
         support: isRecord(parsed.support) ? (parsed.support as SupportData) : {},
       },
-      error: null,
+      error:
+        skipped > 0
+          ? new StorageError(
+              'corrupt',
+              `${skipped} ta saqlangan loyiha o‘qilmadi va ro‘yxatdan chiqarildi. Qolgan loyihalar saqlanib qoldi.`,
+            )
+          : null,
     };
   } catch {
     return {
