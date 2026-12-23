@@ -1148,7 +1148,7 @@ a:hover {
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1120px) {
   .nav__links,
   .nav__cta,
   .nav__settings {
@@ -1158,7 +1158,9 @@ a:hover {
   .nav__burger {
     display: inline-flex;
   }
+}
 
+@media (max-width: 860px) {
   .modal {
     padding: var(--space-4);
   }

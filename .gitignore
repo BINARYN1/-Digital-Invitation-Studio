@@ -54,3 +54,12 @@ reports/admin-audit-log.jsonl
 
 # Git
 git/
+
+# Device QA generated reports
+reports/device-qa/playwright-results.json
+reports/device-qa/summary.json
+reports/device-qa/summary.html
+reports/device-qa/html/
+reports/device-qa/viewports.json
+test-results/
+playwright-report/

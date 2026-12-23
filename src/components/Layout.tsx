@@ -93,7 +93,7 @@ function Nav() {
       }
     };
     const onResize = () => {
-      if (window.innerWidth > 860) setOpen(false);
+      if (window.innerWidth > 1120) setOpen(false);
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);

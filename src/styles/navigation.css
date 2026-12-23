@@ -260,7 +260,7 @@ section[id],
   display: none;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1120px) {
   .nav__scrim {
     display: block;
     position: fixed;
@@ -280,6 +280,7 @@ section[id],
     left: 0;
     right: 0;
     z-index: 2;
+    max-height: calc(100vh - 74px);
     max-height: calc(100dvh - 74px);
     overflow-y: auto;
     overscroll-behavior: contain;

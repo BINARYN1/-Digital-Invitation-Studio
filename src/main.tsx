@@ -24,6 +24,7 @@ import './styles/design-system.css';
 import './styles/typography.css';
 import './styles/navigation.css';
 import './styles/errors.css';
+import './styles/mobile-compat.css';
 import { loadState } from './lib/storage';
 import { applyThemePreference } from './lib/theme';
 import { assertPublicEnv } from './lib/env';

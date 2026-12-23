@@ -1,0 +1,90 @@
+/* =========================================================
+   Mobile and cross-browser compatibility layer
+   ---------------------------------------------------------
+   Loaded last so it only adds comfort and fallbacks; it does not
+   change the visual identity of the design.
+   ========================================================= */
+
+/* Touch targets: small standalone links and disclosure controls need at least
+   a comfortable 32px tap height on phones and other coarse pointers. */
+@media (max-width: 860px), (pointer: coarse) {
+  .hm-link,
+  .back-link,
+  .mk-head__crumbs a,
+  .set-nav__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding-block: 4px;
+  }
+
+  .footer__col a,
+  .footer__col a.footer__muted {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: 32px;
+  }
+
+  .editor__details summary,
+  .ai-panel__details summary,
+  .set-panel summary {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+  }
+
+  .dash-bar select,
+  .dash-bar .select,
+  .dash-select select,
+  .select-wrap .select {
+    min-height: 36px;
+  }
+
+  .search input {
+    min-height: 32px;
+  }
+
+  /* Coarse-pointer selects and buttons get a slightly larger drag area. */
+  .filters__item {
+    min-height: 36px;
+  }
+}
+
+/*
+ * iOS Safari zooms the whole page when a focused input is below 16px.
+ * Only iOS pays this cost, and only on narrow screens, so desktop density
+ * stays unchanged. `viewport-fit=cover` in index.html handles notches.
+ */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 860px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='hidden']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+/* Sticky/fixed elements should not sit under the notch or home indicator. */
+@supports (padding: env(safe-area-inset-bottom)) {
+  @media (max-width: 860px) {
+    .nav__inner {
+      padding-left: max(var(--gutter), env(safe-area-inset-left));
+      padding-right: max(var(--gutter), env(safe-area-inset-right));
+    }
+
+    .footer__base {
+      padding-bottom: calc(22px + env(safe-area-inset-bottom));
+    }
+  }
+}
+
+/* Older browsers that do not support dvh/svh still get a full-height canvas. */
+@supports not (height: 100svh) {
+  .cinematic-invitation,
+  .co-stage,
+  .intro {
+    min-height: 100vh;
+  }
+}

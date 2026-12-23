@@ -122,27 +122,10 @@
   font-size: 14px;
 }
 
-/* Between the phone and the full desktop the three groups need a little more
-   room, or the last action sticks a few pixels past the viewport. */
-@media (max-width: 1100px) and (min-width: 861px) {
-  .nav__inner {
-    gap: 14px;
-  }
-
-  .nav__links {
-    gap: 16px;
-  }
-
-  .nav__actions {
-    gap: 6px;
-  }
-
-  .nav__cta {
-    padding-inline: 12px;
-  }
-}
-
-@media (max-width: 860px) {
+/* The full desktop navigation needs ~1116px with every action visible.
+   Below that width the burger menu is used, so no header item can be pushed
+   outside the viewport on small laptops or landscape tablets. */
+@media (max-width: 1120px) {
   .nav__links,
   .nav__cta,
   .nav__settings {
@@ -2848,9 +2831,15 @@
 
 /* A reveal that slides in from the side must never create a horizontal
    scrollbar. `clip` keeps the motion without making a scroll container, so
-   sticky sections inside the page still work. */
+   sticky sections inside the page still work. Older browsers get `hidden`. */
 .app__main {
   overflow-x: clip;
+}
+
+@supports not (overflow-x: clip) {
+  .app__main {
+    overflow-x: hidden;
+  }
 }
 
 /* Compact language picker in the header; the same choice is used everywhere. */
