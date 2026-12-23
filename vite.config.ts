@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import react from '@vitejs/plugin-react';
 import { handleAiGet, handleAiPost, originAllowed } from './api/_ai-core';
+import { extractClientIp } from './api/_rate-limit';
 import { healthLiveness, healthReadiness } from './api/_health-core';
 
 const MAX_AI_BODY = 32_768;
@@ -65,7 +66,10 @@ function aiProxyPlugin(): Plugin {
             send(400, { error: 'So‘rov JSON emas.' });
             return;
           }
-          const result = await handleAiPost(parsed, env);
+          const result = await handleAiPost(parsed, env, {
+            clientIp: extractClientIp(req.headers as Record<string, string | string[] | undefined>),
+            authorization: req.headers.authorization,
+          });
           send(result.status, result.body, result.headers);
         })
         .catch((error: unknown) => {

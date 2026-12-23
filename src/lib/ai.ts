@@ -10,6 +10,7 @@
 
 import { getErrorMessage, isOnline, reportError } from './errors';
 import { publicEnv } from './env';
+import { supabase } from './supabase';
 
 export type AiTask = 'message' | 'rewrite' | 'fix' | 'translate';
 export type AiLanguage = 'uz' | 'ru' | 'en';
@@ -218,9 +219,20 @@ export async function runAiTask(request: AiRequest): Promise<string> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' };
+    if (supabase) {
+      // Optional: lets the server apply the per-account daily quota.
+      try {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        if (token) headers.Authorization = `Bearer ${token}`;
+      } catch {
+        // Anonymous and offline use keeps working with the per-IP quota only.
+      }
+    }
     const response = await fetch(endpoint(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers,
       signal: controller.signal,
       body: JSON.stringify({
         task: request.task,

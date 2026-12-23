@@ -24,6 +24,8 @@ const LANGUAGES: readonly AiLanguage[] = ['uz', 'ru', 'en'];
 const STYLES: readonly AiStyle[] = ['formal', 'sincere', 'romantic', 'traditional'];
 const LENGTHS: readonly AiLength[] = ['short', 'medium', 'long'];
 
+import { consumeRateLimit, resolveAccountId } from './_rate-limit';
+
 export type EnvMap = Record<string, string | undefined>;
 
 export interface ProxyResult {
@@ -366,7 +368,28 @@ function cleanOutput(raw: string): string {
 }
 
 /** Validates and runs one AI writing task. Never throws for provider failures. */
-export async function handleAiPost(rawBody: unknown, env: EnvMap): Promise<ProxyResult> {
+export async function handleAiPost(
+  rawBody: unknown,
+  env: EnvMap,
+  context?: { clientIp?: string; authorization?: string | string[]; now?: number },
+): Promise<ProxyResult> {
+  const authHeader = Array.isArray(context?.authorization) ? context?.authorization[0] : context?.authorization;
+  const accountId = authHeader ? await resolveAccountId(env, authHeader) : undefined;
+  const limit = consumeRateLimit(env, {
+    clientIp: context?.clientIp || 'unknown',
+    accountId,
+    now: context?.now,
+  });
+  if (!limit.allowed) {
+    return {
+      status: 429,
+      body: {
+        error: 'Juda ko‘p so‘rov yuborildi. Birozdan so‘ng qayta urinib ko‘ring.',
+        code: 'rate-limited',
+      },
+      headers: { 'Cache-Control': 'no-store', 'Retry-After': String(limit.retryAfterSeconds) },
+    };
+  }
   const parsed = parseInput(rawBody);
   if ('status' in parsed) return parsed;
   const input = parsed;

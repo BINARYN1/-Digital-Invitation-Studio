@@ -13,6 +13,7 @@
  */
 
 import { handleAiGet, handleAiPost, originAllowed } from './_ai-core';
+import { extractClientIp } from './_rate-limit';
 
 interface RequestLike {
   method?: string;
@@ -103,6 +104,10 @@ export default async function handler(req: RequestLike, res: ResponseLike): Prom
     return;
   }
 
-  const result = await handleAiPost(raw, process.env);
+  const result = await handleAiPost(raw, process.env, {
+    clientIp: extractClientIp(headers),
+    authorization: headers.authorization,
+  });
+  if (result.headers) for (const [name, value] of Object.entries(result.headers)) res.setHeader(name, value);
   res.status(result.status).json(result.body);
 }
