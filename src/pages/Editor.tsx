@@ -491,6 +491,28 @@ export function EditorPage() {
     };
   }, [draft, account?.id, update, flash]);
 
+  // If the host publishes locally and then signs in, upload that published
+  // invitation once so the link really opens on the guest's phone.
+  // Kept above the early return so hooks always run in the same order.
+  useEffect(() => {
+    if (!account || !cloudReady || !draft) return;
+    if (draft.status !== 'published' || draft.remoteId) return;
+    if (publishCloud !== 'local' && publishCloud !== 'idle') return;
+    setPublishCloud('saving');
+    setPublishCloudError(null);
+    void pushToCloud(draft.id, {
+      status: 'published',
+      publishedAt: draft.publishedAt ?? new Date().toISOString(),
+    }).then((message) => {
+      if (message) {
+        setPublishCloud('failed');
+        setPublishCloudError(message);
+      } else {
+        setPublishCloud('saved');
+      }
+    });
+  }, [account, cloudReady, draft, publishCloud, pushToCloud]);
+
   if (!draft) {
     return (
       <div className="page page-head">
@@ -548,27 +570,6 @@ export function EditorPage() {
 
   const cloudPublished = Boolean(account && cloudReady && draft.remoteId);
   const localOnly = draft.status === 'published' && !cloudPublished && publishCloud !== 'saved';
-
-  // If the host publishes locally and then signs in, upload that published
-  // invitation once so the link really opens on the guest's phone.
-  useEffect(() => {
-    if (!account || !cloudReady || !draft) return;
-    if (draft.status !== 'published' || draft.remoteId) return;
-    if (publishCloud !== 'local' && publishCloud !== 'idle') return;
-    setPublishCloud('saving');
-    setPublishCloudError(null);
-    void pushToCloud(draft.id, {
-      status: 'published',
-      publishedAt: draft.publishedAt ?? new Date().toISOString(),
-    }).then((message) => {
-      if (message) {
-        setPublishCloud('failed');
-        setPublishCloudError(message);
-      } else {
-        setPublishCloud('saved');
-      }
-    });
-  }, [account, cloudReady, draft, publishCloud, pushToCloud]);
 
   const handlePublish = () => {
     trackProductEvent('publish_attempted', { route: 'editor' });

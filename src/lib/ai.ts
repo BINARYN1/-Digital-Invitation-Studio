@@ -9,6 +9,7 @@
  */
 
 import { getErrorMessage, isOnline, reportError } from './errors';
+import { publicEnv } from './env';
 
 export type AiTask = 'message' | 'rewrite' | 'fix' | 'translate';
 export type AiLanguage = 'uz' | 'ru' | 'en';
@@ -80,7 +81,7 @@ export class AiError extends Error {
   }
 }
 
-const CUSTOM_ENDPOINT = (import.meta.env.VITE_AI_ENDPOINT as string | undefined)?.trim() ?? '';
+const CUSTOM_ENDPOINT = publicEnv().aiEndpoint;
 const FALLBACK_ENDPOINT = '/api/ai';
 const REQUEST_TIMEOUT_MS = 25_000;
 const STATUS_TIMEOUT_MS = 6_000;

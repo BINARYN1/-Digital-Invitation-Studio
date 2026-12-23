@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { relativeTime } from '../lib/format';
 import {
   createNotification,
@@ -23,7 +23,7 @@ interface NotificationCenterProps {
   error?: string | null;
 }
 
-const TYPE_ICONS: Record<NotificationType, string> = {
+const TYPE_ICONS: Record<NotificationType, IconName> = {
   'invitation-saved': 'check',
   'invitation-published': 'share',
   'rsvp-received': 'heart',
@@ -138,7 +138,7 @@ export function NotificationCenter({
                   className={`notif-center__item${notif.read ? '' : ' is-unread'}`}
                 >
                   <div className="notif-center__item-icon">
-                    <Icon name={TYPE_ICONS[notif.type] as any} size={16} />
+                    <Icon name={TYPE_ICONS[notif.type]} size={16} />
                   </div>
                   <div className="notif-center__item-body">
                     <div className="notif-center__item-title">{notif.title}</div>

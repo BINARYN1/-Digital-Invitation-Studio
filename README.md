@@ -277,9 +277,12 @@ brauzerlar `Origin` tekshiruvi bilan rad etiladi.
 
 ### Hosting
 
-Vercel `api/ai.ts` ni avtomatik `/api/ai` marshrutiga aylantiradi. Boshqa statik hostingda
+Vercel `api/` papkasidagi funksiyalarni avtomatik marshrutga aylantiradi: `/api/ai`, `/api/og`,
+`/api/sitemap`, `/health` va `/health/ready` (`vercel.json` dagi rewrites orqali). Boshqa statik hostingda
 `api/` funksiyalari ishlamaydi: yo Node marshrutini qo'shing, yo `VITE_AI_ENDPOINT` ga tashqi
 proksini ko'rsating. Aks holda AI paneli «AI serveri topilmadi (HTTP 404)» deb ko'rsatadi.
+Deploy, monitoring va rollback bo'yicha to'liq qo'llanma: `docs/DEVOPS_INFRASTRUCTURE.md` va
+`docs/OPERATIONS_RUNBOOK.md`.
 
 ---
 
@@ -435,21 +438,23 @@ Qabul qilinayotganlar: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test
 
 ### GitHub Actions CI/CD pipeline
 
-Avtomatik tekshiruvlar `.github/workflows/ci.yml` da konfiguratsiyalangan:
+Avtomatik tekshiruvlar `.github/workflows/ci.yml` da konfiguratsiyalangan (2026-12-23 dan yangilangan):
 
-1. **Lint** — kodi stilini checked qiladi
-2. **Typecheck** — TypeScript xatolarni aniqlaydi
-3. **Build** — loyihani der qiladi
-4. **Test** — mavjud barcha testlarni oshiradi
-5. **Audit** — dependency xavfsizligini tekshiradi
-6. **Release** — main branch'iga push bo'lganda avtomatik tag yaratadi
+1. **Frontend** — `npm ci`, `npm run check:env`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run deploy:check`; `dist` artefaktini saqlaydi.
+2. **Tests** — Bun orqali `tests/` dagi barcha testlar (`bun test tests`).
+3. **Python** — `ruff check tools` va data intelligence, media factory, admin ops testlari.
+4. **Security** — `npm audit --audit-level=high` va `.env` fayli git'da yo'qligini tekshirish.
+
+CI avtomatik deploy qilmaydi va tag yaratmaydi. Vercel'ga ulangan bo'lsa, deploy Vercel Git integratsiyasi orqali bo'ladi. To'liq ma'lumot: `docs/DEVOPS_INFRASTRUCTURE.md`.
 
 ### Development va Production ajralishi
 
-- `npm run build` — production build (main branch)
-- `VITE_ENV=development npm run build` — development build
-- `.env.foydalanishilmaydi` — ma'lumotlar localStorage'da saqlanadi
-- `.env.example` — qo'llaniladigan o'zgaruvchilar haqqinda ma'lumot beradi
+- `npm run dev` — lokal dev server (`127.0.0.1:5173`), `/api/ai`, `/health`, `/health/ready` middleware bilan.
+- `npm run build` — production build (`tsc -b`, `vite build`, service worker stamp, sitemap).
+- `npm run deploy:check` — build va Vercel konfiguratsiyasini tekshiradi.
+- `.env.example`, `.env.development.example`, `.env.production.example` — xavfsiz namunalar; haqiqiy `.env` commit qilinmaydi.
+- `npm run check:env` — o'zgaruvchilarni qiymatlarni chiqarmasdan tekshiradi.
+- Docker va FastAPI ishlatilmaydi; sabablari `docs/DEVOPS_INFRASTRUCTURE.md` da yozilgan.
 
 ### Commit tartibi
 

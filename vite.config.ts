@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import react from '@vitejs/plugin-react';
 import { handleAiGet, handleAiPost, originAllowed } from './api/_ai-core';
+import { healthLiveness, healthReadiness } from './api/_health-core';
 
 const MAX_AI_BODY = 32_768;
 
@@ -86,8 +87,66 @@ function aiProxyPlugin(): Plugin {
   };
 }
 
+/**
+ * Serves `/health` and `/health/ready` locally with the same core as the
+ * serverless functions. Production routing is in vercel.json.
+ */
+function healthProbePlugin(): Plugin {
+  interface Middleware {
+    (req: IncomingMessage, res: ServerResponse, next: () => void): void;
+  }
+  const attach = (middlewares: { use: (handler: Middleware) => void }, mode: string, root: string) => {
+    middlewares.use((req, res, next) => {
+      const path = (req.url ?? '/').split('?')[0];
+      if (path !== '/health' && path !== '/health/ready') {
+        next();
+        return;
+      }
+      const method = (req.method ?? 'GET').toUpperCase();
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      if (method !== 'GET' && method !== 'HEAD') {
+        res.statusCode = 405;
+        res.setHeader('Allow', 'GET, HEAD');
+        res.end(JSON.stringify({ status: 'method_not_allowed' }));
+        return;
+      }
+      const send = (result: { status: number; body: Record<string, string>; headers: Record<string, string> }) => {
+        for (const [name, value] of Object.entries(result.headers)) res.setHeader(name, value);
+        res.statusCode = result.status;
+        if (method === 'HEAD') {
+          res.end();
+          return;
+        }
+        res.end(JSON.stringify(result.body));
+      };
+      if (path === '/health') {
+        send(healthLiveness());
+        return;
+      }
+      const env = { ...loadEnv(mode, root, ''), ...process.env };
+      void healthReadiness(env, fetch)
+        .then(send)
+        .catch(() => {
+          res.statusCode = 503;
+          res.end(JSON.stringify({ status: 'not_ready' }));
+        });
+    });
+  };
+
+  return {
+    name: 'health-probes',
+    configureServer(server) {
+      attach(server.middlewares, server.config.mode, server.config.root);
+    },
+    configurePreviewServer(server) {
+      attach(server.middlewares, server.config.mode, server.config.root);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), aiProxyPlugin()],
+  plugins: [react(), aiProxyPlugin(), healthProbePlugin()],
   server: {
     host: '127.0.0.1',
     port: 5173,

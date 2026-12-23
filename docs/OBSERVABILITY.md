@@ -82,3 +82,12 @@ Cooldown deduplication: 15 min.
 ## 11. Implementation
 
 Files: `src/lib/observability.ts`, `docs/OBSERVABILITY.md`, `.agents/skills/observability/SKILL.md`.
+
+## 12. Server health endpoints (2026-12-23)
+
+Public health endpoints now exist for external monitoring:
+
+- `GET /health` -> 200 `{"status":"ok"}` (liveness, no details).
+- `GET /health/ready` -> 200 `{"status":"ready"}` or 503 `{"status":"not_ready"}` (checks server Supabase config and reachability; never exposes URLs, keys or errors).
+
+Implemented in `api/_health-core.ts`, `api/health.ts`, `api/health/ready.ts`, with Vercel rewrites in `vercel.json` and local Vite dev/preview middleware in `vite.config.ts`. Monitors and alert setup are described in `docs/OPERATIONS_RUNBOOK.md`. No fake dashboard or fake metrics were added.

@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 
 from . import config
-from .formats import human_size
 from .inventory import build_inventory
 from .quality import check_quality
 from .references import scan_references

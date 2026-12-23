@@ -132,7 +132,7 @@ export function migrateTemplate(
 ): MigrationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
-  let data = { ...template };
+  const data = { ...template };
   let migrated = false;
 
   // No migration needed if versions match
@@ -196,7 +196,7 @@ export function migrateInvitation(
 ): MigrationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
-  let data = { ...invitation };
+  const data = { ...invitation };
   let migrated = false;
 
   if (fromVersion === toVersion) {

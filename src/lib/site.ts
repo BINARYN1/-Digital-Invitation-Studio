@@ -2,7 +2,9 @@
  * One place for the public site address. Deployment sets `VITE_SITE_URL`; in
  * development and local use the browser origin is the honest answer.
  */
-const configured = (import.meta.env.VITE_SITE_URL as string | undefined)?.trim() ?? '';
+import { publicEnv } from './env';
+
+const configured = publicEnv().siteUrl;
 
 export const SITE_NAME = 'Taklifnoma Studio';
 

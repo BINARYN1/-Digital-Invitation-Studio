@@ -2,7 +2,6 @@
 node_modules/
 pnpm-lock.yaml
 yarn.lock
-package-lock.json
 
 # Production build
 dist/
@@ -12,6 +11,7 @@ dist-ssr/
 # Environment variables (never commit these)
 .env*
 !.env.example
+!.env.*.example
 
 # IDE / editor
 .vscode/
@@ -48,6 +48,9 @@ __pycache__/
 *.pyc
 reports/media-factory/
 reports/admin-audit-log.jsonl
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
 
 # Git
 git/

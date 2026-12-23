@@ -1,0 +1,5 @@
+# Python developer and CI dependencies for the local tools.
+# Core checks use the Python standard library; Pillow is needed for the media
+# factory tests that convert images; Ruff is the linter.
+-r requirements-media.txt
+ruff==0.17.8

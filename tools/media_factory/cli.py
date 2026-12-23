@@ -36,7 +36,7 @@ from .quality import check_quality
 from .references import scan_references
 from .report import build_report
 from .templates import validate_templates
-from .video import ffmpeg_path, video_report, video_thumbnails
+from .video import video_report, video_thumbnails
 
 
 def _print_json(data: Any) -> None:

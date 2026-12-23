@@ -93,6 +93,15 @@ export function TemplateDetailPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [full]);
 
+  const openTemplate = useCallback(
+    (item: Template) => {
+      trackProductEvent('template_selected', { templateId: item.id, source: 'detail' });
+      const invitation = createInvitation(item);
+      navigate(`/editor/${invitation.id}`);
+    },
+    [createInvitation, navigate],
+  );
+
   if (!template || !preview) {
     return (
       <div className="page page-head">
@@ -134,15 +143,6 @@ export function TemplateDetailPage() {
         !siblings.some((sibling) => sibling.id === item.id),
     )
     .slice(0, 3);
-
-  const use = useCallback(
-    (item: Template) => {
-      trackProductEvent('template_selected', { templateId: item.id, source: 'detail' });
-      const invitation = createInvitation(item);
-      navigate(`/editor/${invitation.id}`);
-    },
-    [createInvitation, navigate],
-  );
 
   const toggleMusic = () => {
     if (musicOn) {
@@ -395,7 +395,7 @@ export function TemplateDetailPage() {
           </div>
 
           <div className="td__actions">
-            <button type="button" className="btn td__use" onClick={() => use(template)}>
+            <button type="button" className="btn td__use" onClick={() => openTemplate(template)}>
               {tr('tdUseDesign')}
               <Icon name="arrow-right" size={15} />
             </button>
@@ -435,7 +435,7 @@ export function TemplateDetailPage() {
             </div>
             <div className="tgrid tgrid--market">
               {siblings.map((item) => (
-                <TemplateCard key={item.id} template={item} onUse={use} />
+                <TemplateCard key={item.id} template={item} onUse={openTemplate} />
               ))}
             </div>
           </div>
@@ -457,7 +457,7 @@ export function TemplateDetailPage() {
             </div>
             <div className="tgrid tgrid--market">
               {related.map((item) => (
-                <TemplateCard key={item.id} template={item} onUse={use} />
+                <TemplateCard key={item.id} template={item} onUse={openTemplate} />
               ))}
             </div>
           </div>

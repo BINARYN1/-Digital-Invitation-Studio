@@ -26,6 +26,29 @@ import './styles/navigation.css';
 import './styles/errors.css';
 import { loadState } from './lib/storage';
 import { applyThemePreference } from './lib/theme';
+import { assertPublicEnv } from './lib/env';
+
+// Validate public configuration before the app starts. A bad configuration
+// shows a readable message instead of a blank page; values are never printed.
+try {
+  assertPublicEnv();
+} catch (error) {
+  const container = document.getElementById('root');
+  if (container) {
+    const box = document.createElement('div');
+    box.setAttribute('role', 'alert');
+    box.style.cssText = 'max-width:640px;margin:48px auto;padding:24px;font-family:Georgia,serif;line-height:1.5;color:#14120f;background:#faf8f4;border:1px solid #d9d2c5';
+    const title = document.createElement('h1');
+    title.textContent = 'Sozlamada xatolik';
+    title.style.fontSize = '22px';
+    const body = document.createElement('pre');
+    body.textContent = error instanceof Error ? error.message : String(error);
+    body.style.whiteSpace = 'pre-wrap';
+    box.append(title, body);
+    container.replaceChildren(box);
+  }
+  throw error;
+}
 
 // Capture uncaught errors and unhandled promise rejections once for the app.
 installGlobalErrorHandlers();
@@ -40,7 +63,7 @@ if (!container) throw new Error('Root element not found');
 createRoot(container).render(
   <StrictMode>
     <ErrorBoundary variant="full" context="app-root">
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <StudioProvider>
           <SystemNotices />
           <PwaNotices />
