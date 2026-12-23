@@ -178,6 +178,32 @@ test('long Unicode content stays readable and does not overflow the public invit
   }
 });
 
+test('guest management is localized in English and editor tabs expose keyboard tab semantics', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('taklifnoma.language', 'en'));
+  await page.setViewportSize({ width: 390, height: 844 });
+  const id = await startFromCatalog(page);
+
+  await page.goto(`/boshqaruv/mehmonlar/${id}`);
+  await expect(page.locator('#guest-name')).toBeVisible({ timeout: 15_000 });
+  for (const label of ['Guest list', 'Door check-in', 'Answers', 'Devices', 'Public link']) {
+    await expect(page.locator('body')).toContainText(label);
+  }
+  await expect(page.locator('#guest-name')).toHaveAttribute('placeholder', 'Guest name');
+  await expect(page.locator('body')).not.toContainText('Mehmon ro‘yxati');
+
+  await page.goto(`/editor/${id}`);
+  await expect(page.locator('#firstName')).toBeVisible();
+  const tabs = page.getByRole('tab');
+  await expect(page.getByRole('tablist')).toBeVisible();
+  await expect(tabs).toHaveCount(6);
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+  await tabs.first().focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'false');
+  await expect(page.locator('#editor-panel-design')).toHaveAttribute('role', 'tabpanel');
+});
+
 test('guest creation rejects duplicates, persists, and personal links use the published slug', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const id = await startFromCatalog(page);

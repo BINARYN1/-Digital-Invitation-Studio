@@ -108,6 +108,29 @@ Not a certification. No physical devices, live Supabase, Vercel or AI provider w
 - Real video/audio codecs and autoplay behavior; tests block media intentionally.
 - Lighthouse and physical low-end hardware performance.
 
+## Phase 2 update — product, UX and access pass
+
+- **Guest management localization (fixed):** All visible strings in
+  `src/pages/Guests.tsx` now use `src/lib/i18n-pages.ts` in Uzbek, Russian and
+  English: table headers, form labels/placeholders, door check-in, answer tags,
+  device labels, public link, QR dialog and CSV headers. Relative times and
+  check-in times now use the active language (`relativeTime(..., language)`,
+  `formatClock(..., language)`) instead of fixed Uzbek formatting.
+- **Editor localization (fixed):** Calendar export errors and success messages
+  and the "Export ICS" label now use translations.
+- **Editor accessibility (fixed):** The six editor tabs now expose
+  `role=tablist`, `role=tab`, `aria-selected`, `aria-controls`, matching
+  `role=tabpanel` and `aria-labelledby`. Arrow keys still move between tabs.
+- **New regression test:** English guest page labels and editor tab keyboard
+  semantics are covered in `e2e/regression.spec.ts`.
+- **Gradients (still open):** Current scan finds **142 CSS lines containing
+  `gradient` across 30 stylesheets**. They were not removed because each template
+  needs visual review and a solid-colour replacement. No new gradients were
+  added in this pass.
+- **Verified after Phase 2:** typecheck exit 0; lint 0 errors / 13 existing hook
+  warnings; build exit 0; `bun test tests` 41 passed; Chromium Playwright
+  12 passed (7 device + 5 regression). No visual screenshot review was done.
+
 ## Production readiness
 
 Not ready for a 10/10 release claim. Functional flows covered by Chromium tests

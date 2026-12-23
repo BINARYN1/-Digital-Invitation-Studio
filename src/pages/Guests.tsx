@@ -155,12 +155,12 @@ export function GuestsPage() {
     setQr(null);
     setQrError(null);
     if (!isPublished) {
-      setQrError('Taklifnoma nashr etilmagan. Shaxsiy havola va QR nashrdan keyin ishlaydi.');
+      setQrError(tr('guestsQrNotPublished'));
       return;
     }
     const url = safeGuestInvitationUrl(invitation.slug, guest.token);
     if (!url) {
-      setQrError('Havola manzili noto\'g\'ri. QR kod yaratilmadi.');
+      setQrError(tr('guestsQrBadLink'));
       return;
     }
     try {
@@ -168,12 +168,20 @@ export function GuestsPage() {
       setQr(value);
     } catch {
       setQr(null);
-      setQrError('QR kod yaratilmadi. Qayta urinib ko\'ring.');
+      setQrError(tr('guestsQrError'));
     }
   };
 
   const exportCsv = () => {
-    const header = 'Ism,Guruh,O\'rin,RSVP,Mehmonlar,Sana,Kirish\n';
+    const header = `${[
+      tr('guestsCsvName'),
+      tr('guestsCsvGroup'),
+      tr('guestsCsvSeat'),
+      tr('guestsCsvAnswer'),
+      tr('guestsCsvGuests'),
+      tr('guestsCsvDate'),
+      tr('guestsCsvEnter'),
+    ].join(',')}\n`;
     const rows = invitation.guests
       .map((guest) => {
         const rsvp = invitation.rsvps.find((item) => item.guestId === guest.id);
@@ -181,7 +189,7 @@ export function GuestsPage() {
           `"${guest.name.replace(/"/g, '""')}"`,
           `"${guest.group.replace(/"/g, '""')}"`,
           guest.seats,
-          rsvp?.answer ?? 'javob yo\'q',
+          rsvp?.answer ?? tr('guestsCsvNoAnswer'),
           rsvp?.seats ?? '',
           rsvp ? formatClock(rsvp.createdAt, language) : '',
           guest.checkedInAt ? formatClock(guest.checkedInAt, language) : '',
@@ -326,8 +334,8 @@ export function GuestsPage() {
           <section className="panel">
             <div className="panel__head">
               <div>
-                <h2 className="panel__title">Mehmon ro&apos;yxati</h2>
-                <span className="small">Har bir mehmonga alohida havola va QR</span>
+                <h2 className="panel__title">{tr('guestsListTitle')}</h2>
+                <span className="small">{tr('guestsListSub')}</span>
               </div>
             </div>
 
@@ -335,33 +343,33 @@ export function GuestsPage() {
               <div className="guest-form__row">
                 <div className="field">
                   <label className="field__label" htmlFor="guest-name">
-                    Ism
+                    {tr('commonName')}
                   </label>
                   <input
                     id="guest-name"
                     className={`input${formError ? ' input--error' : ''}`}
                     value={name}
                     onChange={(event) => setName(event.target.value)}
-                    placeholder="Mehmon ismi"
+                    placeholder={tr('guestsNamePlaceholder')}
                     aria-invalid={formError ? true : undefined}
                     aria-describedby={formError ? 'guest-form-error' : undefined}
                   />
                 </div>
                 <div className="field">
                   <label className="field__label" htmlFor="guest-group">
-                    Guruh
+                    {tr('guestsGroup')}
                   </label>
                   <input
                     id="guest-group"
                     className="input"
                     value={group}
                     onChange={(event) => setGroup(event.target.value)}
-                    placeholder="Oila, do'stlar…"
+                    placeholder={tr('guestsGroupPlaceholder')}
                   />
                 </div>
                 <div className="field field--narrow">
                   <label className="field__label" htmlFor="guest-seats">
-                    O&apos;rin
+                    {tr('guestsSeats')}
                   </label>
                   <input
                     id="guest-seats"
@@ -375,7 +383,7 @@ export function GuestsPage() {
                 </div>
                 <button type="submit" className="btn btn--sm guest-form__submit">
                   <Icon name="plus" size={14} />
-                  Qo&apos;shish
+                  {tr('guestsAdd')}
                 </button>
               </div>
               {formError ? (
@@ -388,22 +396,19 @@ export function GuestsPage() {
             {invitation.guests.length === 0 ? (
               <div className="empty empty--inline">
                 <Icon name="users" size={20} />
-                <p className="small">
-                  Hozircha mehmon qo&apos;shilmagan. Ro&apos;yxatni yuqoridagi shakl orqali
-                  boshlang.
-                </p>
+                <p className="small">{tr('guestsEmpty')}</p>
               </div>
             ) : (
               <div className="table-wrap scroll-thin">
                 <table className="table">
                   <thead>
                     <tr>
-                      <th>Mehmon</th>
-                      <th>Guruh</th>
-                      <th>O&apos;rin</th>
-                      <th>Javob</th>
-                      <th>Kirish</th>
-                      <th>Havola</th>
+                      <th>{tr('guestsColGuest')}</th>
+                      <th>{tr('guestsGroup')}</th>
+                      <th>{tr('guestsSeats')}</th>
+                      <th>{tr('guestsColAnswer')}</th>
+                      <th>{tr('guestsColEntry')}</th>
+                      <th>{tr('commonLink')}</th>
                       <th />
                     </tr>
                   </thead>
@@ -414,7 +419,7 @@ export function GuestsPage() {
                         <tr key={guest.id}>
                           <td>
                             <strong>{guest.name}</strong>
-                            <span className="table__sub">{relativeTime(guest.createdAt)}</span>
+                            <span className="table__sub">{relativeTime(guest.createdAt, language)}</span>
                           </td>
                           <td>{guest.group || '—'}</td>
                           <td className="tabular">{guest.seats}</td>
@@ -430,13 +435,13 @@ export function GuestsPage() {
                                 }`}
                               >
                                 {rsvp.answer === 'yes'
-                                  ? 'Keladi'
+                                  ? tr('guestsAnswerYes')
                                   : rsvp.answer === 'maybe'
-                                    ? 'Noaniq'
-                                    : 'Kelmaydi'}
+                                    ? tr('guestsAnswerMaybe')
+                                    : tr('guestsAnswerNo')}
                               </span>
                             ) : (
-                              <span className="small">Javob yo&apos;q</span>
+                              <span className="small">{tr('guestsAnswerNone')}</span>
                             )}
                           </td>
                           <td>
@@ -451,18 +456,15 @@ export function GuestsPage() {
                               {guest.checkedInAt ? (
                                 <>
                                   <Icon name="check" size={13} />
-                                  Kirgan
+                                  {tr('guestsArrived')}
                                 </>
                               ) : (
-                                'Belgilash'
+                                tr('guestsMark')
                               )}
                             </button>
                             {guest.checkedInAt ? (
                               <span className="table__sub">
-                                {new Date(guest.checkedInAt).toLocaleTimeString('uz-UZ', {
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                })}
+                                {formatClock(guest.checkedInAt, language)}
                               </span>
                             ) : null}
                           </td>
@@ -479,16 +481,16 @@ export function GuestsPage() {
                               >
                                 <Icon name="copy" size={13} />
                                 {copied === guest.id
-                                  ? 'Nusxalandi'
+                                  ? tr('commonCopied')
                                   : failed === guest.id
-                                    ? 'Xato'
-                                    : 'Nusxa'}
+                                    ? tr('guestsCopyFailed')
+                                    : tr('commonCopy')}
                               </button>
                               <button
                                 type="button"
                                 className="icon-btn"
                                 onClick={() => void openQr(guest)}
-                                aria-label={`${guest.name} uchun QR`}
+                                aria-label={fill(tr('guestsQrAria'), { name: guest.name })}
                               >
                                 <Icon name="qr" size={15} />
                               </button>
@@ -499,7 +501,7 @@ export function GuestsPage() {
                               type="button"
                               className="icon-btn"
                               onClick={() => removeGuest(invitation.id, guest.id)}
-                              aria-label={`${guest.name}ni o'chirish`}
+                              aria-label={fill(tr('guestsRemoveAria'), { name: guest.name })}
                             >
                               <Icon name="trash" size={15} />
                             </button>
@@ -516,17 +518,12 @@ export function GuestsPage() {
           <aside className="guests-side">
             <section className="panel">
               <div className="panel__head">
-                <h2 className="panel__title">Kirish nazorati</h2>
-                <span className="small">Eshikda</span>
+                <h2 className="panel__title">{tr('guestsDoorTitle')}</h2>
+                <span className="small">{tr('guestsDoorSub')}</span>
               </div>
               <div className="panel__body">
-                <p className="small">
-                  QR kodni skanerlab, oxirgi belgilarini kiriting yoki havolani qo&apos;yib
-                  yuboring — mehmon kirgan deb belgilanadi.
-                </p>
-                <p className="field__hint">
-                  Kirish belgilari shu brauzerda saqlanadi va CSV faylga tushadi.
-                </p>
+                <p className="small">{tr('guestsDoorText')}</p>
+                <p className="field__hint">{tr('guestsDoorHint')}</p>
                 <form className="checkin-form" onSubmit={handleCodeCheckIn}>
                   <input
                     className="input"
@@ -535,11 +532,11 @@ export function GuestsPage() {
                       setCode(event.target.value);
                       setCodeMessage(null);
                     }}
-                    placeholder="A1B2C3 yoki havola"
-                    aria-label="Mehmon kodi"
+                    placeholder={tr('guestsCodePlaceholder')}
+                    aria-label={tr('guestsCodeAria')}
                   />
                   <button type="submit" className="btn btn--sm">
-                    Belgilash
+                    {tr('guestsMark')}
                   </button>
                 </form>
                 {codeMessage ? (
@@ -555,15 +552,14 @@ export function GuestsPage() {
 
             <section className="panel">
               <div className="panel__head">
-                <h2 className="panel__title">Javoblar</h2>
-                <span className="small">{invitation.rsvps.length} ta</span>
+                <h2 className="panel__title">{tr('guestsAnswersTitle')}</h2>
+                <span className="small">
+                  {fill(tr('guestsAnswersCount'), { count: invitation.rsvps.length })}
+                </span>
               </div>
               {invitation.rsvps.length === 0 ? (
                 <div className="panel__body">
-                  <p className="small">
-                    Hozircha javob yo&apos;q. Mehmonlar havolani ochib RSVP yuborganda shu joyda
-                    ko&apos;rinadi.
-                  </p>
+                  <p className="small">{tr('guestsAnswersEmpty')}</p>
                 </div>
               ) : (
                 <ul className="rsvp-list">
@@ -571,7 +567,9 @@ export function GuestsPage() {
                     <li key={rsvp.id}>
                       <div className="rsvp-list__head">
                         <strong>{rsvp.name}</strong>
-                        <span className="small">{relativeTime(rsvp.createdAt)}</span>
+                        <span className="small">
+                          {relativeTime(rsvp.createdAt, language)}
+                        </span>
                       </div>
                       <div className="rsvp-list__meta">
                         <span
@@ -584,12 +582,16 @@ export function GuestsPage() {
                           }`}
                         >
                           {rsvp.answer === 'yes'
-                            ? `Keladi · ${rsvp.seats}`
+                            ? fill(tr('guestsAnswerYesSeats'), { seats: rsvp.seats })
                             : rsvp.answer === 'maybe'
-                              ? 'Noaniq'
-                              : 'Kelmaydi'}
+                              ? tr('guestsAnswerMaybe')
+                              : tr('guestsAnswerNo')}
                         </span>
-                        {rsvp.guestId ? <span className="tag">Shaxsiy havola</span> : <span className="tag">Ommaviy havola</span>}
+                        {rsvp.guestId ? (
+                          <span className="tag">{tr('guestsPersonalLink')}</span>
+                        ) : (
+                          <span className="tag">{tr('guestsPublicLink')}</span>
+                        )}
                       </div>
                       {rsvp.message ? <p className="rsvp-list__note">«{rsvp.message}»</p> : null}
                     </li>
@@ -600,14 +602,14 @@ export function GuestsPage() {
 
             <section className="panel">
               <div className="panel__head">
-                <h2 className="panel__title">Qurilmalar</h2>
+                <h2 className="panel__title">{tr('guestsDevicesTitle')}</h2>
               </div>
               <div className="panel__body">
                 {(
                   [
-                    { key: 'mobile', label: 'Mobil' },
-                    { key: 'tablet', label: 'Planshet' },
-                    { key: 'desktop', label: 'Kompyuter' },
+                    { key: 'mobile', label: tr('guestsDeviceMobile') },
+                    { key: 'tablet', label: tr('guestsDeviceTablet') },
+                    { key: 'desktop', label: tr('guestsDeviceDesktop') },
                   ] as const
                 ).map((item) => (
                   <div key={item.key} className="bar-row">
@@ -621,33 +623,25 @@ export function GuestsPage() {
                     <span className="bar-row__value tabular">{deviceCounts[item.key]}</span>
                   </div>
                 ))}
-                <p className="field__hint">
-                  Faqat qurilma turi va tashrif vaqti saqlanadi. IP manzil, brauzer satri va joylashuv
-                  yig&apos;ilmaydi.
-                </p>
+                <p className="field__hint">{tr('guestsDevicesHint')}</p>
               </div>
             </section>
 
             <section className="panel">
               <div className="panel__head">
-                <h2 className="panel__title">Ommaviy havola</h2>
+                <h2 className="panel__title">{tr('guestsPublicTitle')}</h2>
               </div>
               <div className="panel__body">
-                <p className="small">
-                  Umumiy havola orqali kelgan tashriflar anonim hisoblanadi — kim ochgani
-                  aniqlanmaydi.
-                </p>
+                <p className="small">{tr('guestsPublicText')}</p>
                 <input
                   className="input"
-                  aria-label="Ommaviy havola"
+                  aria-label={tr('guestsPublicLink')}
                   readOnly
                   value={publicUrl ?? ''}
                   onFocus={(event) => event.currentTarget.select()}
                 />
                 {!publicUrl ? (
-                  <p className="field__hint">
-                    Havola faqat nashr etilgandan keyin ochiladi. Hozir loyiha qoralama holatida.
-                  </p>
+                  <p className="field__hint">{tr('edShareNotPublishedHint')}</p>
                 ) : null}
                 <button
                   type="button"
@@ -658,17 +652,17 @@ export function GuestsPage() {
                 >
                   <Icon name="copy" size={13} />
                   {copied === 'public'
-                    ? 'Nusxalandi'
+                    ? tr('commonCopied')
                     : failed === 'public'
-                      ? 'Nusxalanmadi'
-                      : 'Nusxalash'}
+                      ? tr('guestsCopyFailed')
+                      : tr('guestsCopyAction')}
                 </button>
                 <Link
                   to={`/editor/${invitation.id}`}
                   className="btn btn--ghost btn--sm"
                   style={{ marginTop: 10 }}
                 >
-                  Havolani boshqarish
+                  {tr('guestsManageLink')}
                 </Link>
               </div>
             </section>
@@ -680,7 +674,7 @@ export function GuestsPage() {
         open={Boolean(qrGuest)}
         onClose={() => setQrGuest(null)}
         title={qrGuest?.name ?? ''}
-        eyebrow="Shaxsiy havola"
+        eyebrow={tr('guestsQrEyebrow')}
         size="sm"
         footer={
           qrGuest ? (
@@ -693,10 +687,10 @@ export function GuestsPage() {
               >
                 <Icon name="copy" size={14} />
                 {copied === 'qr-guest'
-                  ? 'Nusxalandi'
+                  ? tr('commonCopied')
                   : failed === 'qr-guest'
-                    ? 'Nusxalanmadi'
-                    : 'Havolani nusxalash'}
+                    ? tr('guestsCopyFailed')
+                    : tr('guestsCopyLink')}
               </button>
               {qr ? (
                 <button
@@ -706,12 +700,12 @@ export function GuestsPage() {
                     try {
                       downloadDataUrl(qr, `${invitation.slug}-${qrGuest.name}.png`);
                     } catch {
-                      setQrError('QR kod yaratilmadi. Qayta urinib ko\'ring.');
+                      setQrError(tr('guestsQrError'));
                     }
                   }}
                 >
                   <Icon name="download" size={14} />
-                  QR yuklab olish
+                  {tr('guestsDownloadQr')}
                 </button>
               ) : null}
             </>
@@ -721,25 +715,21 @@ export function GuestsPage() {
         {qrGuest ? (
           <div className="qr-panel">
             {qr ? (
-              <img src={qr} alt={`${qrGuest.name} uchun QR kod`} />
+              <img src={qr} alt={fill(tr('guestsQrAlt'), { name: qrGuest.name })} />
             ) : qrError ? (
               <p className="field__error" role="alert">
                 {qrError}
               </p>
             ) : (
               <div className="qr-panel__loading">
-                <span className="spinner" /> QR tayyorlanmoqda…
+                <span className="spinner" /> {tr('guestsQrLoading')}
               </div>
             )}
             {!invitation.remoteId ? (
-              <p className="small">
-                Diqqat: bu loyiha serverga yuborilmagan. Shaxsiy havola faqat shu qurilmada
-                ochiladi — boshqa telefonda ishlashi uchun loyihani nashr eting.
-              </p>
+              <p className="small">{tr('guestsQrLocalWarning')}</p>
             ) : null}
             <p className="small">
-              Bu havola faqat {qrGuest.name} uchun. Ochilganda tashrif shu mehmonga bog&apos;lanadi va
-              RSVP formasi uning nomi bilan to&apos;ldiriladi.
+              {fill(tr('guestsQrPersonalNote'), { name: qrGuest.name })}
             </p>
             <code className="qr-panel__url">{activeGuestUrl ?? ''}</code>
           </div>
@@ -749,7 +739,7 @@ export function GuestsPage() {
       <div className="page">
         <button type="button" className="btn btn--ghost btn--sm" onClick={() => navigate('/boshqaruv')}>
           <Icon name="arrow-left" size={14} />
-          Barcha loyihalar
+          {tr('guestsAllProjects')}
         </button>
       </div>
     </>

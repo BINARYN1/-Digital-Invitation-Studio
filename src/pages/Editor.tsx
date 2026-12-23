@@ -895,7 +895,7 @@ export function EditorPage() {
 
       <div className="editor__body">
         <aside className="editor__panel scroll-thin">
-          <nav className="ws-nav" aria-label={tr('edPublishAria')}>
+          <nav className="ws-nav" role="tablist" aria-label={tr('edPublishAria')}>
             {TABS.map((tab, index) => {
               const tabIssues = issueList.filter((issue) => issue.tab === tab.id).length;
               return (
@@ -905,8 +905,11 @@ export function EditorPage() {
                     tabRefs.current[index] = node;
                   }}
                   type="button"
+                  id={`editor-tab-${tab.id}`}
+                  role="tab"
                   className={`ws-nav__item${activeTab === tab.id ? ' is-active' : ''}`}
-                  aria-current={activeTab === tab.id ? 'page' : undefined}
+                  aria-selected={activeTab === tab.id}
+                  aria-controls={`editor-panel-${tab.id}`}
                   tabIndex={activeTab === tab.id ? 0 : -1}
                   onClick={() => setActiveTab(tab.id)}
                   onKeyDown={(event) => onTabKeyDown(event, index)}
@@ -940,7 +943,12 @@ export function EditorPage() {
           ) : null}
 
           {activeTab === 'content' ? (
-            <div className="editor__section">
+            <div
+              className="editor__section"
+              id="editor-panel-content"
+              role="tabpanel"
+              aria-labelledby="editor-tab-content"
+            >
               <Panel title={tr('edMainInfo')} icon="type" hint={tr('edMainInfoHint')}>
               <Field label={tr('edEventName')} htmlFor="eventTitle" error={invitationErrors.eventTitle}>
                 <input
@@ -1290,7 +1298,12 @@ export function EditorPage() {
           ) : null}
 
           {activeTab === 'design' ? (
-            <div className="editor__section">
+            <div
+              className="editor__section"
+              id="editor-panel-design"
+              role="tabpanel"
+              aria-labelledby="editor-tab-design"
+            >
               <Panel title={tr('edPanelDesign')} icon="palette" hint={tr('edPanelDesignHint')}>
               <Field
                 label={tr('edTemplateLabel')}
@@ -1659,7 +1672,12 @@ export function EditorPage() {
           ) : null}
 
           {activeTab === 'program' ? (
-            <div className="editor__section">
+            <div
+              className="editor__section"
+              id="editor-panel-program"
+              role="tabpanel"
+              aria-labelledby="editor-tab-program"
+            >
               <Panel title={tr('edProgramTitle')} icon="clock" hint={tr('edProgramHint')}>
               <div className="editor__section-head">
                 <span className="field__label">{tr('edProgramTitle')}</span>
@@ -2090,7 +2108,12 @@ export function EditorPage() {
           ) : null}
 
           {activeTab === 'media' ? (
-            <div className="editor__section">
+            <div
+              className="editor__section"
+              id="editor-panel-media"
+              role="tabpanel"
+              aria-labelledby="editor-tab-media"
+            >
               <ErrorBoundary
                 variant="section"
                 context="editor-media-library"
@@ -2218,7 +2241,12 @@ export function EditorPage() {
           ) : null}
 
           {activeTab === 'music' ? (
-            <div className="editor__section">
+            <div
+              className="editor__section"
+              id="editor-panel-music"
+              role="tabpanel"
+              aria-labelledby="editor-tab-music"
+            >
               <div className="music-head">
                 <span className="field__label">{tr('edMusicChoose')}</span>
                 <span className="small">
@@ -2422,7 +2450,12 @@ export function EditorPage() {
           ) : null}
 
           {activeTab === 'share' ? (
-            <div className="editor__section">
+            <div
+              className="editor__section"
+              id="editor-panel-share"
+              role="tabpanel"
+              aria-labelledby="editor-tab-share"
+            >
               <div className="share-status">
                 <div>
                   <span className={`tag ${draft.status === 'published' ? 'tag--green' : ''}`}>
@@ -2553,12 +2586,12 @@ export function EditorPage() {
                   type="button"
                   className="btn btn--secondary btn--sm"
                   onClick={() => {
-                    if (!downloadIcs(draft)) flash('Tadbir vaqti noto‘g‘ri.');
-                    else flash('ICS fayl yuklab olindi.');
+                    if (!downloadIcs(draft)) flash(tr('edIcsBad'));
+                    else flash(tr('edIcsDone'));
                   }}
                 >
                   <Icon name="download" size={14} />
-                  ICS eksport
+                  {tr('edIcsExport')}
                 </button>
               </div>
 
