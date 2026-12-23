@@ -121,6 +121,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Audit production and development dependencies
         run: npm audit --audit-level=high
+      - name: Scan tracked files for secrets
+        run: npm run security:scan
       - name: Check that no .env file is tracked
         run: |
           if git ls-files --error-unmatch .env >/dev/null 2>&1; then

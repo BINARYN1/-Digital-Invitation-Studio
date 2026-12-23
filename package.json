@@ -15,6 +15,7 @@
     "test:devices": "playwright test e2e/device-compat.spec.ts",
     "test:regression": "playwright test e2e/regression.spec.ts",
     "templates:inventory": "bun run scripts/template-inventory.ts",
+    "security:scan": "node scripts/secret-scan.mjs",
     "check:env": "node scripts/check-env.mjs",
     "deploy:check": "node scripts/deploy-check.mjs"
   },
