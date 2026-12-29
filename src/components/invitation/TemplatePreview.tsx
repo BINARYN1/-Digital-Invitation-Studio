@@ -32,6 +32,8 @@ interface TemplatePreviewProps {
   className?: string;
   /** Hide the opening badge when the surrounding card already lists it. */
   showOpening?: boolean;
+  /** Play a muted looping preview video when visible in the viewport. */
+  playVideo?: boolean;
 }
 
 function PreviewFallback({ template }: { template: Template }) {
@@ -65,6 +67,7 @@ export const TemplatePreview = memo(function TemplatePreview({
   template,
   className = '',
   showOpening = true,
+  playVideo = false,
 }: TemplatePreviewProps) {
   const invitation = useMemo(() => previewInvitation(template), [template]);
   const family = familyOfTemplate(template.id);
@@ -77,15 +80,63 @@ export const TemplatePreview = memo(function TemplatePreview({
   const filmMode = visual.hasVideo && Boolean(recipe);
   const category = getCategory(template.category);
   const host = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [scale, setScale] = useState(0);
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
   const [posterStage, setPosterStage] = useState<'loading' | 'ready' | 'fallback' | 'error'>('loading');
+  const [filmInView, setFilmInView] = useState(false);
+  const [filmReady, setFilmReady] = useState(false);
+  const [filmFailed, setFilmFailed] = useState(false);
+  const [allowMotion] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const saveData = Boolean(
+      (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData,
+    );
+    return !reduced && !saveData;
+  });
 
   useEffect(() => {
     setReady(false);
     setPosterStage('loading');
-  }, [template.id, visual.poster]);
+    setFilmReady(false);
+    setFilmFailed(false);
+  }, [template.id, visual.poster, visual.mobileSrc]);
+
+  // Observe film cards so looping videos only mount and play while visible.
+  useEffect(() => {
+    if (!filmMode || !playVideo || !allowMotion) return;
+    const element = host.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        setFilmInView(Boolean(entry?.isIntersecting));
+      },
+      { threshold: 0.12, rootMargin: '120px 0px' },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [filmMode, playVideo, allowMotion]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !filmMode || !playVideo || !allowMotion || filmFailed) return;
+    const sync = () => {
+      if (filmInView && document.visibilityState !== 'hidden') {
+        video.muted = true;
+        void video.play().catch(() => {
+          // Autoplay can be refused; the poster stays visible underneath.
+        });
+      } else {
+        video.pause();
+      }
+    };
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, [filmInView, filmMode, playVideo, allowMotion, filmFailed, visual.mobileSrc]);
 
   useEffect(() => {
     if (filmMode) return;
@@ -143,8 +194,11 @@ export const TemplatePreview = memo(function TemplatePreview({
     const align = LEFT_ALIGNED.has(template.layout) ? 'left' : 'center';
     const posterSrc = posterStage === 'fallback' ? visual.fallbackPoster : visual.poster;
     const posterLoading = posterStage === 'loading' || posterStage === 'fallback';
+    const shouldMountVideo =
+      playVideo && allowMotion && !filmFailed && filmInView && Boolean(visual.mobileSrc);
     return (
       <div
+        ref={host}
         className={`tprev tprev--film tprev--${align} tprev--film-v-${recipe.variant} tprev--film-tp-${recipe.typography} tprev--film-ph-${recipe.photoPlacement} tprev--film-orn-${recipe.ornament}${palette.dark ? ' is-dark' : ''} ${className}`}
         style={style}
         aria-hidden="true"
@@ -189,6 +243,20 @@ export const TemplatePreview = memo(function TemplatePreview({
             }}
           />
         )}
+        {shouldMountVideo ? (
+          <video
+            ref={videoRef}
+            className={`tprev__poster tprev__video${filmReady ? ' is-ready' : ''}`}
+            src={visual.mobileSrc}
+            poster={posterSrc}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            onLoadedData={() => setFilmReady(true)}
+            onError={() => setFilmFailed(true)}
+          />
+        ) : null}
         {posterLoading ? (
           <span className="tprev__skeleton tprev__skeleton--film" aria-hidden="true">
             <i />

@@ -154,7 +154,7 @@ export function HomePage() {
               <div className="hm-hero__body">
                 <span className="hm-hero__kicker">{tr('homeHeroKicker')}</span>
                 <h1 className="hm-hero__title">
-                  {tr('homeHeroTitleA')}
+                  {tr('homeHeroTitleA')}{' '}
                   <br />
                   <em>{tr('homeHeroTitleB')}</em> {tr('homeHeroTitleC')}
                 </h1>

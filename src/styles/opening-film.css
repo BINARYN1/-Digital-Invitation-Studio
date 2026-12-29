@@ -4,13 +4,24 @@
    and paper only; no gradient fills are introduced here.
    ========================================================================== */
 
+/* Ensure top bar controls stay crisp on light/blush film palettes */
+.xp--film .xp-bar__mark,
+.xp--film .xp-icon {
+  color: var(--xp-ink);
+  border-color: var(--xp-line);
+}
+
+.xp--film .xp-bar__title {
+  color: color-mix(in srgb, var(--xp-ink) 74%, var(--xp-paper));
+}
+
 /* ---------- stage heights: only scrub scenes pin ---------- */
 .co {
   height: auto;
 }
 
 .co--scrub {
-  height: 240svh;
+  height: 150svh;
 }
 
 .co--scrub .co__stage {
@@ -25,7 +36,8 @@
   position: relative;
   top: auto;
   height: auto;
-  min-height: calc(100svh - var(--co-inset));
+  min-height: auto;
+  padding-block: clamp(24px, 4.5vh, 54px);
 }
 
 /* ---------- shared composition grid ---------- */
@@ -474,7 +486,7 @@
   }
 
   .co--scrub {
-    height: 230svh;
+    height: 135svh;
   }
 
   .co__stage {

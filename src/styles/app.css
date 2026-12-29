@@ -2844,24 +2844,52 @@
 
 /* Compact language picker in the header; the same choice is used everywhere. */
 .nav__lang {
+  position: relative;
   display: inline-flex;
   align-items: center;
 }
 
+.nav__lang::after {
+  content: '';
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.25px solid currentColor;
+  border-bottom: 1.25px solid currentColor;
+  transform: translateY(-68%) rotate(45deg);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
 .nav__lang .select {
-  min-width: 58px;
+  width: auto;
+  min-width: 60px;
+  min-height: 36px;
   height: 36px;
-  padding: 0 24px 0 10px;
+  padding: 0 26px 0 12px;
+  border-color: var(--line-strong);
+  background: transparent;
   font-size: 11px;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
+.nav__lang .select:hover {
+  background: var(--surface);
+  border-color: var(--ink);
+}
+
 .nav__mobile .nav__lang {
+  width: 100%;
   margin-top: 14px;
 }
 
 .nav__mobile .nav__lang .select {
   width: 100%;
+  min-height: 44px;
   height: 44px;
 }

@@ -11,6 +11,7 @@ import { isVintageTvId, usesVintageTvExperience } from '../lib/templates/experie
 import { TemplateCard } from '../components/TemplateCard';
 import { previewInvitation } from '../lib/invitation';
 import { resolveInvitationVideo } from '../lib/designs';
+import { resolveVideoTemplateConfig } from '../lib/video-mapping';
 import { getCategory, LAYOUTS } from '../lib/templates/catalog';
 import { artDirection, styleLine } from '../lib/templates/descriptor';
 import { previewOpening } from '../lib/templates/preview';
@@ -22,6 +23,7 @@ import { royalCompositionName } from '../components/invitation/royal';
 import { pressedFlowerCompositionName } from '../components/invitation/pressedFlowers';
 import { waxSealCompositionName } from '../components/invitation/waxSeal';
 import { packagingCompositionName } from '../components/invitation/luxuryPackaging';
+import { nextGenCompositionName } from '../components/invitation/nextGen';
 import { styleOf } from '../lib/templates/styles';
 import { recordRecentTemplate } from '../lib/templates/recent';
 import { videoFamilyOf } from '../components/TemplateCard';
@@ -61,7 +63,7 @@ export function TemplateDetailPage() {
 
   useEffect(() => {
     setOpened(false);
-    setView(isVintageTvId(id) ? 'experience' : 'card');
+    setView(isVintageTvId(id) || (id && resolveVideoTemplateConfig(id)) ? 'experience' : 'card');
     setMusicOn(false);
     musicEngine.pause();
     if (id) recordRecentTemplate(id);
@@ -347,7 +349,8 @@ export function TemplateDetailPage() {
             <div>
               <dt>{tr('tdFactLayout')}</dt>
               <dd>
-                {darkRomanceCompositionName(preview) ??
+                {nextGenCompositionName(preview) ??
+                  darkRomanceCompositionName(preview) ??
                   handPaintedCompositionName(preview) ??
                   unusualShapeCompositionName(preview) ??
                   heritageCompositionName(preview) ??
@@ -364,7 +367,7 @@ export function TemplateDetailPage() {
                 {isTv ? tr('tdInteractiveTv') : opening?.label}
                 {!isTv && opening ? (
                   <span className="td__fact-note">
-                    {opening.experienceLabel} — {opening.note}
+                    {opening.note}{opening.experienceNote ? ` · ${opening.experienceLabel}: ${opening.experienceNote}` : ''}
                   </span>
                 ) : null}
                 {!isTv && film?.hasVideo ? (

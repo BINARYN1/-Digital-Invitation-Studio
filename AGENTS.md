@@ -69,6 +69,9 @@ relevant skill files** in `.agents/skills/`:
 | Browser screenshot regression, viewports, console/overflow checks | `.agents/skills/visual-regression-testing/SKILL.md` |
 | Release gate, secrets, Supabase safety, git staging, push reporting | `.agents/skills/production-readiness/SKILL.md` |
 | Final release gate and checklist | `.agents/skills/production-release-checklist/SKILL.md` |
+| Template cards, rail previews, poster framing, light/dark card contrast | `.agents/skills/template-card-visual-craft/SKILL.md` |
+| Hero scrims, nav/header controls, fact-sheet coherence, uz/ru/en microcopy | `.agents/skills/editorial-ux-polish/SKILL.md` |
+| Mobile layouts (360–430 px), preview toolbars, rail clipping, visual QA | `.agents/skills/mobile-invitation-polish/SKILL.md` |
 
 `docs/DEVELOPMENT-SKILLS.md` maps tasks to skills and describes the standard
 workflow. There are 131 project skills in `.agents/skills/`:

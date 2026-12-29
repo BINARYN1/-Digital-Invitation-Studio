@@ -23,7 +23,7 @@
   --co-p: 0;
 
   position: relative;
-  height: 260svh;
+  height: auto;
   background: transparent;
 }
 
@@ -463,7 +463,7 @@
 @media (max-width: 900px) {
   .co {
     --co-h: min(54svh, 480px);
-    height: 235svh;
+    height: auto;
   }
 
   .co__stage {
@@ -556,7 +556,7 @@
 .co--still .co__stage {
   position: static;
   height: auto;
-  min-height: calc(100svh - 55px);
+  min-height: auto;
   padding-block: clamp(22px, 4vh, 46px);
 }
 
@@ -599,7 +599,7 @@ html.lenis body {
    decorative layer. The still/reduced-motion hero keeps its auto height. */
 @media (max-width: 720px) {
   .co--compact:not(.co--still) {
-    height: 205svh;
+    height: auto;
   }
 
   .co--compact .co__ghost {

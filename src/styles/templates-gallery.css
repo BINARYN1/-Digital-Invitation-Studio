@@ -1,0 +1,689 @@
+/* ==========================================================================
+   Convitly-inspired luxury gallery for /shablonlar
+   --------------------------------------------------------------------------
+   Airy warm-white canvas, centered serif title, single capsule filter bar,
+   collapsible advanced filters, and a pure 5-column rounded portrait grid.
+   Scoped under `.tplg` so TemplateCard elsewhere on the site is untouched.
+   ========================================================================== */
+
+.tplg {
+  background: #fffdfb;
+  color: #2f2b28;
+  padding-bottom: clamp(64px, 8vw, 112px);
+}
+
+/* ---------- Centered editorial header ---------- */
+
+.tplg__hero {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(36px, 5vw, 68px) 20px clamp(26px, 3vw, 40px);
+  text-align: center;
+}
+
+.tplg__crumbs {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a8278;
+}
+
+.tplg__crumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tplg__crumbs a:hover {
+  color: #2f2b28;
+}
+
+.tplg__title {
+  margin: 0;
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 5vw, 3.85rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: #2e2a27;
+}
+
+.tplg__subtitle {
+  margin: 14px auto 0;
+  max-width: 52ch;
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(1.05rem, 1.5vw, 1.24rem);
+  line-height: 1.45;
+  color: #706962;
+  text-wrap: balance;
+}
+
+.tplg__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+  min-height: 48px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 999px;
+  background: #a48264;
+  color: #fffdfa;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.tplg__cta:hover {
+  background: #8f6e52;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px -14px rgba(102, 72, 46, 0.55);
+}
+
+/* ---------- Centered capsule segmented tabs ---------- */
+
+.tplg__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 12px;
+  padding: 0 16px;
+  margin-bottom: clamp(28px, 3.6vw, 44px);
+}
+
+.tplg__seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f2f1ee;
+}
+
+.tplg__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #5f5953;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 13px;
+  font-weight: 450;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.tplg__tab:hover {
+  color: #2e2a27;
+}
+
+.tplg__tab.is-active {
+  background: #ffffff;
+  color: #26221f;
+  font-weight: 500;
+  box-shadow: 0 1px 4px rgba(24, 18, 12, 0.08), 0 0 0 1px rgba(24, 18, 12, 0.04);
+}
+
+.tplg__tab-count {
+  font-size: 12px;
+  font-weight: 400;
+  color: #968f86;
+}
+
+.tplg__tab.is-active .tplg__tab-count {
+  color: #777068;
+}
+
+.tplg__tab-spark {
+  color: #6b232c;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.tplg__filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #e4dfd7;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #423c37;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.tplg__filter-btn:hover,
+.tplg__filter-btn.is-open {
+  border-color: #a48264;
+  background: #faf7f3;
+}
+
+.tplg__filter-dot {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #2e2a27;
+  color: #fffdfa;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+/* ---------- Collapsible advanced filters drawer ---------- */
+
+.tplg__drawer {
+  max-width: 1280px;
+  margin: 0 auto 30px;
+  padding: 0 24px;
+}
+
+.tplg__drawer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 22px;
+  border: 1px solid #eae4dc;
+  border-radius: 18px;
+  background: #faf8f5;
+}
+
+.tplg__drawer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tplg__search {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #e0d9cf;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #827a71;
+}
+
+.tplg__search:focus-within {
+  border-color: #2e2a27;
+  color: #2e2a27;
+}
+
+.tplg__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 13.5px;
+  color: #2e2a27;
+}
+
+.tplg__select-wrap {
+  position: relative;
+  flex: 0 1 auto;
+}
+
+.tplg__select {
+  appearance: none;
+  min-height: 40px;
+  padding: 0 32px 0 14px;
+  border: 1px solid #e0d9cf;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #36302c;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tplg__select:hover,
+.tplg__select:focus-visible {
+  border-color: #a48264;
+  outline: none;
+}
+
+.tplg__select-wrap::after {
+  content: '';
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.25px solid #6b635a;
+  border-bottom: 1.25px solid #6b635a;
+  transform: translateY(-68%) rotate(45deg);
+  pointer-events: none;
+}
+
+.tplg__drawer-fav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #e0d9cf;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #423c37;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tplg__drawer-fav.is-active {
+  border-color: #2e2a27;
+  background: #2e2a27;
+  color: #fffdfa;
+}
+
+.tplg__drawer-clear {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #7d746b;
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tplg__drawer-clear:hover {
+  color: #2e2a27;
+}
+
+/* Soft pill category chips inside the drawer */
+.tplg__drawer .chips {
+  gap: 7px;
+}
+
+.tplg__drawer .chip {
+  border-radius: 999px;
+  border-color: #e2dbd1;
+  background: #ffffff;
+  color: #4f4842;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.tplg__drawer .chip.is-active {
+  border-color: #2e2a27;
+  background: #2e2a27;
+  color: #fffdfa;
+}
+
+/* ---------- Pure 5-column rounded portrait gallery grid ---------- */
+
+.tplg__wrap {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 32px);
+}
+
+.tplg__grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.tplg .tplg-card.tcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(28, 22, 18, 0.08);
+  box-shadow: 0 10px 26px -18px rgba(24, 18, 12, 0.34);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease, border-color 220ms ease;
+}
+
+.tplg .tplg-card.tcard:hover,
+.tplg .tplg-card.tcard:focus-within {
+  transform: translateY(-4px);
+  border-color: rgba(164, 130, 100, 0.42);
+  box-shadow: 0 22px 38px -20px rgba(24, 18, 12, 0.42);
+}
+
+.tplg-card__link {
+  display: block;
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+}
+
+.tplg-card__link:focus-visible {
+  outline: 2px solid #a48264;
+  outline-offset: -2px;
+  border-radius: 14px;
+}
+
+.tplg-card__art {
+  position: relative;
+  overflow: hidden;
+}
+
+.tplg-card__art .tprev {
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tplg-card:hover .tplg-card__art .tprev {
+  transform: scale(1.028);
+}
+
+/* Keep the gallery card pristine: hide redundant internal film tag */
+.tplg-card .tprev__film-tag {
+  display: none;
+}
+
+/* At most ONE refined rounded pill badge in the top-left corner */
+.tplg-card__badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #4e1f27;
+  color: #fffdfa;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(24, 14, 16, 0.25);
+  pointer-events: none;
+}
+
+.tplg-card__badge--video {
+  background: rgba(34, 28, 24, 0.86);
+}
+
+.tplg-card__badge--3d {
+  background: rgba(48, 41, 35, 0.86);
+}
+
+/* Clean solid caption strip below the artwork — zero overlap with dates or art */
+.tplg-card__foot {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 13px 12px;
+  background: #ffffff;
+  border-top: 1px solid rgba(28, 22, 18, 0.06);
+}
+
+.tplg-card__name {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif);
+  font-size: 16.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #2f2a26;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Subtle favorite heart button inside footer */
+.tplg-card__fav {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.86);
+  color: #544b43;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 180ms ease, transform 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.tplg-card:hover .tplg-card__fav,
+.tplg-card:focus-within .tplg-card__fav,
+.tplg-card__fav.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.tplg-card__fav.is-active {
+  background: #4e1f27;
+  border-color: #4e1f27;
+  color: #fffdfa;
+}
+
+/* Quick actions float neatly at the bottom of the art on hover/focus */
+.tplg-card__actions {
+  position: absolute;
+  inset: auto 10px 54px 10px;
+  z-index: 6;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 200ms ease, transform 200ms ease;
+  pointer-events: none;
+}
+
+.tplg-card:hover .tplg-card__actions,
+.tplg-card:focus-within .tplg-card__actions {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.tplg-card .tplg-card__act.tcard__btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.94);
+  color: #2b2521;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.tplg-card .tplg-card__act.tcard__btn:hover {
+  background: #ffffff;
+}
+
+.tplg-card .tplg-card__act--primary.tcard__btn {
+  background: #2e2a27;
+  border-color: #2e2a27;
+  color: #fffdfa;
+}
+
+.tplg-card .tplg-card__act--primary.tcard__btn:hover {
+  background: #1d1917;
+}
+
+/* ---------- Load more ---------- */
+
+.tplg__more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 44px;
+  color: #787068;
+  font-size: 12.5px;
+}
+
+.tplg__more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 28px;
+  border: 1px solid #d9d1c7;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #2e2a27;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.tplg__more-btn:hover {
+  border-color: #2e2a27;
+  background: #faf8f5;
+}
+
+/* ---------- Responsive breakpoints ---------- */
+
+@media (max-width: 1240px) {
+  .tplg__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 960px) {
+  .tplg__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 680px) {
+  .tplg__hero {
+    padding: 28px 16px 22px;
+  }
+
+  .tplg__cta {
+    width: min(100%, 280px);
+    min-height: 46px;
+    margin-top: 20px;
+  }
+
+  .tplg__seg {
+    border-radius: 22px;
+    max-width: 100%;
+    padding: 4px;
+  }
+
+  .tplg__tab {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+
+  .tplg__filter-btn {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 12.5px;
+  }
+
+  .tplg__drawer {
+    padding: 0 14px;
+  }
+
+  .tplg__drawer-inner {
+    padding: 16px;
+  }
+
+  .tplg__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .tplg .tplg-card.tcard {
+    border-radius: 13px;
+  }
+
+  .tplg-card__badge {
+    top: 8px;
+    left: 8px;
+    padding: 4px 8px;
+    font-size: 9.5px;
+  }
+
+  .tplg-card__foot {
+    padding: 9px 10px 10px;
+  }
+
+  .tplg-card__name {
+    font-size: 14.5px;
+  }
+
+  .tplg-card__fav {
+    opacity: 0.92;
+    transform: none;
+    width: 28px;
+    height: 28px;
+    top: 8px;
+    right: 8px;
+  }
+
+  .tplg-card__actions {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tplg-card,
+  .tplg-card__art .tprev,
+  .tplg-card__actions,
+  .tplg-card__fav,
+  .tplg__cta {
+    transition: none;
+  }
+}

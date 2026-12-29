@@ -142,16 +142,6 @@ function GardenArt({ W, H, plan }: ArtProps) {
         angle={plan.mirror ? 152 : 168}
         scale={unit * (0.82 + (plan.seed % 5) * 0.05 + plan.density * 0.1)}
       />
-      {[0, 1, 2].map((index) => (
-        <circle
-          key={index}
-          cx={W * (0.86 - index * 0.05)}
-          cy={H * (0.66 + index * 0.08)}
-          r={2 + index}
-          fill="var(--scene-accent)"
-          fillOpacity={0.35}
-        />
-      ))}
     </>
   );
 }
@@ -473,44 +463,30 @@ function ColumnsArt({ W, H, plan }: ArtProps) {
   );
 }
 
-/** Botanical line art motif - subtle vines and floral elements */
-function BotanicalArt({ W, H, plan }: ArtProps) {
-  const unit = Math.min(W, H);
-  const rand = sceneRandom(plan.seed);
-  const isMirror = plan.mirror;
+/** Delicate botanical line-art frame — no heavy bars or floating shapes. */
+function BotanicalArt({ W, H }: ArtProps) {
+  const inset = Math.min(W, H) * 0.04;
+  const cx = W / 2;
+  const archW = Math.min(W * 0.72, 920);
+  const archTop = H * 0.08;
+  const archBottom = H * 0.94;
   return (
-    <g>
-      {/* Subtle diagonal vine from left side */}
-      <path
-        d="M120 450 C300 440 550 460 700 450"
-        stroke="var(--scene-accent)"
-        strokeWidth={unit * 0.02}
-        strokeOpacity={0.35}
-        fill="none"
+    <g fill="none" strokeLinecap="round">
+      <rect
+        x={inset}
+        y={inset}
+        width={W - inset * 2}
+        height={H - inset * 2}
+        stroke="var(--scene-line)"
+        strokeWidth={0.8}
+        opacity={0.5}
       />
-      {/* Leaf shapes along the vine */}
-      {[0, 0.33, 0.66, 1].map((t, i) => {
-        const x = W * (0.2 + t * 0.35);
-        const y = H * (0.42 + rand() * 0.12);
-        const size = unit * (0.025 + rand() * 0.015);
-        return (
-          <g key={i} transform={`translate(${x} ${y})`}>
-            <ellipse rx={size} ry={size * 0.55} fill="var(--scene-accent)" fillOpacity={0.25} />
-            <ellipse rx={size * 0.4} ry={size * 0.2} fill="var(--scene-accent)" fillOpacity={0.18} transform={`rotate(90)`} />
-          </g>
-        );
-      })}
-      {/* Small floral motif at right */}
-      <g transform={`translate(${W * 0.82} ${H * 0.3}) rotate(${(isMirror ? -25 : 25) * rand()})`}>
-        <path d="M0 0 C 5 -3 10 -3 15 0" stroke="var(--scene-accent)" strokeWidth={unit * 0.015} fill="none" strokeOpacity={0.3} />
-        <circle cx={8} cy={-3} r={unit * 0.008} fill="var(--scene-accent)" fillOpacity={0.2} />
-        <circle cx={14} cy={0} r={unit * 0.006} fill="var(--scene-accent)" fillOpacity={0.15} />
-      </g>
-      {/* Tiny accent at bottom-right */}
-      <g transform={`translate(${W * 0.88} ${H * 0.78})`}>
-        <circle r={unit * 0.006} fill="var(--scene-accent)" fillOpacity={0.2} />
-        <circle r={unit * 0.004} fill="var(--scene-accent)" fillOpacity={0.1} transform={`rotate(45)`} />
-      </g>
+      <path
+        d={`M ${cx - archW / 2} ${archBottom} V ${archTop + archW / 2} A ${archW / 2} ${archW / 2} 0 0 1 ${cx + archW / 2} ${archTop + archW / 2} V ${archBottom}`}
+        stroke="var(--scene-accent)"
+        strokeWidth={0.85}
+        opacity={0.14}
+      />
     </g>
   );
 }

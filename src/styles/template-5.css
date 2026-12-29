@@ -71,8 +71,9 @@
 }
 
 .rail-card__meta {
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
+  font-size: 0.66rem;
+  line-height: 1.4;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--muted);
 }

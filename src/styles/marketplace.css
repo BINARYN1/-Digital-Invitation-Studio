@@ -756,6 +756,18 @@
 
   .td__stage-bar {
     flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .td__stage-bar > .seg {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .td__stage-tools {
+    margin-left: auto;
   }
 }
 
